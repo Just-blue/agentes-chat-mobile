@@ -218,7 +218,8 @@ html[data-pointer] :focus-visible {
   .ac-glass,
   .ac-composer,
   .ac-approval,
-  .ac-alert
+  .ac-alert,
+  .ac-skeleton-card
 ) > * {
   --raised: var(--raised-2);
   --surface-raised: var(--raised-2);
@@ -3980,8 +3981,17 @@ html:not([data-pointer]) .ac-dialog__navitem:focus-visible {
   color: var(--ink);
   text-decoration: none;
 }
-.ac-list__row + .ac-list__row {
+/* A ListRow (a side list's row) put in a List is one of the list's rows: the hairline between them, and below its
+   padding and gap, the list's corners only at its ends. Side by side with the list's own rows it reads the same. */
+.ac-list__row + .ac-list__row,
+.ac-list > :is(.ac-row, .ac-list__row) + .ac-row,
+.ac-list > .ac-row + .ac-list__row {
   border-top: 1px solid var(--line);
+}
+.ac-list > .ac-row {
+  gap: var(--space-3);
+  padding: var(--row-py) var(--space-4);
+  border-radius: 0;
 }
 /* A face line in a list (the name risen to its face's top, what ends that line risen with it): the rise takes the
    line's own room above the words, so the row's padding is all that stands between them and the hairline. */
@@ -4031,13 +4041,20 @@ html:not([data-pointer]) .ac-row:focus-visible {
   outline: none;
   box-shadow: var(--focus-ring);
 }
+/* An icon keeps the 20px column; a face or a logo leads as wide as it is instead of spilling over the title. */
 .ac-row__lead {
   display: inline-flex;
   flex: none;
   align-items: center;
   justify-content: center;
-  width: 20px;
+  min-width: 20px;
   color: var(--muted);
+}
+/* What ends the row (a chip, a chevron) sits on the title's line, its middle on that 18px line's, not on the top of
+   the title and the meta together. */
+.ac-row > .ac-row__text ~ * {
+  flex: none;
+  translate: 0 calc(9px - 50%);
 }
 .ac-row__text {
   display: flex;
@@ -5425,7 +5442,7 @@ html:not([data-pointer]) .ac-token__remove:focus-visible {
 /* Inside a field (a search's filters): low enough to stay clear of its top and bottom, square-ish to read as the
    field's own. */
 .ac-token--sm {
-  gap: 4px;
+  gap: var(--icon-gap-sm);
   height: 22px;
   border-radius: var(--radius-xs);
   font-size: var(--text-xs);
@@ -6518,6 +6535,11 @@ html:not([data-pointer]) .ac-btn--primary:focus-visible {
   text-wrap: balance;
   overflow-wrap: anywhere;
 }
+/* Beside an icon the words can't centre: their box takes the button's width once they wrap, so centred lines would
+   stand apart from the icon. They start at it, the icon and the words still centred together in the button. */
+.ac-btn--wrap:has(> .ac-icon) {
+  text-align: start;
+}
 .ac-btn--wrap.ac-btn--sm {
   min-height: var(--control-h-sm);
   padding-block: var(--space-1);
@@ -7286,11 +7308,11 @@ html:not([data-pointer]) .ac-seg__item:focus-visible {
 }
 /* The list clips its rows at its rounded corners: its first and last rows take them, so a row's ring there (focus)
    is drawn whole, not cut square. */
-.ac-list > .ac-list__row:first-child {
+.ac-list > :is(.ac-list__row, .ac-row):first-child {
   border-top-left-radius: inherit;
   border-top-right-radius: inherit;
 }
-.ac-list > .ac-list__row:last-child {
+.ac-list > :is(.ac-list__row, .ac-row):last-child {
   border-bottom-left-radius: inherit;
   border-bottom-right-radius: inherit;
 }
@@ -8198,7 +8220,7 @@ html:not([data-pointer]) .ac-workline__action:focus-visible {
   margin-top: 12px;
 }
 .ac-workplan__head {
-  margin: 0 0 6px;
+  margin: 0 0 var(--space-2);
   display: flex;
   gap: 8px;
   font-size: 12px;
