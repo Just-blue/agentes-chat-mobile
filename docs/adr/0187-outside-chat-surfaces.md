@@ -310,7 +310,12 @@ current one. At most one has it: choosing an account clears it on the sender's o
   (`/workspaces`), and still no tool does.
 - An account off the list of who may link (`SURFACE_ONLY`) carries nothing: it is left out of the sender's places,
   and a sender who was talking to it chooses among the others.
-- Each link keeps its own nudge settings, so a sender may get one nudge a day for each account.
+- Each link keeps its own nudge settings, so a sender may get one nudge a day for each account. The words a tap on a
+  nudge's own summary button stands for go to that nudge's place, not the current one: `POST /messages` takes the
+  nudge delivery's id as `nudge`, and core posts in the workspace that delivery was for, on its link, while that link
+  is still the sender's and the person can be answered there (else `surface.no_workspace`). The sender's choice of
+  place stays as it was, and the answer arrives as any reply from another place does, named with its workspace and
+  account. The place comes from core's own row, never from what the service or the person names.
 - The version before this reads a sender's active link with an unordered select. While it still serves beside this
   one, or after a rollback, it may pick a link the sender never chose (an account whose code someone got them to
   type), and then post what they write, and decide approvals, as that account. So a rollback past this version needs
@@ -506,9 +511,10 @@ gets that, where the teammate has a link. Nothing in the schema changes.
   member of the same workspace whose own link is active on an account allowed to use the surface, whom the right hand
   may talk to, and to whom the requester could write a DM in the app anyway (a member who may post). The teammate's
   consent is their link: linking says the right hand may write to them there about their workspaces. The link must
-  also be the one its chat chose (`chosen_at`, §10) and written from in the last 30 days (`lastSeenAt`, as nudges
-  require): anyone can get a person to type a code, and a link nobody chose was never written from, so it carries no
-  relay. Their stop word is the service's to keep (below).
+  also have been written from in the last 30 days (`lastSeenAt`, as nudges require): anyone can get a person to type
+  a code, and a link nobody chose was never written from, as only the account a chat talks to takes its messages
+  (§10), so it carries no relay. One the chat chose and then left for another of its accounts still gets it, named
+  with its workspace and account as any delivery from another place is, and the chat's choice stays as it was. Their stop word is the service's to keep (below).
 - Limits, counted from the deliveries of the last 24 hours, sent or not: 3 from one person to one teammate
   (`RELAY_PER_PAIR_DAY`: a message and a follow-up or two, never a conversation carried on through the right hand)
   and 10 to one teammate from everyone (`RELAY_PER_RECIPIENT_DAY`: their chat stays theirs, and a busy workspace

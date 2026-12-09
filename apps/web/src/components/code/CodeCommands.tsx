@@ -196,7 +196,7 @@ export function CommandsLog({
     if (el && pinned) el.scrollTop = el.scrollHeight;
   }, [size, lines.length, pinned]);
   if (lines.length === 0)
-    return <p className="code-cmds__empty">{t("codeSessions.commands.empty", agentGrammar(agentName))}</p>;
+    return <p className="code-empty">{t("codeSessions.commands.empty", agentGrammar(agentName))}</p>;
   return (
     <div
       ref={box}

@@ -129,6 +129,31 @@ describe("its sections", () => {
     expect(sectionOf("files").style.getPropertyValue("--code-sec-grow")).toBe("");
   });
 
+  test("a header reads as the sidebar's parts: no icon, its title and line, the chevron after them, its buttons in it", async () => {
+    const { t } = await mount();
+    const toggle = toggleOf("changes");
+    // The words first, the chevron right after them; where the section drags, its grip waits in the margin before them.
+    expect(toggle.querySelector(".code-sec__icon")).toBeNull();
+    expect(toggle.lastElementChild?.classList.contains("code-sec__chev")).toBe(true);
+    expect(toggle.querySelector(":scope > .code-sec__grip + .code-sec__title")).toBeTruthy();
+    // Files' search and refresh stand in its header, beside its ⋯: the tree starts right under it.
+    await act(async () => void fireEvent.click(toggleOf("files")));
+    await settle(4);
+    const head = sectionOf("files").querySelector(".code-sec__head") as HTMLElement;
+    const acts = within(head.querySelector(".code-sec__acts") as HTMLElement);
+    expect(acts.getByRole("button", { name: t("codeSessions.files.search") })).toBeTruthy();
+    expect(acts.getByRole("button", { name: t("codeSessions.files.refresh") })).toBeTruthy();
+    expect(sectionOf("files").querySelector(".code-sec__body .code-fhead")).toBeNull();
+    // So does the Changes' refresh; its branch and base stay over its lists.
+    const changes = sectionOf("changes");
+    expect(
+      within(changes.querySelector(".code-sec__acts") as HTMLElement).getByRole("button", {
+        name: t("codeSessions.gitTab.refresh"),
+      }),
+    ).toBeTruthy();
+    expect(changes.querySelector(".code-sec__body .code-fhead .ac-btn")).toBeNull();
+  });
+
   test("a click folds or opens one, and is kept", async () => {
     await mount();
     await act(async () => void fireEvent.click(toggleOf("files")));

@@ -447,12 +447,13 @@ test("a chat linked to several accounts gets the day's relays once, not once for
   expect(await f.db.select().from(surfaceDeliveries)).toHaveLength(RELAY_PER_RECIPIENT_DAY);
 });
 
-test("a relay goes only to the account the chat chose, and only while that chat is in use", async () => {
+test("a relay goes only to an account the chat chose, and only while that chat is in use", async () => {
   const bia = await addMember(f.db, f.org.id, "member", "Bia Souza");
   const caio = await addMember(f.db, f.org.id, "member", "Caio Lima");
   const biaLink = await link(bia.id, "sender-bia");
-  // Caio got Bia to type his code: his account is linked to her chat, but she never chose it.
-  await link(caio.id, "sender-bia");
+  // Caio got Bia to type his code: his account is linked to her chat, but she never chose it, so never wrote from it.
+  const caioLink = await link(caio.id, "sender-bia");
+  await f.db.update(surfaceLinks).set({ lastSeenAt: null }).where(eq(surfaceLinks.id, caioLink));
   const toCaio = await relay(f.owner.id, "caio");
   expect(toCaio.content).toContain("Caio Lima has no linked chat you may reach, so it is only in the app");
   expect(await f.db.select().from(surfaceDeliveries)).toHaveLength(0);
@@ -467,6 +468,27 @@ test("a relay goes only to the account the chat chose, and only while that chat 
 
   await f.db.update(surfaceLinks).set({ lastSeenAt: new Date() }).where(eq(surfaceLinks.id, biaLink));
   expect((await relay(f.owner.id, "bia")).content).toContain("on its way to Bia Souza's Example Chat chat");
+});
+
+test("a relay to an account whose chat now talks to another of its accounts still goes, named with that account", async () => {
+  const bia = await addMember(f.db, f.org.id, "member", "Bia Souza");
+  const other = await addMember(f.db, f.org.id, "member", "Dora Lins");
+  const work = await link(bia.id, "sender-bia");
+  const home = await link(other.id, "sender-bia");
+  // She talked from her work account, then chose the other one: her work account stays hers, in use.
+  await switchSenderWorkspace(
+    { db: f.db, pubsub: f.pubsub },
+    { externalId: "sender-bia", linkId: home, orgId: f.org.id },
+  );
+  const [left] = await f.db.select().from(surfaceLinks).where(eq(surfaceLinks.id, work));
+  expect(left?.chosenAt).toBeNull();
+
+  expect((await relay(f.owner.id, "bia")).content).toContain("on its way to Bia Souza's Example Chat chat");
+  const listed = await listSurfaceDeliveries({ db: f.db }, 50, { unprompted: true });
+  expect(listed.map((d) => [d.kind, d.linkId, d.accounts, d.account?.current])).toEqual([["relay", work, 2, false]]);
+  // The chat's choice stays as it was.
+  const [chosen] = await f.db.select().from(surfaceLinks).where(eq(surfaceLinks.id, home));
+  expect(chosen?.chosenAt).not.toBeNull();
 });
 
 test("one person relays a few a day to everyone together, then only to the app, counted again when queued", async () => {

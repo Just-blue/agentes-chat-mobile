@@ -85,7 +85,7 @@ const emails = async (kind: string) =>
     .map((j) => j.payload as { to: string[]; template: Record<string, unknown> & { kind: string } })
     .filter((p) => p.template.kind === kind);
 
-const post = (text: string, inboundId: string) =>
+const post = (text: string, inboundId: string, nudge?: string) =>
   postFromSurface(
     {
       db: f.db,
@@ -95,7 +95,7 @@ const post = (text: string, inboundId: string) =>
       voice: null,
       rateLimiter: createMemoryRateLimiter(),
     },
-    { externalId: SENDER, inboundId, text, files: [] },
+    { externalId: SENDER, inboundId, text, files: [], nudge },
   );
 
 test("a sender linked to one account adds another: confirmed in that account's own app, which reads that the sender is shared", async () => {
@@ -330,6 +330,34 @@ test("a message is posted in the current place, and its answer names the account
     .from(schema.messages)
     .where(eq(schema.messages.id, back.messageId ?? ""));
   expect(again?.authorUserId).toBe(f.owner.id);
+});
+
+test("a tap on a nudge's summary button goes to that nudge's place, whatever the sender talks to now", async () => {
+  const mine = await link(f.owner.id, f.org.id);
+  const hers = await link(bea.id, beta.id);
+  await switchSenderWorkspace(deps(), { externalId: SENDER, linkId: hers.id, orgId: beta.id });
+  const [nudge] = await f.db
+    .insert(surfaceDeliveries)
+    .values({ orgId: f.org.id, linkId: mine.id, kind: "nudge" })
+    .returning({ id: surfaceDeliveries.id });
+  const asked = await post("resuma o que eu tenho de não lido", "in-nudge", nudge?.id);
+  expect(asked).toMatchObject({ orgId: f.org.id, orgName: "Acme", accounts: 2, account: { current: false } });
+  const [message] = await f.db
+    .select()
+    .from(schema.messages)
+    .where(eq(schema.messages.id, asked.messageId ?? ""));
+  expect([message?.orgId, message?.authorUserId]).toEqual([f.org.id, f.owner.id]);
+  // The sender still talks to the place they chose.
+  expect(await post("e aqui?", "in-after")).toMatchObject({ orgId: beta.id });
+
+  // A nudge that is not this sender's, or whose link ended (its account linked another chat since), takes nothing.
+  const elsewhere = await link(f.owner.id, f.org.id, deps(), "sender-other");
+  const [theirs] = await f.db
+    .insert(surfaceDeliveries)
+    .values({ orgId: f.org.id, linkId: elsewhere.id, kind: "nudge" })
+    .returning({ id: surfaceDeliveries.id });
+  expect(await errorOf(post("resuma", "in-theirs", theirs?.id))).toBe("surface.no_workspace");
+  expect(await errorOf(post("resuma", "in-gone", nudge?.id))).toBe("surface.no_workspace");
 });
 
 test("an account the sender never chose gets nothing they write, even when the one they talked to is unlinked", async () => {

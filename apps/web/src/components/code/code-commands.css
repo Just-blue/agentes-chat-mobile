@@ -75,11 +75,3 @@
 .code-cmds__item[data-state="run"] .code-cmds__out {
   color: var(--code-term-ink);
 }
-/* Its own word for none yet, not the page's `.code-empty`: one rule sets its box, whatever order the sheets load in. */
-.code-cmds__empty {
-  margin: auto;
-  padding: var(--space-4);
-  color: var(--muted);
-  font-size: var(--text-sm);
-  text-align: center;
-}

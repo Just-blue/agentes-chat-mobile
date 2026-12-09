@@ -13,11 +13,9 @@ import { statusPill } from "@agenteschat/client/lib/devices";
 import { errorText } from "@agenteschat/client/lib/errors";
 import { firstName } from "@agenteschat/client/lib/format";
 import { agentGrammar } from "@agenteschat/client/lib/grammar";
-import { computerKind } from "@agenteschat/client/lib/machines";
 import { isPersonal } from "@agenteschat/client/lib/workspace-mode";
 import {
   Button,
-  ComputerIcon,
   Icon,
   isApple,
   Menu,
@@ -239,22 +237,6 @@ export function CodeOverview({
         return t("codeTerminal.label");
     }
   };
-  const iconOf = (s: Section): ReactNode => {
-    switch (s.kind) {
-      case "changes":
-        return <Icon name="gitPull" size={16} />;
-      case "computer":
-        return home ? <ComputerIcon kind={computerKind(home.os)} size={16} /> : <Icon name="computer" size={16} />;
-      case "phone":
-        return <Icon name="phone" size={16} />;
-      case "commands":
-        return <Icon name="activity" size={16} />;
-      case "files":
-        return <Icon name="file" size={16} />;
-      case "terminal":
-        return <Icon name="codeBlock" size={16} />;
-    }
-  };
   // Its line in the header: folded, always; open, unless the panel is narrow (an open computer has its live line).
   const summaryOf = (s: Section): Summary | null => {
     if (s.expanded && narrow) return null;
@@ -461,7 +443,7 @@ export function CodeOverview({
       case "changes":
         return (
           <>
-            <GitPane session={session} onOpen={onDiff} />
+            <GitPane session={session} onOpen={onDiff} acts={acts} />
             {/* The agents' sky rises from the section's foot, with the session's agent on it (where there's room). */}
             {agent && (
               <>
@@ -512,7 +494,7 @@ export function CodeOverview({
       case "commands":
         return <CommandsPane session={session} orgId={org.id} agentName={agent?.name ?? ""} />;
       case "files":
-        return <FilesPane session={session} onOpen={onFile} shown={shown} />;
+        return <FilesPane session={session} onOpen={onFile} shown={shown} acts={acts} />;
       case "terminal":
         return session.worktree.state === "ready" ? (
           <TerminalPane
@@ -574,7 +556,6 @@ export function CodeOverview({
               key={s.key}
               section={s}
               title={titleOf(s)}
-              icon={iconOf(s)}
               summary={summaryOf(s)}
               live={s.kind === "computer" && s.expanded && agent !== null && !elsewhere}
               described={s.kind === "computer" ? agent !== null && !elsewhere : phoneOf(s) !== null}

@@ -1010,22 +1010,49 @@ html:not([data-pointer]) .code-tabs :is(.code-tabs__tab, .code-tabs__open):focus
   color: var(--ink);
   font-weight: 600;
 }
+/*
+ * A section's or a tab's state in words (not ready yet, nothing there, all committed, a list cut short, an error), one
+ * look everywhere, as the details column's empty lines (side-column.css): 13 in gray on the 16 margin, right under the
+ * header (or the heading) it belongs to. A first load is a skeleton of the rows instead (`CodeRowsLoading`).
+ */
 .code-empty {
-  margin: 24px 16px;
+  margin: 0;
+  padding: 0 var(--space-4) var(--space-3);
   color: var(--muted);
-  font-size: 13.5px;
+  font-size: var(--text-sm);
+  line-height: 18px;
 }
+/* In a list that scrolls, its own margin already stands in. */
+.code-dscroll > .code-empty {
+  padding-inline: var(--space-1);
+}
+.code-fscroll > .code-empty,
+.code-vcs__scroll > .code-empty {
+  padding-inline: var(--space-2);
+}
+:is(.code-tree__list, .code-vcs__list) + .code-empty {
+  padding-top: var(--space-2);
+}
+/* A first load: the rows' shapes where the rows will be, their icon and name on the same margin. */
+.code-skel__row {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  height: 30px;
+  padding: 0 var(--space-2);
+}
+/* A row of facts over a pane (a branch and its base), its words on the margin and its buttons' glyphs ending on it. */
 .code-fhead {
   flex: none;
   display: flex;
   align-items: center;
-  gap: 10px;
+  gap: var(--space-2);
   height: 36px;
-  padding: 0 6px 0 10px;
+  padding: 0 var(--space-2) 0 var(--space-4);
 }
 .code-fhead__n {
   color: var(--muted);
-  font-size: 12.5px;
+  font-size: var(--text-sm);
   white-space: nowrap;
 }
 /* Its icon buttons stand 8 apart, as the kit's buttons side by side do. */
@@ -1377,7 +1404,7 @@ html:not([data-pointer]) .code-tabs :is(.code-tabs__tab, .code-tabs__open):focus
   text-overflow: ellipsis;
 }
 .code-vcs__scroll {
-  padding: 0 6px 160px;
+  padding: 0 var(--space-2) 160px;
 }
 .code-vcs__list,
 .code-tree__list {
@@ -1392,18 +1419,13 @@ html:not([data-pointer]) .code-tabs :is(.code-tabs__tab, .code-tabs__open):focus
   display: flex;
   align-items: baseline;
   gap: 6px;
-  margin: 16px 6px 4px;
+  margin: var(--space-4) var(--space-2) var(--space-1);
   color: var(--faint);
   font-size: 12.5px;
   font-weight: 600;
 }
 .code-vcs__count {
   font-weight: 500;
-}
-.code-vcs__none {
-  margin: 2px 6px 4px;
-  color: var(--muted);
-  font-size: 13px;
 }
 /* A row as the session list's: the cut corner, the plate on hover. */
 .code-vcs__row,
@@ -1413,7 +1435,7 @@ html:not([data-pointer]) .code-tabs :is(.code-tabs__tab, .code-tabs__open):focus
   align-items: center;
   gap: 8px;
   height: 36px;
-  padding: 0 10px;
+  padding: 0 var(--space-2);
   border: 0;
   border-radius: 10px 10px 10px 3px;
   background: none;
@@ -1588,13 +1610,13 @@ html:not([data-pointer]) .code-tree__row:focus-visible {
   flex: 1;
   min-height: 0;
   overflow: auto;
-  padding: 0 6px 24px;
+  padding: 0 var(--space-2) var(--space-6);
 }
 .code-tree__row {
   --depth: 0;
   gap: 6px;
   height: 30px;
-  padding: 0 10px 0 calc(6px + var(--depth) * 16px);
+  padding: 0 var(--space-2) 0 calc(var(--space-2) + var(--depth) * var(--space-4));
   border-radius: 8px 8px 8px 3px;
 }
 .code-tree__chev {
@@ -1618,11 +1640,6 @@ html:not([data-pointer]) .code-tree__row:focus-visible {
 }
 .code-tree__row > .code-vcs__letter {
   margin-left: auto;
-}
-.code-tree__note {
-  margin: 10px;
-  color: var(--muted);
-  font-size: 12.5px;
 }
 
 /* The beta notice (`CodeBetaDialog`): the home's sky and its title's block at the top, then what the mode is as a

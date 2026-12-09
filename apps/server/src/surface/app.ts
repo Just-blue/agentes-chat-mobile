@@ -251,6 +251,10 @@ const Post = z
       }),
     voice: Binary.optional().openapi({ description: "One voice note, never with `files`." }),
     voiceDurationMs: z.coerce.number().int().positive().optional().openapi({ description: "Required with `voice`." }),
+    nudge: z.uuid().optional().openapi({
+      description:
+        "Only for the words a tap on a nudge's own button stands for (its summary): that `nudge` delivery's id. The message goes to the nudge's place, its account's link and the workspace it was sent for, instead of the current one, and the sender's choice of place stays as it was. `surface.no_workspace` when that place can't take it (the nudge is gone or another sender's, its link ended, or the person can't be answered there now).",
+    }),
   })
   .strict()
   .openapi("SurfaceMessage");
@@ -855,7 +859,7 @@ export function createSurfaceApp(deps: AppDeps, token: string, version: string) 
       tags,
       summary: "A linked sender's message, posted as them in their DM with the workspace's right hand",
       description:
-        "Posted in the place the sender talks to now (their current account's link and the workspace it answers in), which the answer names: core chooses it, and nothing in the message does. At least one of `text`, `files`, `voice`. A voice note that isn't one core takes (type, size, bytes over 8 KB a second of its length, voice off) goes in as a file named `voice.<ext>`. The DM is marked read up to the message.",
+        "Posted in the place the sender talks to now (their current account's link and the workspace it answers in), which the answer names: core chooses it, and nothing in the message does but `nudge`, which names core's own row. At least one of `text`, `files`, `voice`. A voice note that isn't one core takes (type, size, bytes over 8 KB a second of its length, voice off) goes in as a file named `voice.<ext>`. The DM is marked read up to the message.",
       request: { body: { required: true, content: { "multipart/form-data": { schema: Post } } } },
       responses: {
         201: json(Posted),
@@ -907,6 +911,7 @@ export function createSurfaceApp(deps: AppDeps, token: string, version: string) 
           text: form.text ?? null,
           forwarded: form.forwarded === "true",
           replyTo: form.replyTo ?? null,
+          nudge: form.nudge ?? null,
           files: await Promise.all(
             files.map(async (f) => ({ name: f.name, type: f.type, bytes: new Uint8Array(await f.arrayBuffer()) })),
           ),
