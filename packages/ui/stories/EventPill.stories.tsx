@@ -115,7 +115,12 @@ export const InACard: Story = {
   decorators: [
     (Story) => (
       <div
-        style={{ maxWidth: 320, padding: "8px 12px", borderRadius: 18, background: "var(--msg-bubble, var(--raised))" }}
+        style={{
+          maxWidth: 320,
+          padding: "8px 12px",
+          borderRadius: 18,
+          background: "var(--msg-bubble, var(--raised))",
+        }}
       >
         <Story />
       </div>

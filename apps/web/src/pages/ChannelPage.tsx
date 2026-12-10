@@ -5426,10 +5426,10 @@ export const TimelineMessage = memo(function TimelineMessage({
       name
     );
   // A message that is only a request (an approval, a question, a secret, or an agent saying it can't answer now) says
-  // one time at most, never two (ADR 0273, addendum of 2026-12-03). In bubbles it is a bubble of its own: its name leads
-  // the card's first line, which says no time while it waits (a pill's too: `AlonePill`). In the other looks its name
-  // line keeps the asked time until the card ends with its own (request-card.css). A grouped row and Compact keep their
-  // own times.
+  // one time at most, never two (ADR 0273, addendum of 2026-12-03). In bubbles it is a bubble of its own: its name
+  // leads the card's first line, which says no time while it waits (a pill's too: `AlonePill`). In the other looks its
+  // name line keeps the asked time until the card ends with its own (request-card.css). A grouped row and Compact keep
+  // their own times.
   const rowLook = helpingLook ?? look;
   const onlyRequest =
     !live &&

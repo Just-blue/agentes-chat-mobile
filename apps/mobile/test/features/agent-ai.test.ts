@@ -679,8 +679,8 @@ describe("the agent's AI", () => {
     expect(grouped).toContain("if (items.length === 0) return null;");
     // Still waiting, a waiting pill (its sentence wraps to two or three lines on a phone): the breathing mark and
     // Connect tinted for who may connect, a quiet bolt and who can for anyone else.
-    expect(card).toContain(
-      '<AskWaiting forMe={action !== null} mark="bolt" words={title} actions={action} below={action ? null : locked} />',
+    expect(card).toMatch(
+      /<AskWaiting\s+alone\s+forMe=\{action !== null\}\s+mark="bolt"\s+words=\{title\}\s+actions=\{action\}\s+below=\{action \? null : locked\}\s+\/>/,
     );
     // No kit button in the pill: the only ones in the file are the kept card's, a house note (the plan hold), where
     // Conectar is again only for who may connect and anyone else reads who can.

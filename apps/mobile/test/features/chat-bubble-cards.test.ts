@@ -14,7 +14,7 @@ test("in bubbles, the cards under someone else's words are bubbles of that messa
   expect(row).toContain("{goesOn === null ? children : <TurnPieces goesOn={goesOn}>{children}</TurnPieces>}");
   // One gap between every part of a message (its bubble, a card, its thread, its reactions), as between bubbles:
   // nothing joins closer, nothing stands further; cards of a message with no words start where it does.
-  expect(row).not.toContain("BUBBLE_JOIN");
+  expect(row).not.toMatch(/\bBUBBLE_JOIN\b/);
   expect(row).toContain('const cardGap = look.style === "bubbles" ? rhythm.part : rhythm.card;');
   expect(row).toContain("const cardTop = body || media ? cardGap - rhythm.part : 0;");
   // The thread's link (and a file's comments, and the agents replying) starts its faces where the words over it do,

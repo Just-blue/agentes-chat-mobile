@@ -111,13 +111,15 @@ describe("the event pill", () => {
     // left for it: under.
     expect(pill).toContain("const wraps = (main.current?.offsetHeight ?? 0) - 2 * MAIN_Y > line * 1.5;");
     expect(pill).toContain("if (wraps || room - beside < ACT_TEXT_MIN) setUnder(true);");
-    expect(pill).toContain("const stacked = list.length > 0 && under;");
+    expect(pill).toContain("const stacked = list.length > 0 && (under || start);");
     expect(pill).toContain('under: { alignItems: "center",');
     // Under a sentence of one line they stay centred; under one that wraps they start where its words do.
-    expect(pill).toContain("const onWords = stacked && wrapped;");
+    expect(pill).toContain("const onWords = stacked && (wrapped || start);");
     expect(pill).toContain("const WORDS_X = MAIN_X + MARK + MARK_GAP;");
     expect(pill).toContain('underOnWords: { alignItems: "flex-start", paddingLeft: WORDS_X - UNDER_SLOP_X },');
     expect(pill).toMatch(/main: \{[^}]*gap: MARK_GAP,[^}]*paddingHorizontal: MAIN_X,/);
+    // In a card that is its message's bubble (`start`): always under, on the words' column, from the card's edge.
+    expect(pill).toContain('underStart: { alignItems: "flex-start", paddingLeft: WORDS_X - MAIN_X - UNDER_SLOP_X },');
   });
 
   test("beside or under is decided before the pill is drawn, never after it showed one way (no jump)", () => {
@@ -129,7 +131,9 @@ describe("the event pill", () => {
     expect(decide).toContain("main.current?.offsetHeight");
     expect(pill).not.toContain("onTextLayout");
     expect(pill).not.toContain("setActionsWidth");
-    expect(pill).toContain("<View ref={main} style={[styles.main, stacked ? null : styles.mainBeside]}>");
+    expect(pill).toContain(
+      "<View ref={main} style={[styles.main, stacked ? null : styles.mainBeside, start ? styles.mainStart : null]}>",
+    );
   });
 
   test("an action is a finger's 44 beside the sentence and under it, and lights only once the press holds", () => {
@@ -208,7 +212,7 @@ describe("a request still waiting, as a pill", () => {
     const asks = src("features/chat/asks.tsx");
     const start = asks.indexOf("export function AskWaiting(");
     const waiting = asks.slice(start, asks.indexOf("\nfunction ", start));
-    expect(waiting).toContain("<EventPill\n        waiting");
+    expect(waiting).toContain("<EventPill\n      waiting");
     expect(waiting).toContain("<WaitMark />");
     expect(waiting).toMatch(/forMe \? \([\s\S]*<WaitMark \/>[\s\S]*\) : \(\s*mark\s*\)/);
   });
