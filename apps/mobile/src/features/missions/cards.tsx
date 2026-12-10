@@ -459,7 +459,6 @@ export function PlanCard({ missionId, goal }: { missionId: string; goal: string 
   const api = useApi();
   const orgId = useOrgId();
   const c = useColors();
-  const frame = useMessageCardFrame();
   const toast = useToast();
   const sheet = useSheet();
   const dir = useDirectory();
@@ -467,6 +466,7 @@ export function PlanCard({ missionId, goal }: { missionId: string; goal: string 
   const control = useMissionControl(orgId);
   const ownTop = useCardTop(8);
   const m = mission.data;
+  const frame = useMessageCardFrame({ drawn: Boolean(m) });
   if (!m) return null;
   const name = dir.agentById.get(m.agentId)?.name ?? "";
   const g = genderOf(name);

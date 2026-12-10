@@ -77,7 +77,16 @@ import { type AgentColorName, mixHex } from "@agenteschat/ui/agent/engine";
 import { WALLPAPER_LIFT } from "@agenteschat/ui/sky/wallpaper";
 import { useQueryClient } from "@tanstack/react-query";
 import { memo, type ReactNode, useContext, useEffect, useMemo, useRef, useState } from "react";
-import { type GestureResponderEvent, Keyboard, Pressable, StyleSheet, View } from "react-native";
+import {
+  type GestureResponderEvent,
+  Keyboard,
+  type LayoutChangeEvent,
+  Pressable,
+  type StyleProp,
+  StyleSheet,
+  View,
+  type ViewStyle,
+} from "react-native";
 import Animated, {
   Easing,
   type EntryExitAnimationFunction,
@@ -102,7 +111,9 @@ import {
   PressScale,
   ProviderLogo,
   Text,
+  TurnPieces,
   useReducedMotion,
+  useSeam,
   useTheme,
   useToast,
 } from "@/ui";
@@ -140,7 +151,9 @@ import {
   type BubblePart,
   BubblePartContext,
   MY_BUBBLE_CORNERS,
+  MY_BUBBLE_JOINED,
   THEIR_BUBBLE_CORNERS,
+  THEIR_BUBBLE_JOINED,
 } from "../shared/bubble-part";
 import { AgentFace, Face, withAgentFaces } from "../shared/Face";
 import { useColors, useOrgId } from "../shared/hooks";
@@ -705,6 +718,8 @@ function RowBody({
         <VoiceMessage message={m} />
       </View>
     ) : null;
+    // My bubble right over my next one in a run squares off its bottom right to meet that one's cut top.
+    const myShape = run === "start" || run === "mid" ? MY_BUBBLE_JOINED : MY_BUBBLE_CORNERS;
     // A choice's answer, the bubble (a voice message's typed words, its player under them), or a voice message's
     // player, the GIF or sticker or the files of a message with no words, leads.
     const lead = choiceReply ? (
@@ -714,12 +729,12 @@ function RowBody({
         style={[
           bubbled ? lookRows.bubble : styles.bubble,
           styles.bubbleEnd,
-          MY_BUBBLE_CORNERS,
+          myShape,
           { backgroundColor: (bubbled && look.fill) || c.bubble },
           bubbleEdge,
         ]}
       >
-        <ThreadBubbleVeil corners={MY_BUBBLE_CORNERS} />
+        <ThreadBubbleVeil corners={myShape} />
         {quote ? <QuotePlate reply={quote} onJump={onQuote} {...(solidInk ? { ink: solidInk } : {})} /> : null}
         <ClippedMessage id={m.id} behind={[(bubbled && look.fill) || c.bubble]} ink={solidInk}>
           {selecting ? (
@@ -1050,6 +1065,8 @@ function RowBody({
   // In bubbles, the cards under these words are bubbles of the same message: its fill (`BubblePartContext`), the one
   // gap under it (`cardTop`).
   const bubblePart = bubbled ? { fill: otherFill, edge: bubbleEdge } : null;
+  // They join where they touch, the last one with the turn's next message (`TurnPieces`); null in the other looks.
+  const goesOn = bubbled ? run === "start" || run === "mid" : null;
   return (
     <>
       {pairRow && m.author.id ? (
@@ -1126,14 +1143,14 @@ function RowBody({
         >
           {(lane) => (
             <>
-              <RowParts top={cardTop} part={bubblePart} head={bubbleHead}>
+              <RowParts top={cardTop} part={bubblePart} head={bubbleHead} goesOn={goesOn}>
                 {nameOrWords ? (
                   <View onLayout={inBubble ? lane.onArea : undefined}>
                     {inBubble ? (
                       <>
                         {pinLine}
                         {reportOpened}
-                        <View
+                        <TheirBubble
                           onLayout={(e) => {
                             lane.onBubble?.(e);
                             bubbleCap.onBubble(e);
@@ -1142,13 +1159,11 @@ function RowBody({
                             lookRows.bubble,
                             wide && styles.wideBubble,
                             voiced && styles.voicedBubble,
-                            THEIR_BUBBLE_CORNERS,
                             { backgroundColor: otherBubble },
                             bubbleEdge,
                             bubbleCap.capStyle,
                           ]}
                         >
-                          <ThreadBubbleVeil corners={THEIR_BUBBLE_CORNERS} />
                           {!grouped && (look.names || tagged) ? who(true) : null}
                           {routineHead && !grouped && (look.names || tagged) ? (
                             <View style={styles.headUnderName}>{routineHead}</View>
@@ -1161,7 +1176,7 @@ function RowBody({
                           {voiced ? (
                             <VoiceMessage message={m} bare {...(nameColor ? { tone: nameColor } : {})} />
                           ) : null}
-                        </View>
+                        </TheirBubble>
                       </>
                     ) : compact && !grouped ? (
                       <>
@@ -1750,26 +1765,53 @@ const AMBER_TINT = 0x21 / 0xff;
 
 /**
  * A row's parts' context: how far a card stands off what is above it (`RowPartContext`), in bubbles that it is a
- * bubble of this message (`BubblePartContext`), and for a request alone in bubbles the message's name
+ * bubble of this message (`BubblePartContext`) and one of its turn's pieces, joined where they touch (`TurnPieces`,
+ * `goesOn` when the turn goes on in the next message), and for a request alone in bubbles the message's name
  * (`BubbleHeadContext`).
  */
 function RowParts({
   top,
   part,
   head,
+  goesOn,
   children,
 }: {
   top: number;
   part: BubblePart | null;
   head: BubbleHead | null;
+  goesOn: boolean | null;
   children: ReactNode;
 }) {
   return (
     <RowPartContext.Provider value={top}>
       <BubblePartContext.Provider value={part}>
-        <BubbleHeadContext.Provider value={head}>{children}</BubbleHeadContext.Provider>
+        <BubbleHeadContext.Provider value={head}>
+          {goesOn === null ? children : <TurnPieces goesOn={goesOn}>{children}</TurnPieces>}
+        </BubbleHeadContext.Provider>
       </BubblePartContext.Provider>
     </RowPartContext.Provider>
+  );
+}
+
+/**
+ * Someone else's bubble: the conversation's shape, its bottom left squared off right over another piece of its turn
+ * (a card under it, its next message: `useSeam`).
+ */
+function TheirBubble({
+  style,
+  onLayout,
+  children,
+}: {
+  style: StyleProp<ViewStyle>;
+  onLayout: (e: LayoutChangeEvent) => void;
+  children: ReactNode;
+}) {
+  const shape = useSeam("shape") ? THEIR_BUBBLE_JOINED : THEIR_BUBBLE_CORNERS;
+  return (
+    <View onLayout={onLayout} style={[style, shape]}>
+      <ThreadBubbleVeil corners={shape} />
+      {children}
+    </View>
   );
 }
 

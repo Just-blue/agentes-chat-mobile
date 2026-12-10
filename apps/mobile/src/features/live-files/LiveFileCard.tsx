@@ -23,11 +23,11 @@ const COVER = 132;
 export const LiveFileCard = memo(function LiveFileCard({ detail, width }: { detail: ArtifactDetail; width: number }) {
   const { t } = useTranslation();
   const { colors: c } = useTheme();
-  const card = useMessageCardFrame();
   const orgId = useOrgId();
   const dir = useDirectory();
   const presence = useLivePresence(orgId, [detail.id]);
   const content = liveCoverContent(detail.content);
+  const card = useMessageCardFrame({ drawn: Boolean(content) });
   if (!content) return null;
   const kind = content.kind;
   // A document (ADR 0200) says only what it is; the others how big they are.

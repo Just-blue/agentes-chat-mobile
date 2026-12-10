@@ -71,7 +71,7 @@ describe("one rhythm, the web's numbers (chat-rhythm-css.test.ts holds them to t
     expect(row).toContain("const cardTop = body || media ? cardGap - rhythm.part : 0;");
     // My row's parts, and someone else's.
     expect(row.match(/<RowPartContext.Provider value=\{cardTop\}>/g)).toHaveLength(1);
-    expect(row).toContain("<RowParts top={cardTop} part={bubblePart} head={bubbleHead}>");
+    expect(row).toContain("<RowParts top={cardTop} part={bubblePart} head={bubbleHead} goesOn={goesOn}>");
     for (const file of [
       "chat/asks.tsx",
       "chat/issue-work.tsx",

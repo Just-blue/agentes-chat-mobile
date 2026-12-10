@@ -171,11 +171,11 @@ describe("timeline", () => {
     expect(runAround("mid", true, true)).toBe("solo");
   });
 
-  test("my row takes its place in the run: one bubble shape, the time under the run's last", async () => {
+  test("my row takes its place in the run: its bubble meets the next one, the time under the run's last", async () => {
     expect(chatScreenSource()).toContain("run={runPosition(item.grouped, item.continued ?? false)}");
     const row = await source("features/chat/MessageRow.tsx");
-    expect(row).toContain("MY_BUBBLE_CORNERS,");
-    expect(row).toContain("THEIR_BUBBLE_CORNERS,");
+    expect(row).toContain('run === "start" || run === "mid" ? MY_BUBBLE_JOINED : MY_BUBBLE_CORNERS');
+    expect(row).toContain('const goesOn = bubbled ? run === "start" || run === "mid" : null;');
     expect(row).toContain('(run === "end" || run === "solo")');
   });
 

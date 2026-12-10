@@ -8,8 +8,10 @@ const src = (path: string) => readFileSync(join(import.meta.dir, "../../src", pa
 test("in bubbles, the cards under someone else's words are bubbles of that message", () => {
   const row = src("features/chat/MessageRow.tsx");
   expect(row).toContain("const bubblePart = bubbled ? { fill: otherFill, edge: bubbleEdge } : null;");
-  expect(row).toContain("<RowParts top={cardTop} part={bubblePart} head={bubbleHead}>");
+  expect(row).toContain("<RowParts top={cardTop} part={bubblePart} head={bubbleHead} goesOn={goesOn}>");
   expect(row).toContain("<BubblePartContext.Provider value={part}>");
+  // They join where they touch (card-corners.test.ts): the turn's pieces in their places, in bubbles only.
+  expect(row).toContain("{goesOn === null ? children : <TurnPieces goesOn={goesOn}>{children}</TurnPieces>}");
   // One gap between every part of a message (its bubble, a card, its thread, its reactions), as between bubbles:
   // nothing joins closer, nothing stands further; cards of a message with no words start where it does.
   expect(row).not.toContain("BUBBLE_JOIN");
@@ -69,7 +71,7 @@ test("one frame for every card in a message: the bubble's fill with no outline i
   ];
   for (const file of framed) {
     const text = src(file);
-    expect([file, text.includes(" = useMessageCardFrame();")]).toEqual([file, true]);
+    expect([file, text.includes(" = useMessageCardFrame(")]).toEqual([file, true]);
     // Never a surface of its own beside the frame's: that is what left two kinds of card in one conversation.
     expect([
       file,

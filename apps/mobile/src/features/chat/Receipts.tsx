@@ -47,7 +47,6 @@ export function Receipts({
 }) {
   const { t } = useTranslation();
   const c = useColors();
-  const card = useMessageCardFrame();
   const meId = useRowMeId();
   const dir = useRowDirectory();
   const sheet = useSheetIfAny();
@@ -55,6 +54,7 @@ export function Receipts({
   const layout = receiptLayout(list);
   // A card under the message's words: the body's card gap above it, as every card in a message.
   const cardTop = useCardTop();
+  const card = useMessageCardFrame({ drawn: layout !== "none" });
   if (layout === "none") return null;
   const rows = receiptRows(list, t, meId ?? undefined);
   const title = t("agentActions.group", { name: dir.nameOf(m.author) });

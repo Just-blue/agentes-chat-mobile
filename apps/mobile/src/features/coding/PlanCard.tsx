@@ -21,9 +21,9 @@ export function CodePlanCard({ session }: { session: CodeSession }) {
   const { t } = useTranslation();
   const c = useColors();
   const dir = useDirectory();
-  const frame = useMessageCardFrame();
   const [open, setOpen] = useState(true);
   const items = session.plan?.items ?? [];
+  const frame = useMessageCardFrame({ drawn: items.length > 0 });
   if (items.length === 0) return null;
   const agent = dir.agentById.get(session.agentId);
   const name = agent?.name ?? "";

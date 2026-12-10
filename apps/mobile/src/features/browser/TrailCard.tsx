@@ -65,7 +65,6 @@ export function TrailCard({
   recent?: boolean;
   screen?: ScreenKind;
 }) {
-  const cardCorners = useMessageCardCorners();
   const { t, i18n } = useTranslation();
   const tt = screenT(t, screen);
   const orgId = useOrgId();
@@ -83,7 +82,9 @@ export function TrailCard({
   const agent = dir.agentById.get(agentId);
   const color = agentLook(agent).color;
   const last = steps.at(-1);
-  if (!last || (asks && isHeldTakeover(handoff.data, runId))) return null;
+  const drawn = Boolean(last) && !(asks && isHeldTakeover(handoff.data, runId));
+  const cardCorners = useMessageCardCorners({ drawn });
+  if (!last || !drawn) return null;
 
   const time = when.time(last.at);
   const by = stopped ? stopperOf(stopped, meId) : null;

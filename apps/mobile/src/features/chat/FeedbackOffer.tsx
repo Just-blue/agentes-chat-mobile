@@ -32,7 +32,7 @@ export function FeedbackOfferRow({ message: m }: { message: Message }) {
   const [open, setOpen] = useState(false);
   // A card under the message's words: the body's card gap above it, as every card in a message.
   const cardTop = useCardTop();
-  const card = useMessageCardFrame();
+  const card = useMessageCardFrame({ drawn: Boolean(offer) });
   if (!offer) return null;
   // A refusal says why: the card otherwise stayed as it was, as if the tap had done nothing.
   const failed = (error: unknown) => toast({ title: errorText(t, error), icon: "x" });

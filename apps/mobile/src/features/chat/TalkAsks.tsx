@@ -47,7 +47,6 @@ export function TalkAskLines({ message }: { message: Message }) {
 function TalkRow({ line, message }: { line: TalkLine; message: Message }) {
   const { t } = useTranslation();
   const { colors } = useTheme();
-  const card = useMessageCardFrame();
   const orgId = useOrgId();
   const dir = useRowDirectory();
   const toast = useToast();
@@ -55,8 +54,9 @@ function TalkRow({ line, message }: { line: TalkLine; message: Message }) {
   const agent = dir.agentById.get(line.agentId);
   const name = agent?.name ?? t("channel.unknownAgent");
   const share = usePlanShare(line.kind === "plan" ? agent : undefined, { resend: true });
-  if ((line.kind === "decide" || line.kind === "plan") && !agent) return null;
-  if (line.kind === "plan" && !share) return null;
+  const drawn = !((line.kind === "decide" || line.kind === "plan") && !agent) && !(line.kind === "plan" && !share);
+  const card = useMessageCardFrame({ drawn });
+  if (!drawn) return null;
   const decide = line.kind === "decide" && agent ? <DecideActions agent={agent} ask={line.ask} /> : null;
   const person =
     line.kind === "decide" ? (dir.memberById.get(line.ask.requesterUserId)?.name ?? t("channel.unknownPerson")) : "";

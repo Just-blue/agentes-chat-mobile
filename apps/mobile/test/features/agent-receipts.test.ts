@@ -597,8 +597,9 @@ describe("a receipt never adds a line to its row", () => {
     const line = row.slice(row.indexOf("<View style={[styles.meTime, "));
     expect(line.indexOf("when.time(m.createdAt)")).toBeLessThan(line.indexOf("<ReceiptMark message={m} mine"));
     expect(line).toContain("<ReceiptMark message={m} mine receipt={receipt} seenBy={seenBy} />");
-    // Every bubble of mine keeps the conversation's one shape, its top right cut, wherever it stands in the run.
-    expect(row).toContain("MY_BUBBLE_CORNERS,");
+    // Every bubble of mine keeps the conversation's one shape, its top right cut; over the next one of its run its
+    // bottom right squares off to meet it.
+    expect(row).toContain("const myShape = run");
     // Someone else's: absolutely placed in room their name line always keeps, so a mark that comes wraps nothing.
     expect(row).toContain('m.author.type === "person" && !inBubble && !compact && styles.whoRoom');
     expect(row).toMatch(/whoMark: \{ position: "absolute"/);

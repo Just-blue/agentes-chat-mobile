@@ -4,7 +4,18 @@ import { viewRefsOf } from "@agenteschat/client/lib/surface-view";
 import { memo } from "react";
 import { useTranslation } from "react-i18next";
 import { StyleSheet, View } from "react-native";
-import { Disclosure, EventPill, Icon, type IconName, LineIcon, MESSAGE_CARD_X, PressScale, Text, TOUCH } from "@/ui";
+import {
+  Disclosure,
+  EventPill,
+  Icon,
+  type IconName,
+  LineIcon,
+  MESSAGE_CARD_X,
+  PressScale,
+  Text,
+  TOUCH,
+  useSeam,
+} from "@/ui";
 import { router } from "@/ui/navigation";
 import { openComputer } from "../computer/AgentComputerRow";
 import { issueState } from "../issues/logic";
@@ -114,6 +125,8 @@ function HandedTaskChip({ task }: { task: HandedTask }) {
   const { t } = useTranslation();
   const c = useColors();
   const surface = useSurface();
+  // A round chip, not the turn's shape: a bubble over it stays round.
+  useSeam("line");
   const orgId = useOrgId();
   const dir = useRowDirectory();
   const issue = useIssue(orgId, task.number);
@@ -199,6 +212,7 @@ function ScreenViewChip({ agentId }: { agentId: string }) {
 function ViewChip({ icon, title, onPress }: { icon: IconName; title: string; onPress: () => void }) {
   const c = useColors();
   const surface = useSurface();
+  useSeam("line");
   return (
     <PressScale
       onPress={onPress}

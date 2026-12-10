@@ -19,12 +19,12 @@ import { wallpaperStrength } from "@agenteschat/ui/sky/wallpaper";
 import { createContext, useCallback, useContext, useMemo, useState } from "react";
 import { type LayoutChangeEvent, type StyleProp, StyleSheet, type ViewStyle } from "react-native";
 import { useOrg } from "@/providers/org";
-import { useTheme } from "@/ui";
+import { useSeam, useTheme } from "@/ui";
 import { cardEdge, type Scheme } from "@/ui/palette";
 import { usePane } from "@/ui/pane";
 import { type Corners, RADIUS } from "@/ui/radius";
 import { os } from "@/ui/Text";
-import { BUBBLE_PART_CORNERS, MESSAGE_CARD_CORNERS, useBubblePart } from "../shared/bubble-part";
+import { BUBBLE_PART_CORNERS, BUBBLE_PART_JOINED, MESSAGE_CARD_CORNERS, useBubblePart } from "../shared/bubble-part";
 import { BUBBLE_PAD_V } from "./bubble-cap";
 import { keepSize, keptSize } from "./kept-sizes";
 import {
@@ -159,14 +159,25 @@ export const useOwnTop = (marginTop: number) => (useContext(RowPartContext) === 
 export const useCardTop = (marginTop = 0) => ({ marginTop: useContext(RowPartContext) ?? marginTop });
 
 /**
- * A card's corners in a message's body, the same for every card there: a bubble part's in a conversation of bubbles
- * (`BUBBLE_PART_CORNERS`), the conversation's card in the other looks (`MESSAGE_CARD_CORNERS`). Null outside a body (a
- * mission's screen, the inbox): the card's own. Spread last, over the card's own radius.
+ * How a card stands in its turn: `drawn`, whether this render draws it (a card with nothing to show this time takes no
+ * place there, so the shape over it stays round).
  */
-export function useMessageCardCorners(): Corners | null {
+export interface CardSeam {
+  drawn?: boolean;
+}
+
+/**
+ * A card's corners in a message's body, the same for every card there: a bubble part's in a conversation of bubbles
+ * (`BUBBLE_PART_CORNERS`, or `BUBBLE_PART_JOINED` right over another piece of its turn: `useSeam`), the conversation's
+ * card in the other looks (`MESSAGE_CARD_CORNERS`). Null outside a body (a mission's screen, the inbox): the card's
+ * own. Spread last, over the card's own radius.
+ */
+export function useMessageCardCorners({ drawn = true }: CardSeam = {}): Corners | null {
   const part = useBubblePart();
   const inBody = useContext(RowPartContext) !== null;
-  return part ? BUBBLE_PART_CORNERS : inBody ? MESSAGE_CARD_CORNERS : null;
+  const joined = useSeam("shape", drawn);
+  if (part) return joined ? BUBBLE_PART_JOINED : BUBBLE_PART_CORNERS;
+  return inBody ? MESSAGE_CARD_CORNERS : null;
 }
 
 /**
@@ -176,11 +187,11 @@ export function useMessageCardCorners(): Corners | null {
  * the app's raised card with its shadow, at the card's own corners. `fill`: the color behind its content, for what
  * fades into it or rings a face on it; `bubble`: whether it is a bubble part.
  */
-export function useMessageCardFrame(): { style: StyleProp<ViewStyle>; fill: string; bubble: boolean } {
+export function useMessageCardFrame(seam?: CardSeam): { style: StyleProp<ViewStyle>; fill: string; bubble: boolean } {
   const { colors, shadows } = useTheme();
   const part = useBubblePart();
   const inBody = useContext(RowPartContext) !== null;
-  const cardCorners = useMessageCardCorners();
+  const cardCorners = useMessageCardCorners(seam);
   return useMemo(() => {
     if (part)
       return {

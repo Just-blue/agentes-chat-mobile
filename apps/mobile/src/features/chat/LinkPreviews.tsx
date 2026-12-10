@@ -50,11 +50,11 @@ export function LinkPreviews({
 function LinkPreviewCard({ href, messageId, align }: { href: string; messageId: string; align: "start" | "end" }) {
   const orgId = useOrgIdMaybe();
   const preview = useLinkPreview(orgId, href, messageId);
-  const frame = useMessageCardFrame();
   const c = useColors();
   // Keyed by the picture it failed for: a card whose page changed its picture tries again.
   const [broken, setBroken] = useState<string | null>(null);
   const host = hostOf(href);
+  const frame = useMessageCardFrame({ drawn: Boolean(preview?.title && host) });
   if (!preview?.title || !host) return null;
   const site = preview.siteName || siteName(host);
   const image = preview.image && preview.image !== broken ? preview.image : null;

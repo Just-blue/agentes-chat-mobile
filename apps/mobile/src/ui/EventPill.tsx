@@ -26,6 +26,7 @@ import { LineIcon } from "./LineIcon";
 import { PRESS_DELAY } from "./PressScale";
 import { withAlpha } from "./palette";
 import { TOUCH } from "./rhythm";
+import { useSeam } from "./seams";
 import { Text, textLineOf } from "./Text";
 import { useFontScale } from "./text-scale";
 import { useTheme } from "./theme";
@@ -83,6 +84,8 @@ export function EventPill({ mark, markColor, children, time, actions, below, wai
   const { colors: c } = useTheme();
   const line = textLineOf("small", useFontScale()).height;
   const list = actionsOf(actions);
+  // Between a turn's bubble and its cards a line: the shape over it stays round (`useSeam`).
+  useSeam("line");
   const pill = useRef<ViewInstance>(null);
   const main = useRef<ViewInstance>(null);
   const acts = useRef<ViewInstance>(null);
