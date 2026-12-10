@@ -3861,6 +3861,9 @@ const unshownPart = () => <UnshownLine part />;
  * Each part of a message (its text, a card, its receipts) in its own boundary: one that fails to draw is a quiet line
  * and the text and the other parts stay. The row's boundary still holds the rest (the header).
  */
+/** Action cards drawn in a frame of their own, not as a request: in bubbles they keep the row's name line over them. */
+const OWN_FRAME_CARDS = new Set(["settings_proposal", "approvals", "member_changes", "team_week", "workspace_action"]);
+
 function Parts({ resetKey, children }: { resetKey: unknown; children: ReactNode }) {
   return Children.map(children, (part) => {
     if (part == null) return null;
@@ -5298,6 +5301,8 @@ export const TimelineMessage = memo(function TimelineMessage({
   const noAi = m.author.type === "agent" && noAiCardOf(meta) !== null;
   // An agent's card whose button opens the app's own dialog, filled in ("Conectar uma IA para Ada").
   const actionCard = m.author.type === "agent" && actionCardOf(meta) !== null;
+  // One drawn as a request (a pill or a request card), which carries the message's name in bubbles.
+  const offer = actionCard && !OWN_FRAME_CARDS.has(actionCardOf(meta)?.kind ?? "");
   // A card whose message's words carry what it means (Lodi's week, why an agent gave no answer): the text in a
   // bubble where words go, the card under it.
   const cardWords = actionCard && cardKeepsWords(actionCardOf(meta));
@@ -5425,11 +5430,12 @@ export const TimelineMessage = memo(function TimelineMessage({
     ) : (
       name
     );
-  // A message that is only a request (an approval, a question, a secret, or an agent saying it can't answer now) says
-  // one time at most, never two (ADR 0273, addendum of 2026-12-03). In bubbles it is a bubble of its own: its name
-  // leads the card's first line, which says no time while it waits (a pill's too: `AlonePill`). In the other looks its
-  // name line keeps the asked time until the card ends with its own (request-card.css). A grouped row and Compact keep
-  // their own times.
+  // A message that is only a request (an approval, a question, a secret, an offer such as Connect, an agent that can't
+  // answer now or waits on a device or a computer) says one time at most, never two (ADR 0273, addendum of 2026-12-03).
+  // In bubbles it is a bubble of its own, as a message's words are: its name leads the card's first line, which says
+  // no time while it waits (a pill's too: `AlonePill`), and no line stands over it. In the other looks its name line
+  // keeps the asked time until the card ends with its own (request-card.css). A grouped row and Compact keep their own
+  // times.
   const rowLook = helpingLook ?? look;
   const onlyRequest =
     !live &&
@@ -5438,13 +5444,13 @@ export const TimelineMessage = memo(function TimelineMessage({
     !bodyShown &&
     !media &&
     !voice &&
-    [approvalId, question, secretRequest, noAi].filter(Boolean).length === 1;
+    [approvalId, question, secretRequest, noAi, offer, deviceWait, waitNotice].filter(Boolean).length === 1;
   const askOnly = onlyRequest && !(grouped && !waiting && !pair);
   const bubbled = rowLook?.style === "bubbles";
-  // A grouped row's lone "can't answer now" is a bubble too, with no name (as any grouped bubble).
+  // A grouped row's is a bubble too, with no name (as any grouped bubble).
   const requestHead = askOnly
     ? { who: bubbled && rowLook?.names !== false ? authorNode : null, bubble: bubbled }
-    : onlyRequest && noAi && bubbled
+    : onlyRequest && bubbled
       ? { who: null, bubble: true }
       : null;
   const row = (

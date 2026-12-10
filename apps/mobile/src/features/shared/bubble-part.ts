@@ -45,8 +45,9 @@ export const MY_BUBBLE_CORNERS = corners(RADIUS.xl, RADIUS.sm, RADIUS.xl, RADIUS
 export const MY_BUBBLE_JOINED = corners(RADIUS.xl, RADIUS.sm, RADIUS.sm, RADIUS.xl);
 
 /**
- * A message in bubbles with no words whose one card is a request (an approval, a question, a secret): its name (`who`)
- * leads the card's first line. Null elsewhere.
+ * A message in bubbles with no words whose one card is a request (an approval, a question, a secret, an offer such as
+ * Connect, an agent that can't answer now or paused): the card is the message's bubble and its name (`who`, null in a
+ * grouped row) leads the card's first line. Null elsewhere: the other looks keep the card as it is.
  */
 export interface BubbleHead {
   /** The message's name line. */
@@ -54,3 +55,9 @@ export interface BubbleHead {
 }
 export const BubbleHeadContext = createContext<BubbleHead | null>(null);
 export const useBubbleHead = () => useContext(BubbleHeadContext);
+
+/**
+ * Inside a message's own bubble, in its words' place (a wait for a computer or a device drawn as the words): a pill
+ * there starts from the bubble's start as the web's does (`EventPill` `start`), never centred, and is no bubble itself.
+ */
+export const InBubbleContext = createContext(false);

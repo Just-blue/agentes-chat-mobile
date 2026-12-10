@@ -39,6 +39,8 @@ import { CHROME_MAX_SCALE } from "./type-scale";
 const WORDS_LINE = 20;
 /** Under the sentence (it took more than a line, or the phone is too narrow): the actions are words on its column. */
 const UnderContext = createContext(false);
+/** A pill drawn from a card's start (`start`): what it opens is on the card, with no plate of its own. */
+const StartContext = createContext(false);
 const MARK = 14;
 /** Between the mark and the words, and the room on each side of the sentence. */
 const MARK_GAP = 8;
@@ -71,8 +73,8 @@ export interface EventPillProps {
   /** A request still waiting for someone: its sentence in ink (the breathing mark and a `primary` action say the rest). */
   waiting?: boolean;
   /**
-   * Inside a card that is its message's bubble (the web's `start`): from the card's start, its sentence beside the mark
-   * and its actions under the words, from their edge, however the sentence wraps.
+   * Inside a card that is its message's bubble (the web's `start`): from the card's start, its sentence beside the
+   * mark, then what is `below` and last its actions, both on the words' column however the sentence wraps.
    */
   start?: boolean;
   style?: StyleProp<ViewStyle>;
@@ -138,8 +140,17 @@ export function EventPill({
       style={[styles.pill, start ? styles.pillStart : null, style]}
       onLayout={stacked ? undefined : (e: LayoutChangeEvent) => setRoom(Math.round(e.nativeEvent.layout.width))}
     >
-      <View style={[styles.frame, stacked ? styles.frameStacked : null, onWords ? styles.frameOnWords : null]}>
-        <View ref={main} style={[styles.main, stacked ? null : styles.mainBeside, start ? styles.mainStart : null]}>
+      <View
+        style={[
+          styles.frame,
+          start ? styles.frameStart : stacked ? styles.frameStacked : null,
+          onWords ? styles.frameOnWords : null,
+        ]}
+      >
+        <View
+          ref={main}
+          style={[styles.main, stacked || start ? null : styles.mainBeside, start ? styles.mainStart : null]}
+        >
           {markNode}
           <Text variant="small" tone={waiting ? "ink" : "ink2"} style={styles.words}>
             {children}
@@ -150,6 +161,12 @@ export function EventPill({
             </Text>
           ) : null}
         </View>
+        {/* In a card, what the sentence leaves out comes before the actions, on the words' column, with no plate. */}
+        {start && below ? (
+          <View style={styles.belowStart}>
+            <StartContext.Provider value>{below}</StartContext.Provider>
+          </View>
+        ) : null}
         {list.length > 0 ? (
           <View
             style={
@@ -173,7 +190,7 @@ export function EventPill({
           </View>
         ) : null}
       </View>
-      {below}
+      {start ? null : below}
     </View>
   );
 }
@@ -276,7 +293,9 @@ const UNDER_SLOP = {
 /** The text an `EventPill` opens, under its line: on a plate a step off the conversation (no bar at its left edge). */
 export function EventPillText({ children }: { children: ReactNode }) {
   const { colors: c } = useTheme();
-  return <View style={[styles.text, { backgroundColor: c.plate }]}>{children}</View>;
+  // In a card (`start`), its words on the card itself: never a plate inside a card.
+  const start = useContext(StartContext);
+  return <View style={start ? styles.textStart : [styles.text, { backgroundColor: c.plate }]}>{children}</View>;
 }
 
 const styles = StyleSheet.create({
@@ -297,8 +316,10 @@ const styles = StyleSheet.create({
     paddingHorizontal: MAIN_X,
   },
   mainBeside: { flexShrink: 1, minWidth: 0 },
-  // In a card, the card's own room is the pill's: the mark on its edge.
+  // In a card: a column from the card's start, the card's own room the pill's (the mark on its edge).
+  frameStart: { flexDirection: "column", alignItems: "stretch" },
   mainStart: { paddingHorizontal: 0 },
+  belowStart: { paddingLeft: WORDS_X - MAIN_X, paddingBottom: 4 },
   // From the mark, as the web's: a line of its own is centred by the pill, lines that wrap start beside the mark.
   words: { flexShrink: 1, minWidth: 0 },
   time: { lineHeight: WORDS_LINE, fontVariant: ["tabular-nums"] },
@@ -331,4 +352,5 @@ const styles = StyleSheet.create({
   turned: { transform: [{ rotate: "90deg" }] },
   // A plate under the line: the plates' room and the scale's item corner.
   text: { alignSelf: "stretch", paddingHorizontal: 12, paddingVertical: 10, borderRadius: RADIUS },
+  textStart: { alignSelf: "stretch" },
 });

@@ -158,7 +158,6 @@ export function NoAiCard({ message: m }: { message: Message }) {
   if (answering || (!planLine && (ready || answer === "pending")))
     return (
       <AskDone
-        alone
         done
         words={title}
         actions={
@@ -224,14 +223,7 @@ export function NoAiCard({ message: m }: { message: Message }) {
     />
   ) : null;
   return (
-    <AskWaiting
-      alone
-      forMe={action !== null}
-      mark="bolt"
-      words={title}
-      actions={action}
-      below={action ? null : locked}
-    />
+    <AskWaiting forMe={action !== null} mark="bolt" words={title} actions={action} below={action ? null : locked} />
   );
 }
 
@@ -289,7 +281,6 @@ function KeptCard({ message: m, card, hold }: { message: Message; card: NoAiCard
     const title = t(answering ? "noAi.card.answering" : "noAi.card.connected", { name });
     return (
       <AskDone
-        alone
         done
         words={title}
         actions={
@@ -305,7 +296,6 @@ function KeptCard({ message: m, card, hold }: { message: Message; card: NoAiCard
     const mine = mayConnectAi(agent, meId, org);
     return (
       <AskNote
-        alone
         agentId={card.agentId}
         title={t("noAi.kept.activeTitle")}
         text={mine ? t("noAi.kept.activeLine", { name }) : t("noAi.lockedAdmins")}
@@ -332,7 +322,6 @@ function KeptCard({ message: m, card, hold }: { message: Message; card: NoAiCard
   // Paying has no button here: the sentence says where, or who can.
   return (
     <AskNote
-      alone
       agentId={card.agentId}
       title={t("noAi.kept.title")}
       hint={t(code === "payment" ? "noAi.kept.plan" : "standing.billing.sub")}

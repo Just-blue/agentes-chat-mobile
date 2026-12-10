@@ -155,10 +155,10 @@ test("one hierarchy for the words of every card in a message", () => {
 
 test("a message that is only a request is a bubble of its own: its name leads the card's first line, no time on it", () => {
   const row = src("features/chat/MessageRow.tsx");
-  expect(row).toContain("[approvalId, question, secret, noAi].filter(Boolean).length === 1;");
+  expect(row).toContain("[approvalId, question, secret, noAi, offer].filter(Boolean).length === 1;");
   expect(row).toContain("const askAlone = bubbled && askOnly;");
   expect(row).toContain(
-    "const bubbleHead = askAlone && !compact ? { who: who(true) } : noAiAlone && !compact ? { who: null } : null;",
+    "const bubbleHead = askAlone && !compact ? { who: who(true) } : groupedAlone && !compact ? { who: null } : null;",
   );
   expect(row).toContain("{nameLine && !askAlone ? who(false) : null}");
   const asks = src("features/chat/asks.tsx");

@@ -132,8 +132,15 @@ describe("the event pill", () => {
     expect(pill).not.toContain("onTextLayout");
     expect(pill).not.toContain("setActionsWidth");
     expect(pill).toContain(
-      "<View ref={main} style={[styles.main, stacked ? null : styles.mainBeside, start ? styles.mainStart : null]}>",
+      "style={[styles.main, stacked || start ? null : styles.mainBeside, start ? styles.mainStart : null]}",
     );
+  });
+
+  test("in a card, what it leaves out is on the card before its actions, with no plate: never a card in a card", () => {
+    const pill = src("ui/EventPill.tsx");
+    expect(pill).toContain("<StartContext.Provider value>{below}</StartContext.Provider>");
+    expect(pill).toContain("{start ? null : below}");
+    expect(pill).toContain("style={start ? styles.textStart : [styles.text, { backgroundColor: c.plate }]}");
   });
 
   test("an action is a finger's 44 beside the sentence and under it, and lights only once the press holds", () => {

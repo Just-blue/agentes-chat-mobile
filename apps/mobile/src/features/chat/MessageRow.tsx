@@ -152,6 +152,7 @@ import {
   BubbleHeadContext,
   type BubblePart,
   BubblePartContext,
+  InBubbleContext,
   MY_BUBBLE_CORNERS,
   MY_BUBBLE_JOINED,
   THEIR_BUBBLE_CORNERS,
@@ -301,6 +302,22 @@ interface RowProps {
   works?: readonly WorkView[] | undefined;
   elsewhere?: string | undefined;
 }
+
+/** The offers drawn as a waiting pill or a request's note (`AskWaiting`, `AskDone`, `AskNote`): in bubbles, bubbles. */
+const ASK_OFFERS = new Set([
+  "connect_app",
+  "invite_people",
+  "proxy_setup",
+  "install_skill",
+  "update_skills",
+  "open_page",
+  "voice_setup",
+  "person_limit",
+  "calendar_proposal",
+  "stretch_paused",
+  "usage_paused",
+  "autonomy_proposal",
+]);
 
 function RowBody({
   message: m,
@@ -1025,8 +1042,10 @@ function RowBody({
   ) : null;
   // The bubble holds its words, the tags of its name line and, at its end, the time; a row with none keeps its line. A
   // voice message is said in a bubble too: its player (and its words) inside it, under the name, as a message's words.
+  // A wait for a computer or a device drawn in its words' place is in the bubble as well, its pill from the bubble's
+  // start (`InBubbleContext`), never a line under a name.
   const voiced = bubbled && Boolean(voiceOf(meta)) && !brainWait && !deviceWait && !choiceReply;
-  const inBubble = (bubbled && Boolean(body) && !brainWait && !deviceWait && !choiceReply) || voiced;
+  const inBubble = (bubbled && Boolean(body) && !choiceReply) || voiced;
   // A routine's or a reminder's message opens with its head (`RoutineHead`) wherever its words stand in a column, in
   // a bubble or not; on compact's one line, and on a card alone, it stays a tag on the name line.
   const headed = Boolean(routine || reminding) && !compact && Boolean(inBubble || words);
@@ -1069,18 +1088,24 @@ function RowBody({
   // A DM's bubbles name nobody (`look.names` off): a card that comes alone (a question, the browser) carries no name
   // line either, unless a tag has something to say.
   const nameLine = !grouped && !(bubbled && !look.names && !tagged);
-  // A message that is only a request (an approval, a question, a secret, or an agent saying it can't answer now): in
-  // bubbles it is a bubble of its own, its name leading the card's first line (`BubbleHeadContext`), not a line above
-  // it. Its card says no time (it reads as a message); the name line over it keeps the message's, and a bubble's is on
-  // the pull, as every bubble's.
+  // A message that is only a request (an approval, a question, a secret, an offer such as Connect, or an agent saying
+  // it can't answer now or that it paused): in bubbles it is a bubble of its own, as a message's words are, its name
+  // leading the card's first line (`BubbleHeadContext`), never a line above it. Its card says no time (it reads as a
+  // message); the name line over it keeps the message's, and a bubble's is on the pull, as every bubble's. In the other
+  // looks nothing changes.
   const noAi = isAgent && noAiCardOf(meta) !== null;
+  const offer = isAgent && ASK_OFFERS.has(actionKind ?? "");
   const onlyRequest =
-    !body && !media && !words && !voiceOf(meta) && [approvalId, question, secret, noAi].filter(Boolean).length === 1;
+    !body &&
+    !media &&
+    !words &&
+    !voiceOf(meta) &&
+    [approvalId, question, secret, noAi, offer].filter(Boolean).length === 1;
   const askOnly = nameLine && onlyRequest;
   const askAlone = bubbled && askOnly;
-  // A grouped row's lone "can't answer now" is a bubble too, with no name (as any grouped bubble).
-  const noAiAlone = bubbled && onlyRequest && noAi;
-  const bubbleHead = askAlone && !compact ? { who: who(true) } : noAiAlone && !compact ? { who: null } : null;
+  // A grouped row's lone request is a bubble too, with no name (as any grouped bubble).
+  const groupedAlone = bubbled && onlyRequest;
+  const bubbleHead = askAlone && !compact ? { who: who(true) } : groupedAlone && !compact ? { who: null } : null;
   const nameOrWords = Boolean(inBubble || (nameLine && !askAlone) || pinLine || reportOpened || opener || words);
   // In bubbles, the cards under these words are bubbles of the same message: its fill (`BubblePartContext`), the one
   // gap under it (`cardTop`).
@@ -1194,7 +1219,7 @@ function RowBody({
                           )}
                           {quote ? <QuotePlate reply={quote} onJump={onQuote} /> : null}
                           {opener}
-                          {words}
+                          <InBubbleContext.Provider value>{words}</InBubbleContext.Provider>
                           {voiced ? (
                             <VoiceMessage message={m} bare {...(nameColor ? { tone: nameColor } : {})} />
                           ) : null}

@@ -71,7 +71,7 @@ import { SparkCheck } from "@/ui/SparkCheck";
 import { os } from "@/ui/Text";
 import { weightOn, weights } from "@/ui/type-scale";
 import { approvalTitleText } from "../approvals/parts";
-import { type BubbleHead, useBubbleHead, useBubblePart } from "../shared/bubble-part";
+import { type BubbleHead, InBubbleContext, useBubbleHead, useBubblePart } from "../shared/bubble-part";
 import { AgentFace } from "../shared/Face";
 import { useColors, useDirectory, useMeId, useOrgId } from "../shared/hooks";
 import { agentLook } from "../shared/logic";
@@ -870,7 +870,6 @@ export function AskNote({
   hint,
   text,
   foot,
-  alone = false,
 }: {
   agentId: string;
   /** In the app's words. */
@@ -882,12 +881,10 @@ export function AskNote({
   /** The one sentence. */
   text?: string;
   foot?: ReactNode;
-  /** Its message's only part (an agent that can't answer now): in bubbles, the message's name leads it. */
-  alone?: boolean;
 }) {
   const ownTop = useCardTop(12);
-  const head = useBubbleHead();
-  const who = alone ? (head?.who ?? null) : null;
+  // Its message's only part, in bubbles: the message's name leads it (`BubbleHeadContext`).
+  const who = useBubbleHead()?.who ?? null;
   const { t } = useTranslation();
   const c = useColors();
   const frame = useMessageCardFrame();
@@ -987,13 +984,13 @@ export function AskDone({
   more,
   actions,
   celebrate,
-  alone = false,
+  note,
 }: {
   done: boolean;
   words: string;
   time?: string;
-  /** Its message's only part (an agent that can't answer now): in bubbles, the message's bubble (`AloneBubble`). */
-  alone?: boolean;
+  /** What else it says, quiet under it (what it connected): in bubbles inside the bubble, before its actions. */
+  note?: string;
   /**
    * You approved it just now: the check bursts once in the agent's tones (its color), the decision's weight. Never on
    * an old pill scrolling in.
@@ -1009,10 +1006,17 @@ export function AskDone({
   const entering = useEntrance(PILL_IN);
   const [open, setOpen] = useState(false);
   const head = useBubbleHead();
-  const bubble = alone && head !== null;
+  // Its message's only part, in bubbles: the message's bubble (`AloneBubble`); in the other looks, the pill.
+  const bubble = head !== null;
+  const inBubble = useContext(InBubbleContext);
+  const noteText = note ? (
+    <Text variant="footnote" tone="muted">
+      {note}
+    </Text>
+  ) : null;
   const pill = (
     <EventPill
-      start={bubble}
+      start={bubble || inBubble}
       mark={done && celebrate ? <SparkCheck size={14} color={c.ok} tone={celebrate} /> : done ? "check" : "x"}
       markColor={done ? c.ok : c.faint}
       time={time}
@@ -1023,10 +1027,15 @@ export function AskDone({
         ) : null,
       ]}
       below={
-        more && open ? (
-          <Animated.View entering={reduced ? undefined : PART_IN}>
-            {more.card ? more.content : <EventPillText>{more.content}</EventPillText>}
-          </Animated.View>
+        (bubble && noteText) || (more && open) ? (
+          <>
+            {bubble ? noteText : null}
+            {more && open ? (
+              <Animated.View entering={reduced ? undefined : PART_IN}>
+                {more.card ? more.content : <EventPillText>{more.content}</EventPillText>}
+              </Animated.View>
+            ) : null}
+          </>
         ) : null
       }
     >
@@ -1036,6 +1045,7 @@ export function AskDone({
   return (
     <Animated.View entering={entering} style={[styles.done, ownTop]}>
       {bubble && head ? <AloneBubble head={head}>{pill}</AloneBubble> : pill}
+      {bubble ? null : noteText}
     </Animated.View>
   );
 }
@@ -1053,7 +1063,6 @@ export function AskWaiting({
   words,
   actions,
   below,
-  alone = false,
 }: {
   forMe: boolean;
   /** The quiet icon while it waits for someone else ("pause", "shield"). */
@@ -1061,18 +1070,18 @@ export function AskWaiting({
   words: string;
   actions?: ReactNode;
   below?: ReactNode;
-  /** Its message's only part (an agent that can't answer now): in bubbles, the message's bubble (`AloneBubble`). */
-  alone?: boolean;
 }) {
   const ownTop = useOwnTop(8);
   const c = useColors();
   const entering = useEntrance(PILL_IN);
   const head = useBubbleHead();
-  const bubble = alone && head !== null;
+  // Its message's only part, in bubbles: the message's bubble (`AloneBubble`); in the other looks, the pill.
+  const bubble = head !== null;
+  const inBubble = useContext(InBubbleContext);
   const pill = (
     <EventPill
       waiting
-      start={bubble}
+      start={bubble || inBubble}
       mark={
         forMe ? (
           <View style={styles.waitMark}>
@@ -1096,9 +1105,9 @@ export function AskWaiting({
 }
 
 /**
- * A pill that is its message's only part, in bubbles (an agent that can't answer now): the message's bubble, as the
- * web's `AlonePill`: a bubble's fill and corners where the turn's pieces meet (`useMessageCardFrame`), the message's
- * name over the pill, the pill from the bubble's start (`EventPill` `start`).
+ * A pill that is its message's only part, in bubbles (an offer, an agent that can't answer now): the message's bubble,
+ * as the web's `AlonePill`: a bubble's fill and corners where the turn's pieces meet (`useMessageCardFrame`), the
+ * message's name over the pill, the pill from the bubble's start (`EventPill` `start`).
  */
 export function AloneBubble({ head, children }: { head: BubbleHead; children: ReactNode }) {
   const frame = useMessageCardFrame();

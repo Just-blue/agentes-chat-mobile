@@ -197,7 +197,6 @@ export function NoAiCard({ message }: { message: Message }) {
   if (ready || answering || answer === "pending")
     return (
       <RequestDone
-        alone
         done
         morphKey={`noai:${message.id}`}
         label={title}
@@ -221,7 +220,6 @@ export function NoAiCard({ message }: { message: Message }) {
   );
   return (
     <RequestOpen
-      alone
       mine={mine}
       morphKey={`noai:${message.id}`}
       icon="plug"
@@ -304,7 +302,6 @@ function KeptCard({ message, card, hold }: { message: Message; card: NoAiCardMet
     const title = t(answering ? "noAi.card.answering" : "noAi.card.connected", { name });
     return (
       <RequestDone
-        alone
         done
         label={title}
         action={
@@ -322,7 +319,6 @@ function KeptCard({ message, card, hold }: { message: Message; card: NoAiCardMet
     const mine = connect !== null && mayConnectAi(agent, me.user.id, org);
     return (
       <RequestNote
-        alone
         agent={agent}
         title={t("noAi.kept.activeTitle")}
         actions={
@@ -345,7 +341,6 @@ function KeptCard({ message, card, hold }: { message: Message; card: NoAiCardMet
   return (
     <>
       <RequestNote
-        alone
         agent={agent}
         title={t("noAi.kept.title")}
         hint={t(code === "payment" ? "noAi.kept.plan" : "standing.billing.sub")}
@@ -449,7 +444,6 @@ function PlanLineCard({
   if (ready)
     return (
       <RequestDone
-        alone
         done
         label={t("noAi.card.connected", { name })}
         action={
@@ -465,7 +459,6 @@ function PlanLineCard({
   const mine = connect !== null && (fix === "connectMine" || fix === "useKey");
   return (
     <RequestOpen
-      alone
       mine={mine}
       icon="plug"
       label={sentence}

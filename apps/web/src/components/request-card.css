@@ -815,6 +815,10 @@ html:not([data-pointer]) .rq__choice:focus-visible {
   line-height: 16px;
   color: var(--faint);
 }
+/* In a bubble (`start`) the pill already sets it on its words' column. */
+.ac-eventpill--start > .rq-done__note {
+  padding-inline: 0;
+}
 /* Its words wrap, never cut. */
 .rq-done__text {
   min-width: 0;
@@ -861,6 +865,10 @@ html:not([data-pointer]) .rq__choice:focus-visible {
 .rq--pill > .rq__head {
   min-height: 0;
   margin-bottom: var(--space-1);
+}
+/* Two in one message: the name leads the first. */
+.ac-msg__body > .rq--alone ~ .rq--pill > .rq__head {
+  display: none;
 }
 .rq-open .rq__details {
   align-self: stretch;

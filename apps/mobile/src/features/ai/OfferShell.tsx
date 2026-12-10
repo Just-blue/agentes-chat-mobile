@@ -1,4 +1,3 @@
-import { View } from "react-native";
 import { EventPillAction, EventPillText, type IconName, Text } from "@/ui";
 import { AskDone, AskWaiting } from "../chat/asks";
 
@@ -30,18 +29,7 @@ export function OfferShell({
   ask?: { label: string; onPress: () => void; disabled: boolean; loading: boolean };
   doneNote?: string;
 }) {
-  if (done) {
-    return (
-      <View>
-        <AskDone done words={done} />
-        {doneNote ? (
-          <Text variant="footnote" tone="muted">
-            {doneNote}
-          </Text>
-        ) : null}
-      </View>
-    );
-  }
+  if (done) return <AskDone done words={done} note={doneNote} />;
   const note = action ? null : blocked;
   return (
     <AskWaiting
