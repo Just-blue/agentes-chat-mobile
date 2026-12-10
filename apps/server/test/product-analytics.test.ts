@@ -280,7 +280,7 @@ describe("clicks and heatmaps (ADR 0295)", () => {
     expect((await browser(t)("/api/app/t/r/init", { json: { ...ids, url: PAGE }, headers: BR })).status).toBe(503);
   });
 
-  test("r/signals: a label that doesn't read as one is left out, and the collector's ask for a capture comes back", async () => {
+  test("r/signals: a label not the app's own or not reading as one is left out; the collector's ask comes back", async () => {
     const c = clickCollector({ "r/signals": () => Response.json({ snapshot: { url: PAGE }, other: 1 }) });
     t = await createTestServer({ env: COLLECTOR, analyticsFetch: c.fetchFn });
     const click = { ts: 1, url: PAGE, selector: "button.composer__send", tag: "button", interactive: true };
@@ -293,6 +293,8 @@ describe("clicks and heatmaps (ADR 0295)", () => {
       clicks: [
         { ...click, text: "Send", rx: 0.5, ry: 0.25, nth: 0, px: 10, py: 20, vw: 1440 },
         { ...click, text: "Call me at 555-0100 anytime" },
+        // Reads as a label, but isn't one of the app's strings: someone's name.
+        { ...click, text: "Ana Souza" },
       ],
       views: [{ ts: 1, url: PAGE, vw: 1440 }],
     };
@@ -305,7 +307,7 @@ describe("clicks and heatmaps (ADR 0295)", () => {
         { type: "back_nav", ts: 1, url: PAGE },
         { type: "dead_click", ts: 1, url: PAGE, selector: "button.x", text: "Send" },
       ],
-      clicks: [batch.clicks[0], click],
+      clicks: [batch.clicks[0], click, click],
     });
 
     // Errors are not a signal this app sends.
@@ -323,10 +325,45 @@ describe("clicks and heatmaps (ADR 0295)", () => {
     expect((await browser(t)("/api/app/t/r/signals", { json: { ...ids, signals: [] }, headers: BR })).status).toBe(422);
   });
 
-  test("r/snapshot: a gzip capture goes on as it came, its fields in the query; anything else stops here", async () => {
+  test("r/snapshot: a capture is read through and scrubbed again before it goes on; anything else stops here", async () => {
     const c = clickCollector({});
     t = await createTestServer({ env: COLLECTOR, analyticsFetch: c.fetchFn });
-    const file = Bun.gzipSync(new TextEncoder().encode(JSON.stringify({ v: 1, url: PAGE, events: [] })));
+    const text = (textContent: string) => ({ type: 3, id: 9, textContent });
+    const el = (tagName: string, attributes: Record<string, string>, childNodes: unknown[] = []) => ({
+      type: 2,
+      id: 8,
+      tagName,
+      attributes,
+      childNodes,
+    });
+    // A page that got its masks wrong: someone's words left as they were, a message not marked as private.
+    const page = el("body", {}, [
+      el("button", { "aria-label": "Copy link" }, [text("Send")]),
+      el("p", { title: "Ana Souza" }, [text("Ana: the deal closed at 50000")]),
+      el("div", { "data-private": "", class: "md" }, [text("secret plan")]),
+      el("a", { href: "https://example.com/ana" }, [text("Send")]),
+    ]);
+    const capture = (url: string, node: unknown = page) =>
+      Bun.gzipSync(
+        new TextEncoder().encode(
+          JSON.stringify({
+            v: 1,
+            url,
+            takenAt: 1,
+            width: 1440,
+            height: 900,
+            events: [
+              {
+                type: 4,
+                timestamp: 1,
+                data: { href: "http://localhost:3000/org/8f1c2a/c/91?x=1", width: 1440, height: 900 },
+              },
+              { type: 2, timestamp: 1, data: { node, initialOffset: { top: 0, left: 0 } } },
+              { type: 3, timestamp: 2, data: { source: 0, texts: [{ value: "typed later" }] } },
+            ],
+          }),
+        ),
+      );
     const form = (bytes: Uint8Array, fields: Record<string, string> = {}) => {
       const f = new FormData();
       const all = { ...ids, url: PAGE, vw: "1440", vh: "900", height: "900", ...fields };
@@ -341,18 +378,33 @@ describe("clicks and heatmaps (ADR 0295)", () => {
         headers: { ...BR, "x-forwarded-for": "203.0.113.7" },
       });
 
-    expect((await send(form(file))).status).toBe(202);
+    expect((await send(form(capture(PAGE)))).status).toBe(202);
     expect(c.calls).toHaveLength(1);
     const url = new URL(c.calls[0]?.url ?? "");
     expect(url.pathname).toBe("/v1/analytics/t/r/snapshot");
     expect(Object.fromEntries(url.searchParams)).toEqual({ ...ids, url: PAGE, vw: "1440", vh: "900", height: "900" });
     expect(c.calls[0]?.headers["content-type"]).toBe("application/gzip");
     expect(c.calls[0]?.headers["x-visitor-ip"]).toBe("203.0.113.7");
-    expect(Array.from(c.calls[0]?.body as Uint8Array)).toEqual(Array.from(file));
+    const sent = new TextDecoder().decode(Bun.gunzipSync(c.calls[0]?.body as Uint8Array<ArrayBuffer>));
+    const file = JSON.parse(sent) as { url: string; events: { type: number; data: Record<string, unknown> }[] };
+    expect(file.url).toBe(PAGE);
+    expect(file.events.map((e) => e.type)).toEqual([4, 2]);
+    expect(file.events[0]?.data.href).toBe(PAGE);
+    // The app's own labels stay; nothing of anyone's does, nor the private area's inside, nor the outside link.
+    expect(sent).toContain('"textContent":"Send"');
+    expect(sent).toContain('"aria-label":"Copy link"');
+    for (const gone of ["Ana", "deal", "50000", "secret", "typed later", "example.com", "8f1c2a"]) {
+      expect(sent).not.toContain(gone);
+    }
 
+    // Not gzip; no capture inside; another page's capture; a page with its ids; past the size unzipped.
     expect((await send(form(new TextEncoder().encode("{}")))).status).toBe(400);
-    expect((await send(form(file, { url: "http://localhost:3000/org/8f1c2a?x=1" }))).status).toBe(400);
-    expect((await send(form(file, { vw: "wide" }))).status).toBe(400);
+    expect((await send(form(Bun.gzipSync(new TextEncoder().encode('{"v":1,"events":[]}'))))).status).toBe(400);
+    expect((await send(form(capture("http://localhost:3000/org/$orgId")))).status).toBe(400);
+    expect((await send(form(capture(PAGE), { url: "http://localhost:3000/org/8f1c2a?x=1" }))).status).toBe(400);
+    expect((await send(form(capture(PAGE), { vw: "wide" }))).status).toBe(400);
+    const huge = Bun.gzipSync(new TextEncoder().encode(" ".repeat(13 * 1024 * 1024)));
+    expect((await send(form(huge))).status).toBe(400);
     expect(c.calls).toHaveLength(1);
   });
 

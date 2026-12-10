@@ -267,6 +267,8 @@ export const CLICK_LIMITS = {
   clicksPerBatch: 25,
   /** A page capture's file, gzip. */
   captureBytes: 3 * 1024 * 1024,
+  /** The same file unzipped: the server reads every capture through, and takes none larger. */
+  captureRawBytes: 12 * 1024 * 1024,
   url: 500,
   selector: 300,
   /** A click's label. */
@@ -282,13 +284,31 @@ export const PAGE_URL = /^https?:\/\/[A-Za-z0-9.-]{1,253}(:\d{1,5})?\/[A-Za-z0-9
 
 /**
  * Whether a label reads as a control's name ("Close", "See plans") and not as data: short, few words, no e-mail,
- * fewer than 4 digits. The app sends only its own words besides (ADR 0295); the server checks this again.
+ * fewer than 4 digits. The app sends only its own words besides (`catalogWords`, ADR 0295); the server checks both
+ * again.
  */
 export function isClickLabel(text: string): boolean {
   if (!text || text.length > CLICK_LIMITS.label) return false;
   if (text.split(/\s+/).length > CLICK_LIMITS.labelWords) return false;
   if (/\S@\S/.test(text)) return false;
   return (text.match(/\d/g)?.length ?? 0) < 4;
+}
+
+/**
+ * The app's own words, from its catalogs of strings (one i18n bundle each): every string as the screens show it, but
+ * those with a placeholder or markup, never shown as written (what fills them may be anyone's). The only words a click
+ * may name or a page capture may show (ADR 0295), for the web app and the server alike.
+ */
+export function catalogWords(bundles: readonly unknown[], into = new Set<string>()): Set<string> {
+  const walk = (node: unknown) => {
+    if (typeof node === "string") {
+      if (node.includes("{{") || node.includes("<")) return;
+      const said = node.replace(/\s+/g, " ").trim();
+      if (said) into.add(said);
+    } else if (node && typeof node === "object") for (const child of Object.values(node)) walk(child);
+  };
+  for (const bundle of bundles) walk(bundle);
+  return into;
 }
 
 export interface TrackerBodies {

@@ -1,13 +1,5 @@
 import { describe, expect, test } from "bun:test";
-import {
-  captureFile,
-  EVENT_FULL_SNAPSHOT,
-  EVENT_META,
-  idless,
-  maskText,
-  type RrEvent,
-  scrubNode,
-} from "../src/clicks/capture";
+import { captureFile } from "../src/clicks/capture";
 import { clickPosition } from "../src/clicks/collector";
 import {
   DEAD_CLICK_WAIT_MS,
@@ -19,7 +11,20 @@ import {
 } from "../src/clicks/detect";
 import { backoff, failureOutcome, MAX_PER_PAGE, outcomeOf, SIGNAL_FLUSH_MS, SignalQueue } from "../src/clicks/queue";
 import {
+  cssDataAttributes,
+  EVENT_FULL_SNAPSHOT,
+  EVENT_META,
+  maskText,
+  plainId,
+  type RrEvent,
+  type SerializedNode,
+  scrubCapture,
+  scrubNode,
+  stars,
+} from "../src/clicks/scrub";
+import {
   CLICK_LIMITS,
+  catalogWords,
   type FrictionSignal,
   isClickLabel,
   PAGE_URL,
@@ -327,7 +332,7 @@ describe("the queue", () => {
 });
 
 describe("page captures", () => {
-  /** A serialized node, as far as the scrub reads it. */
+  /** A serialized node, as a test writes one. */
   type N = {
     type: number;
     tagName?: string;
@@ -335,87 +340,188 @@ describe("page captures", () => {
     textContent?: string;
     isStyle?: boolean;
     childNodes?: N[];
+    [extra: string]: unknown;
   };
-  const known = (text: string) => ["Send", "Copy link", "Channels"].includes(text);
+  const known = (text: string) =>
+    ["Send", "Copy link", "Channels", "Search", "Ok", "ana@example.com", "Order 12345"].includes(text);
+  const text = (textContent: string, more: Partial<N> = {}): N => ({ type: 3, textContent, ...more });
+  const el = (tagName: string, attributes: Record<string, unknown> = {}, childNodes: N[] = []): N => ({
+    type: 2,
+    tagName,
+    attributes,
+    childNodes,
+  });
+  const UUID = "1b9d6bcd-bbfd-4b2d-9b5d-ab8dfbbd4bed";
 
-  test("a text that is the app's own stays; anything else becomes asterisks of its length", () => {
+  test("a text that is the app's own stays; anything else becomes asterisks in groups of five", () => {
     expect(maskText("Send", known)).toBe("Send");
     expect(maskText("  Copy   link ", known)).toBe("  Copy   link ");
-    expect(maskText("Hi Ana, the deal closed", known)).toBe("** **** *** **** ******");
+    // The line keeps its length; its words' lengths are gone.
+    expect(maskText("Hi Ana, the deal closed", known)).toBe("***** ***** ***** *****");
+    expect(maskText(" Ok, Ana ", known)).toBe(" ***** * ");
     expect(maskText("   ", known)).toBe("   ");
+    // The app's own words that read as someone's data are masked too.
+    expect(maskText("ana@example.com", known)).toBe(stars("ana@example.com"));
+    expect(maskText("Order 12345", known)).toBe(stars("Order 12345"));
+    expect(stars(stars("Hi Ana, the deal closed"))).toBe(stars("Hi Ana, the deal closed"));
+    expect(stars("abcdef")).toBe("******");
   });
 
-  test("record ids in attributes become :id", () => {
-    expect(idless("msg-1b9d6bcd-bbfd-4b2d-9b5d-ab8dfbbd4bed")).toBe("msg-:id");
-    expect(idless("row 01HZX3K8P2Q9R7T5V4W6Y8Z0AB")).toBe("row :id");
-    expect(idless("composer-input")).toBe("composer-input");
+  test("ids made of plain words stay; one with a number or a record's id in it is :id", () => {
+    expect(plainId("composer-input")).toBe("composer-input");
+    expect(plainId(`msg-${UUID}`)).toBe(":id");
+    expect(plainId(":r1:")).toBe(":id");
+    expect(plainId("title hint-2")).toBe("title :id");
   });
 
-  test("a capture keeps the layout and the app's words: other text masked, links and sources dropped, ids hidden", () => {
-    const node: N = {
-      type: 0,
-      childNodes: [
+  test("the app's catalog: every string as shown, but those with a placeholder or markup", () => {
+    const words = catalogWords([
+      { a: "Send", b: { c: "  Copy \n link ", d: "Hi {{name}}", e: "<b>Bold</b>" } },
+      ["Ok"],
+    ]);
+    expect([...words].sort()).toEqual(["Copy link", "Ok", "Send"]);
+  });
+
+  test("the data-* attributes a page's CSS reads, with the values it names", () => {
+    const css = '.a[data-state="open"],.b[data-tone=\'ok\'] .c[data-count]{} [data-kind=card] [data-State~="x"]{}';
+    const read = cssDataAttributes(css);
+    expect([...read.keys()].sort()).toEqual(["data-count", "data-kind", "data-state", "data-tone"]);
+    expect([...(read.get("data-state") ?? [])].sort()).toEqual(["open", "x"]);
+    expect(read.get("data-count")?.size).toBe(0);
+  });
+
+  test("a capture keeps the layout and the app's labels, and nothing of anyone's", () => {
+    const page = el("body", { onclick: "steal()" }, [
+      el("style", {}, [text('.x[data-state="open"]{color:red} [data-count]{}', { isStyle: true })]),
+      el(
+        "a",
         {
-          type: 2,
-          tagName: "a",
-          attributes: {
-            href: "https://app.example.com/org/8f1c/c/1b9d6bcd-bbfd-4b2d-9b5d-ab8dfbbd4bed",
-            title: "Ana Souza",
-            class: "sidebar__item",
-            "data-channel": "1b9d6bcd-bbfd-4b2d-9b5d-ab8dfbbd4bed",
-          },
-          childNodes: [{ type: 3, textContent: "Ana Souza" }],
+          href: `https://app.example.com/org/8f1c/c/${UUID}`,
+          title: "Ana Souza",
+          class: `sidebar__item row-${UUID.slice(0, 8)}1234`,
+          rel: "noopener noreferrer",
+          "data-channel": UUID,
         },
-        {
-          type: 2,
-          tagName: "button",
-          attributes: { "aria-label": "Copy link", style: "background: url(https://cdn.example/a.png) no-repeat" },
-          childNodes: [{ type: 3, textContent: "Send" }],
-        },
-        {
-          type: 2,
-          tagName: "svg",
-          attributes: {},
-          childNodes: [{ type: 2, tagName: "use", attributes: { href: "#i-send" } }],
-        },
-        {
-          type: 2,
-          tagName: "style",
-          attributes: {},
-          childNodes: [{ type: 3, isStyle: true, textContent: ".a{color:red}" }],
-        },
-      ],
-    };
+        [text("Ana Souza")],
+      ),
+      el("button", { "aria-label": "Copy link", style: "background: url(https://cdn.example/a.png) no-repeat" }, [
+        text("Send"),
+      ]),
+      // The app's word, but not the whole label: a name beside it.
+      el("button", {}, [text("Ana "), el("span", {}, [text("Send")])]),
+      // The app's word outside a label: a message's "Ok" in a list.
+      el("p", { title: "Ok" }, [text("Ok")]),
+      el("h2", {}, [text("Channels")]),
+      el("div", { "data-state": "open", "data-count": "12", "data-message-id": "m-77" }),
+      el("svg", {}, [el("use", { href: "#i-send" }), el("use", { href: `#m-${UUID}` })]),
+      el("div", { "data-private": "", class: "md", rr_width: "120.5px", rr_height: "48px" }, [text("secret plan")]),
+      el("code", {}, [text("API_KEY=hunter2")]),
+      el("div", { contenteditable: "true" }, [text("draft reply")]),
+      el("input", { value: "draft text", placeholder: "Search", id: `field-${UUID}` }),
+      el("input", { type: "submit", value: "Send" }),
+      el("progress", { value: "40", max: "100" }),
+      el("time", { datetime: "2026-12-10T14:32:00Z" }, [text("14:32")]),
+      el("a", { download: "contract-ana.pdf", href: "blob:x" }, [text("Send")]),
+      { type: 5, textContent: "secret comment" },
+      // A text that says it is a stylesheet but isn't in one, and fields rrweb never gives a node.
+      el("div", {}, [text("secret styled", { isStyle: true })]),
+      { ...el("div"), secret: "extra field", textContent: "secret text on an element" },
+    ]);
     const events: RrEvent[] = [
       {
         type: EVENT_META,
         timestamp: 1,
         data: { href: "https://app.example.com/org/8f1c/c/1b9d?x=1", width: 1440, height: 900 },
       },
-      { type: EVENT_FULL_SNAPSHOT, timestamp: 1, data: { node, initialOffset: { top: 0, left: 0 } } },
+      { type: EVENT_FULL_SNAPSHOT, timestamp: 1, data: { node: page, initialOffset: { top: 0, left: 0 } } },
     ];
     const file = captureFile(PAGE, events, 42, 1440.4, 2400.6, known);
+    if (!file) throw new Error("no capture");
     expect(file).toMatchObject({ v: 1, url: PAGE, takenAt: 42, width: 1440, height: 2401 });
     const [meta, full] = file.events as [RrEvent, RrEvent];
-    expect((meta.data as { href: string }).href).toBe(PAGE);
-    const out = (full.data as { node: N }).node;
-    const [link, button, svg, style] = out.childNodes ?? [];
-    expect(link?.attributes).toEqual({ title: "*** *****", class: "sidebar__item", "data-channel": ":id" });
-    expect(link?.childNodes?.[0]?.textContent).toBe("*** *****");
+    expect(meta.data).toEqual({ href: PAGE, width: 1440, height: 900 });
+    const out = (full.data as { node: SerializedNode }).node;
+    const [
+      style,
+      link,
+      button,
+      mixed,
+      p,
+      h2,
+      data,
+      svg,
+      priv,
+      code,
+      editable,
+      input,
+      submit,
+      progress,
+      time,
+      download,
+    ] = out.childNodes ?? [];
+    expect(out.attributes).toEqual({});
+    expect(style?.childNodes?.[0]).toMatchObject({
+      textContent: '.x[data-state="open"]{color:red} [data-count]{}',
+      isStyle: true,
+    });
+    expect(link?.attributes).toEqual({ title: "***** ***", class: "sidebar__item", rel: "***** ***** ***** *" });
+    expect(link?.childNodes?.[0]?.textContent).toBe("***** ***");
     expect(button?.attributes).toEqual({ "aria-label": "Copy link", style: "background: none no-repeat" });
     expect(button?.childNodes?.[0]?.textContent).toBe("Send");
-    expect(svg?.childNodes?.[0]?.attributes).toEqual({ href: "#i-send" });
-    expect(style?.childNodes?.[0]?.textContent).toBe(".a{color:red}");
-    // The events given are left as they were.
+    expect(mixed?.childNodes?.[1]?.childNodes?.[0]?.textContent).toBe("****");
+    expect(p?.attributes).toEqual({ title: "**" });
+    expect(p?.childNodes?.[0]?.textContent).toBe("**");
+    expect(h2?.childNodes?.[0]?.textContent).toBe("Channels");
+    expect(data?.attributes).toEqual({ "data-state": "open", "data-count": "" });
+    expect(svg?.childNodes?.map((u) => u.attributes)).toEqual([{ href: "#i-send" }, { href: "#:id" }]);
+    expect(priv).toMatchObject({ attributes: { class: "md", rr_width: "120.5px", rr_height: "48px" }, childNodes: [] });
+    expect(code).toMatchObject({ attributes: {}, childNodes: [] });
+    expect(editable).toMatchObject({ attributes: {}, childNodes: [] });
+    expect(input?.attributes).toEqual({ placeholder: "Search", id: ":id" });
+    expect(submit?.attributes).toEqual({ type: "submit", value: "Send" });
+    expect(progress?.attributes).toEqual({ value: "40", max: "100" });
+    expect(time?.attributes).toEqual({});
+    expect(time?.childNodes?.[0]?.textContent).toBe("*****");
+    expect(download?.attributes).toEqual({});
+    expect(download?.childNodes?.[0]?.textContent).toBe("Send");
+    const all = JSON.stringify(file);
+    for (const gone of [
+      "Ana",
+      "secret",
+      "draft",
+      "hunter2",
+      "steal",
+      "contract",
+      "m-77",
+      "1b9d",
+      "8f1c",
+      "2026",
+      "14:32",
+    ]) {
+      expect(all).not.toContain(gone);
+    }
+    // The events given are read, not changed.
     expect(((events[0] as RrEvent).data as { href: string }).href).toContain("?x=1");
   });
 
+  test("a capture scrubbed again is the same capture; anything that isn't one is none", () => {
+    const node = el("body", {}, [el("button", {}, [text("Send")]), el("p", {}, [text("Ana Souza")])]);
+    const events = [
+      { type: EVENT_META, timestamp: 1, data: { href: "x", width: 1440, height: 900 } },
+      { type: EVENT_FULL_SNAPSHOT, timestamp: 1, data: { node } },
+    ];
+    const once = scrubCapture({ v: 1, url: PAGE, takenAt: 1, width: 1440, height: 900, events }, known);
+    expect(once).not.toBeNull();
+    expect(scrubCapture(JSON.parse(JSON.stringify(once)), known)).toEqual(once);
+    expect(scrubCapture({ v: 2, url: PAGE, events }, known)).toBeNull();
+    expect(scrubCapture({ v: 1, url: `${PAGE}?x=1`, events }, known)).toBeNull();
+    expect(scrubCapture({ v: 1, url: PAGE, events: [events[0]] }, known)).toBeNull();
+    expect(scrubCapture("not a capture", known)).toBeNull();
+  });
+
   test("scrubNode leaves nothing that isn't the app's own under any depth", () => {
-    let deep: N = { type: 3, textContent: "secret plan" };
-    for (let i = 0; i < 50; i++) {
-      deep = { type: 2, tagName: "div", attributes: { placeholder: "Search Ana" }, childNodes: [deep] };
-    }
-    scrubNode(deep, known);
-    expect(JSON.stringify(deep)).not.toMatch(/secret|Ana/);
+    let deep: N = text("secret plan");
+    for (let i = 0; i < 50; i++) deep = el("div", { placeholder: "Search Ana" }, [deep]);
+    expect(JSON.stringify(scrubNode(deep, known))).not.toMatch(/secret|Ana/);
   });
 });

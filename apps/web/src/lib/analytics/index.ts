@@ -1,4 +1,4 @@
-import { type AnalyticsState, createAnalytics } from "@agenteschat/analytics";
+import { type AnalyticsState, catalogWords, createAnalytics } from "@agenteschat/analytics";
 import { createWebTracker, forgetWebVisitor } from "@agenteschat/analytics/web";
 import type { ApiClient, AuthConfig } from "@agenteschat/client";
 import { type AnyRouter, rootRouteId } from "@tanstack/react-router";
@@ -19,16 +19,10 @@ const catalogs = new Map<string, Set<string>>();
 
 function catalogOf(i18n: I18n, lng: string): Set<string> {
   let words = catalogs.get(lng);
-  if (words) return words;
-  words = new Set();
-  const walk = (node: unknown) => {
-    if (typeof node === "string") {
-      // A string with a placeholder or markup is never shown as written: what fills it may be anyone's.
-      if (!node.includes("{{") && !node.includes("<")) words?.add(node.replace(/\s+/g, " ").trim());
-    } else if (node && typeof node === "object") for (const child of Object.values(node)) walk(child);
-  };
-  walk(i18n.getResourceBundle(lng, "translation"));
-  catalogs.set(lng, words);
+  if (!words) {
+    words = catalogWords([i18n.getResourceBundle(lng, "translation")]);
+    catalogs.set(lng, words);
+  }
   return words;
 }
 

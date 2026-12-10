@@ -250,5 +250,6 @@ export function RichText({
     };
   }, [fragment, awareness, undoManager, readOnly]);
 
-  return <div ref={host} className={cx("rt-host", className)} style={style} />;
+  // `data-private`: someone's words, never in product analytics (ADR 0295).
+  return <div ref={host} className={cx("rt-host", className)} style={style} data-private="" />;
 }

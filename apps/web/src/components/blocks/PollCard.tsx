@@ -43,7 +43,8 @@ export function PollCard({ id, version }: { id: string; version?: number }) {
   const nameOf = (userId: string) => dir.memberById.get(userId)?.name ?? t("blocks.someone");
   const closes = new Date(poll.closesAt).toLocaleString(i18n.language, { dateStyle: "short", timeStyle: "short" });
   return (
-    <section className="live-block" aria-label={question}>
+    // `data-private`: a poll in a conversation, never in product analytics (ADR 0295).
+    <section className="live-block" aria-label={question} data-private="">
       <CardSky color={colorOf(dir.anyAgent(a.createdBy.id))} />
       <header className="live-block__head">
         <span className="live-block__titles">

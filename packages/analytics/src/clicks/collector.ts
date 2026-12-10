@@ -5,7 +5,8 @@
  *
  * What leaves the page: an element's short selector and tag, where in it a click landed, the page as its route's
  * template, and a label only when it is the app's own words (`known`: its catalog of strings), a short name of a link
- * or a button. Never what was typed, a field's text, a name in a list, a message, or a link's address with its ids.
+ * or a button. Never what was typed, a field's text, a name in a list, a message, or a link's address with its ids;
+ * nothing of a private area (`PRIVATE_AREAS`: messages, documents, editors) but its selector and where it was clicked.
  */
 import { CLICK_LIMITS, type FrictionSignal, isClickLabel, type PageClick, type PageScroll } from "../protocol";
 import {
@@ -17,6 +18,7 @@ import {
   RAGE_WINDOW_MS,
   RageDetector,
 } from "./detect";
+import { PRIVATE_AREAS } from "./scrub";
 
 export interface CollectorHooks {
   now(): number;
@@ -38,9 +40,9 @@ const NAMED = 'a[href],button,summary,[role="button"],[role="link"],[role="tab"]
 const FIELD = "input,textarea,select,label,option,[contenteditable],[contenteditable=true]";
 
 /**
- * A short CSS path: up to 3 levels, stopping at an id. Class names with ids or hashes in them and state modifiers
- * (`--active`, `is-open`) are left out, so one element has one selector whatever its state. `query` escapes the parts
- * for `querySelectorAll`.
+ * A short CSS path: up to 3 levels, stopping at an id made of plain words (one with a number or a record's id in it is
+ * no id here). Class names with ids or hashes in them and state modifiers (`--active`, `is-open`) are left out, so one
+ * element has one selector whatever its state. `query` escapes the parts for `querySelectorAll`.
  */
 export function selectorOf(el: Element | null, query = false): string {
   const esc = (v: string) => (query && typeof CSS !== "undefined" && CSS.escape ? CSS.escape(v) : v);
@@ -49,7 +51,7 @@ export function selectorOf(el: Element | null, query = false): string {
   for (let depth = 0; cur && depth < 3 && cur.nodeType === 1; depth++) {
     const tag = cur.tagName.toLowerCase();
     if (tag === "html" || tag === "body") break;
-    if (cur.id && /^[A-Za-z][\w-]{0,40}$/.test(cur.id) && !/\d{3,}/.test(cur.id)) {
+    if (cur.id && /^[A-Za-z][A-Za-z_-]{0,40}$/.test(cur.id)) {
       parts.unshift(`${tag}#${esc(cur.id)}`);
       break;
     }
@@ -179,7 +181,9 @@ export class SignalCollector {
       this.off.push(() => window.removeEventListener(type, fn as EventListener, opts));
     };
     on("click", (e) => this.onClick(e));
-    on("scroll", () => {
+    on("scroll", (e) => {
+      // Only the window's: a list scrolling inside the page changes nothing here (the app's views mostly do that).
+      if (e.target !== document && e.target !== window) return;
       const now = this.h.now();
       if (now - this.lastScroll > 250) {
         this.lastScroll = now;
@@ -319,18 +323,24 @@ export class SignalCollector {
     this.h.click(c);
   }
 
-  /** An element's label, or none: a field, a list's item, words that aren't a label or aren't the app's own. */
+  /**
+   * An element's label, or none: in a field or a private area, a list's item, words that aren't a label or aren't the
+   * app's own.
+   */
   private label(el: Element, peers: ArrayLike<Element> = peersOf(el)): string | undefined {
-    if (el.closest(FIELD)) return undefined;
+    if (el.closest(FIELD) || el.closest(PRIVATE_AREAS)) return undefined;
     const name = nameOf(el);
     if (!isClickLabel(name) || !this.h.known(name) || isListItem(name, peerNames(peers))) return undefined;
     return name;
   }
 
-  /** A link on this site: its page's template on this origin; elsewhere, nothing (whose page it is, is data). */
+  /**
+   * A link on this site: its page's template on this origin; elsewhere or in a private area (a link in a message),
+   * nothing: whose page it is, and what someone linked to, is data.
+   */
   private hrefOf(el: Element): string | undefined {
     const a = el.closest("a[href]") as HTMLAnchorElement | null;
-    if (!a) return undefined;
+    if (!a || a.closest(PRIVATE_AREAS)) return undefined;
     try {
       const target = new URL(a.href);
       if (target.origin !== location.origin) return undefined;

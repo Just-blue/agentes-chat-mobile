@@ -431,9 +431,14 @@ export function Markdown({
   });
   if (bare) return <>{blocks}</>;
   const extra = className ? ` ${className}` : "";
+  // `data-private`: someone's words, never in product analytics (ADR 0295).
   return message ? (
-    <div className={`md md--message${extra}`}>{blocks}</div>
+    <div className={`md md--message${extra}`} data-private="">
+      {blocks}
+    </div>
   ) : (
-    <div className={`md${extra}`}>{blocks}</div>
+    <div className={`md${extra}`} data-private="">
+      {blocks}
+    </div>
   );
 }

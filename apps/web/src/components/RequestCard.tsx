@@ -533,6 +533,8 @@ export function RequestCard({
       data-ask-id={ended ? undefined : id}
       data-ask-kind={kind}
       data-ask-mine={mine ? "" : undefined}
+      // An agent's words and someone's answer: never in product analytics (ADR 0295).
+      data-private=""
     >
       {inner}
     </div>

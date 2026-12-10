@@ -379,7 +379,8 @@ export function LiveBlockCard({ id, version }: { id: string; version?: number })
   const agentId = a.createdBy.id;
   const subtitle = a.inDrive ? t("blocks.inDrive") : a.content.subtitle;
   return (
-    <section className="live-block" aria-label={a.title}>
+    // `data-private`: an agent's block in a conversation, never in product analytics (ADR 0295).
+    <section className="live-block" aria-label={a.title} data-private="">
       <CardSky color={colorOf(dir.anyAgent(agentId))} />
       <header className="live-block__head ac-actline">
         <span className="live-block__titles">

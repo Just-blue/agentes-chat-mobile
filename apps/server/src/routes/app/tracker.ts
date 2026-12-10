@@ -3,10 +3,12 @@ import type { ProductAnalyticsSender } from "@agenteschat/adapters";
 import {
   ANALYTICS_EVENTS,
   CLICK_LIMITS,
+  catalogWords,
   cleanReferrer,
   isClickLabel,
   PAGE_URL,
   type SignalsBody,
+  scrubCapture,
   TRACKER_ID,
   TRACKER_LIMITS,
   TRACKER_PATH,
@@ -15,6 +17,7 @@ import {
   utmQuery,
 } from "@agenteschat/analytics";
 import { eq, schema } from "@agenteschat/db";
+import { STRINGS } from "@agenteschat/i18n";
 import { createRoute, z } from "@hono/zod-openapi";
 import type { Context } from "hono";
 import { bodyLimit } from "hono/body-limit";
@@ -28,6 +31,8 @@ const tags = ["Account"];
 
 /** Tracker calls from one address in a minute: a few tabs and a phone at work, never a loop. */
 const CALLS_PER_IP = { limit: 240, windowMs: 60_000 };
+/** Page captures from one address in a minute, each read through (ADR 0295): a page load sends one when asked. */
+const CAPTURES_PER_IP = { limit: 10, windowMs: 60_000 };
 /** The app's user agent, passed on at most this long. */
 const USER_AGENT_MAX = 500;
 
@@ -187,10 +192,23 @@ const Capture = z
   })
   .openapi("TrackerCapture");
 
-/** A batch as it goes on: labels that don't read as one, and a back button's page that isn't one, left out. */
+let catalog: Set<string> | null = null;
+/**
+ * Whether a text is one of the app's own strings, in any of its languages: the only words a click may name or a page
+ * capture show (ADR 0295).
+ */
+const isAppWord = (text: string): boolean => {
+  catalog ??= catalogWords(Object.values(STRINGS));
+  return catalog.has(text);
+};
+
+/**
+ * A batch as it goes on: labels that aren't the app's own words or don't read as one, and a back button's page that
+ * isn't one, left out.
+ */
 function cleanSignals(batch: z.infer<typeof Signals>): SignalsBody {
   const label = <T extends { text?: string | undefined }>(item: T): T => {
-    if (item.text === undefined || isClickLabel(item.text)) return item;
+    if (item.text === undefined || (isClickLabel(item.text) && isAppWord(item.text))) return item;
     const { text: _dropped, ...rest } = item;
     return rest as T;
   };
@@ -209,6 +227,33 @@ function cleanSignals(batch: z.infer<typeof Signals>): SignalsBody {
 /** A gzip file starts with these two bytes. */
 const isGzip = (bytes: Uint8Array) => bytes[0] === 0x1f && bytes[1] === 0x8b;
 
+/** A gzip file's text, or null: not gzip, or past `max` bytes unzipped (read no further). */
+async function gunzipText(bytes: Uint8Array<ArrayBuffer>, max: number): Promise<string | null> {
+  const reader = new Blob([bytes]).stream().pipeThrough(new DecompressionStream("gzip")).getReader();
+  const parts: Uint8Array[] = [];
+  let size = 0;
+  try {
+    for (;;) {
+      const { done, value } = await reader.read();
+      if (done) break;
+      size += value.byteLength;
+      if (size > max) {
+        await reader.cancel().catch(() => undefined);
+        return null;
+      }
+      parts.push(value);
+    }
+  } catch {
+    return null;
+  }
+  return Buffer.concat(parts).toString("utf8");
+}
+
+const gzipText = async (text: string): Promise<Uint8Array> =>
+  new Uint8Array(
+    await new Response(new Blob([text]).stream().pipeThrough(new CompressionStream("gzip"))).arrayBuffer(),
+  );
+
 const responses = {
   202: { description: "Taken: forwarded to the collector" },
   204: { description: "Dropped: this server collects nothing, or the person turned it off or wasn't asked yet" },
@@ -219,6 +264,9 @@ const responses = {
 
 const ABOUT =
   "Product analytics' tracker (ADR 0274, `@agenteschat/analytics`): the apps post each call here, and this server forwards it at once to its collector (`ANALYTICS_API_URL`, at `<url>/t/{call}`) with the visitor's address and user agent. Anyone may send it, signed in or not; for a signed-in person who turned analytics off (`PUT /me/product-analytics`), for anyone who didn't turn it on where the law asks first (the EEA, the UK, Switzerland, or a place this server can't tell), and where this server collects nothing, it is dropped.";
+
+/** The collector's answer to a click call: taken, refused (401/403), dropped (another 4xx), or later. */
+type Answered = { ok: unknown } | { refused: true } | { dropped: true } | { later: true };
 
 /** A call `admit` drops with its answer, or the collector it goes to and who is signed in. */
 type Admitted =
@@ -278,12 +326,17 @@ export function trackerRoutes(deps: AppDeps) {
   async function ask(
     c: Context,
     run: (collector: ProductAnalyticsSender) => Promise<{ status: number; body: unknown }>,
-  ): Promise<{ drop: Response } | { ok: unknown } | { refused: true } | { dropped: true } | { later: true }> {
+  ): Promise<{ drop: Response } | Answered> {
     const admitted = await admit(c);
     if ("drop" in admitted) return admitted;
+    return answered(() => run(admitted.collector));
+  }
+
+  /** The collector's answer to a click call, as `ask` says it. */
+  async function answered(run: () => Promise<{ status: number; body: unknown }>): Promise<Answered> {
     let answer: { status: number; body: unknown };
     try {
-      answer = await run(admitted.collector);
+      answer = await run();
     } catch {
       return { later: true };
     }
@@ -371,7 +424,7 @@ export function trackerRoutes(deps: AppDeps) {
       path: "/t/r/snapshot",
       tags,
       summary: "Clicks: a page capture for the heatmaps",
-      description: `${ABOUT} The capture a collector asked for (\`POST /t/r/signals\`'s \`snapshot\`), ADR 0295: the page's layout as the web app serialized it, every text not the app's own masked, gzip, ${CLICK_LIMITS.captureBytes / 1024 / 1024} MiB at most. Sent on to the collector as it came.`,
+      description: `${ABOUT} The capture a collector asked for (\`POST /t/r/signals\`'s \`snapshot\`), ADR 0295: the page's layout as the web app serialized it, its private areas empty and every word not the app's own masked, gzip, ${CLICK_LIMITS.captureBytes / 1024 / 1024} MiB at most (${CLICK_LIMITS.captureRawBytes / 1024 / 1024} MiB unzipped). Read through and scrubbed again by the same rules before it goes on, whatever the page sent.`,
       request: { body: { required: true, content: { "multipart/form-data": { schema: Capture } } } },
       responses: { ...clickResponses, 202: { description: "Taken: sent on to the collector" } },
     }),
@@ -382,9 +435,27 @@ export function trackerRoutes(deps: AppDeps) {
       if (file.size > CLICK_LIMITS.captureBytes) return tooLarge(c);
       const bytes = new Uint8Array(await file.arrayBuffer());
       if (!isGzip(bytes)) return apiError(c, 400, "bad_request", "The capture is gzip");
+      const admitted = await admit(c);
+      if ("drop" in admitted) return admitted.drop;
+      const ip = requestLimitIp(c.req.raw.headers, config.TRUSTED_PROXIES);
+      const limit = await deps.adapters.rateLimiter.consume(`tracker-capture:${ip}`, CAPTURES_PER_IP);
+      if (!limit.allowed) return apiError(c, 429, "rate_limited", "Too many captures");
+      // Whatever the page sent, what goes on keeps only what the scrub keeps (ADR 0295).
+      const text = await gunzipText(bytes, CLICK_LIMITS.captureRawBytes);
+      if (text === null) return apiError(c, 400, "bad_request", "The capture is gzip, and not that large unzipped");
+      let sent: unknown;
+      try {
+        sent = JSON.parse(text);
+      } catch {
+        sent = null;
+      }
+      const scrubbed = scrubCapture(sent, isAppWord);
+      if (!scrubbed || scrubbed.url !== form.url)
+        return apiError(c, 400, "bad_request", "That is no capture of this page");
+      const out = await gzipText(JSON.stringify(scrubbed));
+      if (out.byteLength > CLICK_LIMITS.captureBytes) return tooLarge(c);
       const fields = { sid: form.sid, vid: form.vid, url: form.url, vw: form.vw, vh: form.vh, height: form.height };
-      const result = await ask(c, (collector) => collector.capture(fields, bytes, from(c)));
-      if ("drop" in result) return result.drop;
+      const result = await answered(() => admitted.collector.capture(fields, out, from(c)));
       if (!("ok" in result)) return notTaken(c, result);
       return c.body(null, 202);
     },

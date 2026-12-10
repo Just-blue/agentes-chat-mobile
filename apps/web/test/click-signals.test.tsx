@@ -120,6 +120,56 @@ describe("clicks on the web", () => {
     expect(JSON.stringify(w.sent)).not.toMatch(/8f1c2a|1b9d6bcd|elsewhere/);
   });
 
+  test("in a private area (a message, an editor) a click names nothing: no label, no link", async () => {
+    html(`
+      <div class="md" data-private=""><a class="in" href="/org/8f1c2a/c/1b9d6bcd">Copy link</a><button class="act">Edit</button></div>
+      <div class="editor" contenteditable="true"><button class="chip">Send</button></div>
+    `);
+    const stay = (e: Event) => e.preventDefault();
+    document.addEventListener("click", stay);
+    const w = world();
+    w.tracker.view(PAGE);
+    await settle();
+    clickAt(".in", 10, 10);
+    clickAt(".act", 200, 10);
+    clickAt(".chip", 400, 10);
+    document.removeEventListener("click", stay);
+    w.tracker.pageHide();
+    const clicks = w.clicks();
+    expect(clicks.map((c) => c.selector)).toEqual(["div.md > a.in", "div.md > button.act", "div.editor > button.chip"]);
+    for (const click of clicks) {
+      expect(click).not.toHaveProperty("text");
+      expect(click).not.toHaveProperty("href");
+    }
+  });
+
+  test("a list scrolling inside the page reads nothing of the layout; the window scrolling does", async () => {
+    html(`<div class="list"></div>`);
+    const root = document.documentElement;
+    const own = Object.getOwnPropertyDescriptor(root, "scrollHeight");
+    let reads = 0;
+    Object.defineProperty(root, "scrollHeight", {
+      configurable: true,
+      get: () => {
+        reads++;
+        return 0;
+      },
+    });
+    try {
+      const w = world();
+      w.tracker.view(PAGE);
+      await settle();
+      const before = reads;
+      (document.querySelector(".list") as HTMLElement).dispatchEvent(new Event("scroll"));
+      expect(reads).toBe(before);
+      document.dispatchEvent(new Event("scroll"));
+      expect(reads).toBeGreaterThan(before);
+    } finally {
+      if (own) Object.defineProperty(root, "scrollHeight", own);
+      else Reflect.deleteProperty(root, "scrollHeight");
+    }
+  });
+
   test("a pointer click says where in its element and on the page it landed", async () => {
     html(`<button class="box">Send</button>`);
     const button = document.querySelector(".box") as HTMLElement;

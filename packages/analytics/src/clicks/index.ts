@@ -105,12 +105,16 @@ export function createClickTracker(o: ClickTrackerOptions): ClickTracker {
     try {
       await whenIdle();
       if (!here()) return;
-      const events = await captureOnce(o.known, here);
+      const events = await captureOnce(here);
       if (!events) return;
       const vw = viewportWidth();
       const vh = Math.round(innerHeight);
       const height = Math.max(pageHeight(), vh);
-      const file = await gzip(JSON.stringify(captureFile(want, events, now(), vw, height, o.known)));
+      const scrubbed = captureFile(want, events, now(), vw, height, o.known);
+      if (!scrubbed) return;
+      const json = JSON.stringify(scrubbed);
+      if (json.length > CLICK_LIMITS.captureRawBytes) return;
+      const file = await gzip(json);
       if (!file || file.size > CLICK_LIMITS.captureBytes) return;
       await o.capture({ ...o.ids(), url: want, vw, vh, height }, file);
     } catch {
