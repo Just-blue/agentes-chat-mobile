@@ -29,6 +29,7 @@ import {
   Icon,
   type IconName,
   InfoHint,
+  LineIcon,
   Text,
   useReducedMotion,
   useToast,
@@ -207,19 +208,27 @@ export const AgentReceiptLine = memo(function AgentReceiptLine({
         hitSlop={{ top: 12, bottom: 12, left: 6, right: 6 }}
         style={({ pressed }) => [styles.row, pressed && styles.pressed]}
       >
+        {/* The faces and the mark on the words' first line: a reason over two lines starts beside them, never
+            centred between its lines. */}
         {line.faces.length > 0 ? (
-          <View style={styles.faces}>
-            {line.faces.map((id) => (
-              <AgentFace key={id} agentId={id} size={16} live={false} framed={false} />
-            ))}
-            {line.more > 0 ? (
-              <Text variant="caption" tone="faint">
-                +{line.more}
-              </Text>
-            ) : null}
-          </View>
+          <LineIcon size={16} variant="caption">
+            <View style={styles.faces}>
+              {line.faces.map((id) => (
+                <AgentFace key={id} agentId={id} size={16} live={false} framed={false} />
+              ))}
+              {line.more > 0 ? (
+                <Text variant="caption" tone="faint">
+                  +{line.more}
+                </Text>
+              ) : null}
+            </View>
+          </LineIcon>
         ) : null}
-        <Mark mark={line.mark} color={c.muted} />
+        {line.mark === "none" ? null : (
+          <LineIcon size={12} variant="caption">
+            <Mark mark={line.mark} color={c.muted} />
+          </LineIcon>
+        )}
         {line.words ? (
           <Text
             variant="caption"
@@ -288,11 +297,13 @@ export const EveryoneLine = memo(function EveryoneLine({
     <View style={[styles.line, mine ? styles.end : [styles.start, { paddingLeft: inset }]]}>
       <InfoHint name={t("common.about", { label: t("receipts.everyone.who") })} text={line.hint} variant="caption">
         <View style={styles.row}>
-          <View style={styles.faces}>
-            {line.faces.slice(0, FACES).map((id) => (
-              <AgentFace key={id} agentId={id} size={16} live={false} framed={false} />
-            ))}
-          </View>
+          <LineIcon size={16} variant="caption">
+            <View style={styles.faces}>
+              {line.faces.slice(0, FACES).map((id) => (
+                <AgentFace key={id} agentId={id} size={16} live={false} framed={false} />
+              ))}
+            </View>
+          </LineIcon>
           <Text variant="caption" tone="muted" style={styles.words}>
             {line.text}
           </Text>
@@ -534,7 +545,8 @@ const styles = StyleSheet.create({
   line: { flexDirection: "row", flexWrap: "wrap", alignItems: "center", gap: 6, marginTop: 4, minHeight: 20 },
   end: { alignSelf: "flex-end", paddingRight: 16, paddingLeft: 64 },
   start: { alignSelf: "flex-start", paddingRight: 16 },
-  row: { flexDirection: "row", alignItems: "center", gap: 4, flexShrink: 1 },
+  // Tops its parts: the faces and the mark sit in boxes of the words' first line (`LineIcon`).
+  row: { flexDirection: "row", alignItems: "flex-start", gap: 4, flexShrink: 1 },
   faces: { flexDirection: "row", alignItems: "center", gap: 2 },
   words: { flexShrink: 1 },
   // A face (16) and a mark (12, the caption's size) at most: the time's line under my turn and a name line's end

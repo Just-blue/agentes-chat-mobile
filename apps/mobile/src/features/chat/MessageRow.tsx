@@ -1557,9 +1557,20 @@ function Tag({
   wrap?: boolean;
 }) {
   const c = useColors();
+  const mark = lead ?? <Icon name={icon} size={12} color={c.muted} />;
   const chip = (
-    <View style={[styles.tag, { backgroundColor: c.sunken }]} accessibilityHint={onPress ? undefined : hint}>
-      {lead ?? <Icon name={icon} size={12} color={c.muted} />}
+    <View
+      style={[styles.tag, wrap && styles.tagWraps, { backgroundColor: c.sunken }]}
+      accessibilityHint={onPress ? undefined : hint}
+    >
+      {/* A label over two lines starts beside its mark, the mark on its first line, never between its lines. */}
+      {wrap ? (
+        <LineIcon size={12} variant="caption">
+          {mark}
+        </LineIcon>
+      ) : (
+        mark
+      )}
       <Text variant="caption" tone="muted" numberOfLines={wrap ? 0 : 1} style={styles.shrink}>
         {label}
       </Text>
@@ -1844,6 +1855,9 @@ const styles = StyleSheet.create({
     paddingVertical: 2,
     borderRadius: 999,
   },
+  // A label that may wrap: its parts topped (the mark on its first line), and a corner of half one line's chip, so
+  // one line still reads as a pill and two never put the mark outside a round end.
+  tagWraps: { alignItems: "flex-start", borderRadius: 10 },
   pinLine: { flexDirection: "row", alignItems: "center", gap: 4 },
   reacts: { flexDirection: "row", flexWrap: "wrap", gap: 6 },
   // The thumbs up where the finger was, over the row.

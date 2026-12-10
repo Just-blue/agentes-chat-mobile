@@ -5,7 +5,7 @@ import { Image } from "expo-image";
 import { memo } from "react";
 import { Trans, useTranslation } from "react-i18next";
 import { Pressable, StyleSheet, View } from "react-native";
-import { Icon, type IconName, Text, TOUCH } from "@/ui";
+import { Icon, type IconName, LineIcon, Text, TOUCH } from "@/ui";
 import { router } from "@/ui/navigation";
 import { useRowDirectory, useRowMeId } from "../../chat/row-data";
 import { chatHref } from "../../links/logic";
@@ -194,7 +194,8 @@ export const FileOrigin = memo(function FileOrigin({ artifactId, kind }: { artif
   );
   return (
     <View style={styles.origin}>
-      <Icon name="link" size={13} color={c.faint} />
+      {/* On the words' first line, as the web's icon line: a sentence over two lines starts each beside it. */}
+      <LineIcon name="link" size={13} color={c.faint} variant="caption" />
       <Text variant="caption" tone="faint" style={styles.originWords}>
         {words}
       </Text>
@@ -243,16 +244,17 @@ const styles = StyleSheet.create({
     borderRadius: 10,
   },
   barWords: { flex: 1, fontWeight: "600" },
+  // Centred as a line of its own; its words read from the mark once they wrap, never centred away from it.
   origin: {
     flexDirection: "row",
-    alignItems: "center",
+    alignItems: "flex-start",
     justifyContent: "center",
     gap: 6,
     paddingHorizontal: 16,
     paddingTop: 8,
     paddingBottom: 4,
   },
-  originWords: { flexShrink: 1, textAlign: "center" },
+  originWords: { flexShrink: 1 },
   originRoom: { height: 28 },
   bold: { fontWeight: "600" },
 });
