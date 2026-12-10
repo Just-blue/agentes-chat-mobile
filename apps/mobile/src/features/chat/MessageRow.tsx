@@ -1049,18 +1049,18 @@ function RowBody({
   // A DM's bubbles name nobody (`look.names` off): a card that comes alone (a question, the browser) carries no name
   // line either, unless a tag has something to say.
   const nameLine = !grouped && !(bubbled && !look.names && !tagged);
-  // A message that is only a request (an approval, a question, a secret): in bubbles it is a bubble of its own, its
-  // name leading the card's first line (`BubbleHeadContext`), not a line above it. Its card says no time (it reads as
-  // a message); the name line over it keeps the message's, and a bubble's is on the pull, as every bubble's.
-  const askOnly =
-    nameLine &&
-    !body &&
-    !media &&
-    !words &&
-    !voiceOf(meta) &&
-    [approvalId, question, secret].filter(Boolean).length === 1;
+  // A message that is only a request (an approval, a question, a secret, or an agent saying it can't answer now): in
+  // bubbles it is a bubble of its own, its name leading the card's first line (`BubbleHeadContext`), not a line above
+  // it. Its card says no time (it reads as a message); the name line over it keeps the message's, and a bubble's is on
+  // the pull, as every bubble's.
+  const noAi = isAgent && noAiCardOf(meta) !== null;
+  const onlyRequest =
+    !body && !media && !words && !voiceOf(meta) && [approvalId, question, secret, noAi].filter(Boolean).length === 1;
+  const askOnly = nameLine && onlyRequest;
   const askAlone = bubbled && askOnly;
-  const bubbleHead = askAlone && !compact ? { who: who(true) } : null;
+  // A grouped row's lone "can't answer now" is a bubble too, with no name (as any grouped bubble).
+  const noAiAlone = bubbled && onlyRequest && noAi;
+  const bubbleHead = askAlone && !compact ? { who: who(true) } : noAiAlone && !compact ? { who: null } : null;
   const nameOrWords = Boolean(inBubble || (nameLine && !askAlone) || pinLine || reportOpened || opener || words);
   // In bubbles, the cards under these words are bubbles of the same message: its fill (`BubblePartContext`), the one
   // gap under it (`cardTop`).

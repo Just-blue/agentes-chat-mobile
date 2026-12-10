@@ -43,7 +43,7 @@ import {
 } from "@agenteschat/ui";
 import { useQueryClient } from "@tanstack/react-query";
 import { Link, useNavigate } from "@tanstack/react-router";
-import { Suspense, useEffect, useRef, useState } from "react";
+import { Suspense, useContext, useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { brainLinkFor, useAgentBrainOpener, useAnswerOnceConnected } from "@/components/agent-brain-opener";
 import type { AgentPanelOpener } from "@/components/agent-panel-context";
@@ -51,7 +51,7 @@ import { usePlanHold } from "@/components/ai/plan-hold";
 import { useOpenBilling } from "@/components/BillingLinkButton";
 import { type ConnectAiRequest, useConnectAi } from "@/components/connect-ai-context";
 import { useOrg } from "@/components/org-context";
-import { RequestDone, RequestNote, RequestOpen } from "@/components/RequestCard";
+import { AlonePill, RequestDone, RequestHeadContext, RequestNote, RequestOpen } from "@/components/RequestCard";
 import { TeamTemplatesDialog } from "@/components/TeamPlan";
 import { useDirectory } from "@/hooks/useDirectory";
 import { usePaidReturn } from "@/lib/paid-return";
@@ -197,6 +197,7 @@ export function NoAiCard({ message }: { message: Message }) {
   if (ready || answering || answer === "pending")
     return (
       <RequestDone
+        alone
         done
         morphKey={`noai:${message.id}`}
         label={title}
@@ -220,6 +221,7 @@ export function NoAiCard({ message }: { message: Message }) {
   );
   return (
     <RequestOpen
+      alone
       mine={mine}
       morphKey={`noai:${message.id}`}
       icon="plug"
@@ -302,6 +304,7 @@ function KeptCard({ message, card, hold }: { message: Message; card: NoAiCardMet
     const title = t(answering ? "noAi.card.answering" : "noAi.card.connected", { name });
     return (
       <RequestDone
+        alone
         done
         label={title}
         action={
@@ -319,6 +322,7 @@ function KeptCard({ message, card, hold }: { message: Message; card: NoAiCardMet
     const mine = connect !== null && mayConnectAi(agent, me.user.id, org);
     return (
       <RequestNote
+        alone
         agent={agent}
         title={t("noAi.kept.activeTitle")}
         actions={
@@ -341,6 +345,7 @@ function KeptCard({ message, card, hold }: { message: Message; card: NoAiCardMet
   return (
     <>
       <RequestNote
+        alone
         agent={agent}
         title={t("noAi.kept.title")}
         hint={t(code === "payment" ? "noAi.kept.plan" : "standing.billing.sub")}
@@ -382,26 +387,30 @@ function StandInLine({ agentId, standIn }: { agentId: string; standIn: StandIn }
   const { t } = useTranslation();
   const { org } = useOrg();
   const navigate = useNavigate();
+  const alone = useContext(RequestHeadContext)?.bubble === true;
   return (
-    <EventPill
-      className="noai-standin"
-      mark={<Icon name="info" size={14} />}
-      actions={
-        <EventPillAction
-          onClick={() =>
-            void navigate({
-              to: "/org/$orgId/agents/$agentId",
-              params: { orgId: org.id, agentId },
-              search: { tab: "settings" },
-            })
-          }
-        >
-          {t("chat.standIn.change")}
-        </EventPillAction>
-      }
-    >
-      {t(standInKey(standIn.why), { via: standIn.via, plan: standIn.plan })}
-    </EventPill>
+    <AlonePill>
+      <EventPill
+        className="noai-standin"
+        start={alone}
+        mark={<Icon name="info" size={14} />}
+        actions={
+          <EventPillAction
+            onClick={() =>
+              void navigate({
+                to: "/org/$orgId/agents/$agentId",
+                params: { orgId: org.id, agentId },
+                search: { tab: "settings" },
+              })
+            }
+          >
+            {t("chat.standIn.change")}
+          </EventPillAction>
+        }
+      >
+        {t(standInKey(standIn.why), { via: standIn.via, plan: standIn.plan })}
+      </EventPill>
+    </AlonePill>
   );
 }
 
@@ -440,6 +449,7 @@ function PlanLineCard({
   if (ready)
     return (
       <RequestDone
+        alone
         done
         label={t("noAi.card.connected", { name })}
         action={
@@ -455,6 +465,7 @@ function PlanLineCard({
   const mine = connect !== null && (fix === "connectMine" || fix === "useKey");
   return (
     <RequestOpen
+      alone
       mine={mine}
       icon="plug"
       label={sentence}

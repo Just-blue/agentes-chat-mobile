@@ -2282,6 +2282,39 @@ html:not([data-pointer]) .ac-msg__time--details:focus-visible {
   cursor: progress;
   opacity: 0.6;
 }
+/*
+ * In a card that is its message's bubble (`start`): from the card's start, the words beside the mark and the actions
+ * under the words from their edge, however the words wrap. An action's plate reaches into the room around it, so its
+ * words keep the lines' rhythm and the card's room stays even.
+ */
+.ac-eventpill--start {
+  align-items: stretch;
+}
+.ac-eventpill--start .ac-eventpill__frame {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-items: start;
+  gap: var(--space-2) var(--icon-gap);
+  min-height: 0;
+}
+.ac-eventpill--marked .ac-eventpill__frame {
+  grid-template-columns: auto minmax(0, 1fr);
+}
+.ac-eventpill--start .ac-eventpill__main {
+  display: contents;
+}
+.ac-eventpill--start :is(.ac-eventpill__text, .ac-eventpill__time, .ac-eventpill__actions) {
+  grid-column: -2;
+  align-self: start;
+}
+.ac-eventpill--start .ac-eventpill__actions {
+  justify-content: flex-start;
+}
+@supports (top: 1lh) {
+  .ac-eventpill--start .ac-eventpill__actions {
+    margin-block: calc((1lh - var(--control-h-sm)) / 2);
+  }
+}
 html:not([data-pointer]) .ac-eventpill__action:focus-visible {
   outline: none;
   box-shadow: var(--focus-ring);

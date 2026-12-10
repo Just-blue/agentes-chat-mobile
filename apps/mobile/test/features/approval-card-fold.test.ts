@@ -180,7 +180,9 @@ describe("the approval card in a conversation", () => {
     expect(answer).toContain("time: endedAt ? when.short(endedAt) : undefined,");
     // A message that is only a request keeps its time on its name line, as every message.
     const row = src("chat/MessageRow.tsx");
-    expect(row).toContain("const bubbleHead = askAlone && !compact ? { who: who(true) } : null;");
+    expect(row).toContain(
+      "const bubbleHead = askAlone && !compact ? { who: who(true) } : noAiAlone && !compact ? { who: null } : null;",
+    );
     expect(row).toContain("{inBubble || compact ? null : (");
   });
 

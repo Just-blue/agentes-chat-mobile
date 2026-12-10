@@ -98,3 +98,27 @@ export const LongText: Story = {
     ),
   },
 };
+export const InACard: Story = {
+  name: "In a card, from its start",
+  args: {
+    waiting: true,
+    start: true,
+    time: undefined,
+    mark: <Icon name="plug" size={14} />,
+    children: "Lodi can't answer right now: the plan reached its limit.",
+    actions: (
+      <EventPillAction primary onClick={fn()}>
+        Use an API key
+      </EventPillAction>
+    ),
+  },
+  decorators: [
+    (Story) => (
+      <div
+        style={{ maxWidth: 320, padding: "8px 12px", borderRadius: 18, background: "var(--msg-bubble, var(--raised))" }}
+      >
+        <Story />
+      </div>
+    ),
+  ],
+};

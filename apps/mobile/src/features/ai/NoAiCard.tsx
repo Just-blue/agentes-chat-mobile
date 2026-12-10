@@ -27,9 +27,10 @@ import { paysHere } from "@/lib/store";
 import { useOrg } from "@/providers/org";
 import { Button, EventPill, EventPillAction, EventPillText, Text } from "@/ui";
 import { router } from "@/ui/navigation";
-import { AskButtons, AskDone, AskFoot, AskNote, AskWaiting } from "../chat/asks";
+import { AloneBubble, AskButtons, AskDone, AskFoot, AskNote, AskWaiting } from "../chat/asks";
 import { openTeamTemplates } from "../right-hand/TeamTemplates";
 import { useFailed } from "../routines/hooks";
+import { useBubbleHead } from "../shared/bubble-part";
 import { useDirectory, useMeId, useOwnerRoles } from "../shared/hooks";
 import { ownerNameIn, ownsIn } from "../shared/owner";
 import { BRAIN_LIST, type BrainStep, brainFlowHrefs, brainStepOf, opensAgentBrain } from "./brain-flow";
@@ -63,8 +64,11 @@ export const openAgentBrain = (agentId: string, step: BrainStep, from?: string) 
  */
 function StandInLine({ standIn }: { standIn: StandIn }) {
   const { t } = useTranslation();
-  return (
+  // Its message's only part, in bubbles: the message's bubble (`AloneBubble`).
+  const head = useBubbleHead();
+  const pill = (
     <EventPill
+      start={head !== null}
       mark="info"
       actions={
         <EventPillAction
@@ -76,6 +80,7 @@ function StandInLine({ standIn }: { standIn: StandIn }) {
       {t(standInKey(standIn.why), { via: standIn.via, plan: standIn.plan })}
     </EventPill>
   );
+  return head ? <AloneBubble head={head}>{pill}</AloneBubble> : pill;
 }
 
 /**
@@ -153,6 +158,7 @@ export function NoAiCard({ message: m }: { message: Message }) {
   if (answering || (!planLine && (ready || answer === "pending")))
     return (
       <AskDone
+        alone
         done
         words={title}
         actions={
@@ -218,7 +224,14 @@ export function NoAiCard({ message: m }: { message: Message }) {
     />
   ) : null;
   return (
-    <AskWaiting forMe={action !== null} mark="bolt" words={title} actions={action} below={action ? null : locked} />
+    <AskWaiting
+      alone
+      forMe={action !== null}
+      mark="bolt"
+      words={title}
+      actions={action}
+      below={action ? null : locked}
+    />
   );
 }
 
@@ -276,6 +289,7 @@ function KeptCard({ message: m, card, hold }: { message: Message; card: NoAiCard
     const title = t(answering ? "noAi.card.answering" : "noAi.card.connected", { name });
     return (
       <AskDone
+        alone
         done
         words={title}
         actions={
@@ -291,6 +305,7 @@ function KeptCard({ message: m, card, hold }: { message: Message; card: NoAiCard
     const mine = mayConnectAi(agent, meId, org);
     return (
       <AskNote
+        alone
         agentId={card.agentId}
         title={t("noAi.kept.activeTitle")}
         text={mine ? t("noAi.kept.activeLine", { name }) : t("noAi.lockedAdmins")}
@@ -317,6 +332,7 @@ function KeptCard({ message: m, card, hold }: { message: Message; card: NoAiCard
   // Paying has no button here: the sentence says where, or who can.
   return (
     <AskNote
+      alone
       agentId={card.agentId}
       title={t("noAi.kept.title")}
       hint={t(code === "payment" ? "noAi.kept.plan" : "standing.billing.sub")}

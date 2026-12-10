@@ -5424,22 +5424,28 @@ export const TimelineMessage = memo(function TimelineMessage({
     ) : (
       name
     );
-  // A message that is only a request (an approval, a question, a secret) says one time at most, never two (ADR 0273,
-  // addendum of 2026-12-03). In bubbles it is a bubble of its own: its name leads the card's first line, which says no
-  // time while it waits. In the other looks its name line keeps the asked time until the card ends with its own
-  // (request-card.css). A grouped row and Compact keep their own times.
+  // A message that is only a request (an approval, a question, a secret, or an agent saying it can't answer now) says
+  // one time at most, never two (ADR 0273, addendum of 2026-12-03). In bubbles it is a bubble of its own: its name leads
+  // the card's first line, which says no time while it waits (a pill's too: `AlonePill`). In the other looks its name
+  // line keeps the asked time until the card ends with its own (request-card.css). A grouped row and Compact keep their
+  // own times.
   const rowLook = helpingLook ?? look;
-  const askOnly =
+  const onlyRequest =
     !live &&
     !own &&
-    !(grouped && !waiting && !pair) &&
     rowLook?.style !== "compact" &&
     !bodyShown &&
     !media &&
     !voice &&
-    [approvalId, question, secretRequest].filter(Boolean).length === 1;
+    [approvalId, question, secretRequest, noAi].filter(Boolean).length === 1;
+  const askOnly = onlyRequest && !(grouped && !waiting && !pair);
   const bubbled = rowLook?.style === "bubbles";
-  const requestHead = askOnly ? { who: bubbled && rowLook?.names !== false ? authorNode : null } : null;
+  // A grouped row's lone "can't answer now" is a bubble too, with no name (as any grouped bubble).
+  const requestHead = askOnly
+    ? { who: bubbled && rowLook?.names !== false ? authorNode : null, bubble: bubbled }
+    : onlyRequest && noAi && bubbled
+      ? { who: null, bubble: true }
+      : null;
   const row = (
     <>
       {pair}

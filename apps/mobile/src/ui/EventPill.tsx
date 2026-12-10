@@ -70,6 +70,11 @@ export interface EventPillProps {
   below?: ReactNode;
   /** A request still waiting for someone: its sentence in ink (the breathing mark and a `primary` action say the rest). */
   waiting?: boolean;
+  /**
+   * Inside a card that is its message's bubble (the web's `start`): from the card's start, its sentence beside the mark
+   * and its actions under the words, from their edge, however the sentence wraps.
+   */
+  start?: boolean;
   style?: StyleProp<ViewStyle>;
 }
 
@@ -80,7 +85,17 @@ export interface EventPillProps {
  * read from the mark, as the web's do: a sentence over two lines starts each line beside it, never centred away from
  * it, and the actions under it start where its words do.
  */
-export function EventPill({ mark, markColor, children, time, actions, below, waiting = false, style }: EventPillProps) {
+export function EventPill({
+  mark,
+  markColor,
+  children,
+  time,
+  actions,
+  below,
+  waiting = false,
+  start = false,
+  style,
+}: EventPillProps) {
   const { colors: c } = useTheme();
   const line = textLineOf("small", useFontScale()).height;
   const list = actionsOf(actions);
@@ -93,10 +108,10 @@ export function EventPill({ mark, markColor, children, time, actions, below, wai
   // of room (two actions on a phone), or when the sentence takes more than a line there: a tall column with one word
   // in it reads as a table. Once under, they stay (with the room they leave, the sentence might fit one line again).
   const [under, setUnder] = useState(false);
-  const stacked = list.length > 0 && under;
+  const stacked = list.length > 0 && (under || start);
   // The sentence over more than a line, as it is now (once under, it may fit one again).
   const [wrapped, setWrapped] = useState(false);
-  const onWords = stacked && wrapped;
+  const onWords = stacked && (wrapped || start);
   // Measured as the pill is laid out, before it is drawn (the layout is read in step with the commit), so it never
   // shows beside and then jumps under. A width learnt later (the phone turned) renders it again and measures anew.
   const [, setRoom] = useState(0);
@@ -120,11 +135,11 @@ export function EventPill({ mark, markColor, children, time, actions, below, wai
   return (
     <View
       ref={pill}
-      style={[styles.pill, style]}
+      style={[styles.pill, start ? styles.pillStart : null, style]}
       onLayout={stacked ? undefined : (e: LayoutChangeEvent) => setRoom(Math.round(e.nativeEvent.layout.width))}
     >
       <View style={[styles.frame, stacked ? styles.frameStacked : null, onWords ? styles.frameOnWords : null]}>
-        <View ref={main} style={[styles.main, stacked ? null : styles.mainBeside]}>
+        <View ref={main} style={[styles.main, stacked ? null : styles.mainBeside, start ? styles.mainStart : null]}>
           {markNode}
           <Text variant="small" tone={waiting ? "ink" : "ink2"} style={styles.words}>
             {children}
@@ -136,7 +151,13 @@ export function EventPill({ mark, markColor, children, time, actions, below, wai
           ) : null}
         </View>
         {list.length > 0 ? (
-          <View style={stacked ? [styles.under, onWords ? styles.underOnWords : null] : styles.beside}>
+          <View
+            style={
+              stacked
+                ? [styles.under, onWords ? (start ? styles.underStart : styles.underOnWords) : null]
+                : styles.beside
+            }
+          >
             <View
               ref={acts}
               // Under the sentence, more actions than a phone's width (a request's four answers) wrap to a new line.
@@ -260,6 +281,8 @@ export function EventPillText({ children }: { children: ReactNode }) {
 
 const styles = StyleSheet.create({
   pill: { alignSelf: "stretch", alignItems: "center", gap: 4 },
+  // In a card: from its start.
+  pillStart: { alignItems: "stretch" },
   frame: { flexDirection: "row", alignItems: "stretch", maxWidth: "100%", minHeight: 32 },
   frameStacked: { flexDirection: "column", alignItems: "center" },
   // A sentence over two lines: the actions span its width, to start on its words' column.
@@ -274,6 +297,8 @@ const styles = StyleSheet.create({
     paddingHorizontal: MAIN_X,
   },
   mainBeside: { flexShrink: 1, minWidth: 0 },
+  // In a card, the card's own room is the pill's: the mark on its edge.
+  mainStart: { paddingHorizontal: 0 },
   // From the mark, as the web's: a line of its own is centred by the pill, lines that wrap start beside the mark.
   words: { flexShrink: 1, minWidth: 0 },
   time: { lineHeight: WORDS_LINE, fontVariant: ["tabular-nums"] },
@@ -282,6 +307,8 @@ const styles = StyleSheet.create({
   under: { alignItems: "center", paddingBottom: 1, marginTop: -2 },
   // Under a sentence over two lines: on its words' column (each word's slot keeps its own margin).
   underOnWords: { alignItems: "flex-start", paddingLeft: WORDS_X - UNDER_SLOP_X },
+  // The same column in a card, where the mark is on the card's edge.
+  underStart: { alignItems: "flex-start", paddingLeft: WORDS_X - MAIN_X - UNDER_SLOP_X },
   actions: { flexDirection: "row", alignItems: "stretch", minHeight: ACTION_H },
   actionsWrap: { flexWrap: "wrap", justifyContent: "center" },
   actionsOnWords: { justifyContent: "flex-start" },

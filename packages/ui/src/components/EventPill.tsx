@@ -18,6 +18,9 @@ export interface EventPillProps extends Omit<HTMLAttributes<HTMLDivElement>, "ch
   /** The pill drawn in its place by another component once its state changes (a request decided) glides and fades
    * from this one: the same key on both. */
   morphKey?: string;
+  /** Inside a card that is its message's bubble: from the card's start, the words beside the mark and the actions
+   * under the words, from their edge, however the words wrap. */
+  start?: boolean;
 }
 
 /**
@@ -32,6 +35,7 @@ export function EventPill({
   actions,
   below,
   waiting = false,
+  start = false,
   className,
   morphKey,
   ...rest
@@ -40,7 +44,17 @@ export function EventPill({
   // A size or state change glides and fades in place (a request decided, a stop continued).
   useMorph(ref, { key: morphKey, live: waiting });
   return (
-    <div ref={ref} className={cx("ac-eventpill", waiting && "ac-eventpill--waiting", className)} {...rest}>
+    <div
+      ref={ref}
+      className={cx(
+        "ac-eventpill",
+        waiting && "ac-eventpill--waiting",
+        start && "ac-eventpill--start",
+        start && mark && "ac-eventpill--marked",
+        className,
+      )}
+      {...rest}
+    >
       <span className="ac-eventpill__frame">
         <span className="ac-eventpill__main">
           {mark && <span className="ac-eventpill__mark">{mark}</span>}

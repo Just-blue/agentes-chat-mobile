@@ -849,6 +849,19 @@ html:not([data-pointer]) .rq__choice:focus-visible {
 .ac-msg__body > :is(.rq-open, .rq-done) .ac-eventpill__actions {
   justify-content: flex-start;
 }
+/* A pill that is its message's only part, in bubbles (`AlonePill`): the message's bubble, as wide as its words up to a
+   bubble's width, with a bubble's room; its name line over the pill (`EventPill` `start`). */
+.ac-msg__body > .rq--pill {
+  width: fit-content;
+  min-width: 0;
+  max-width: min(var(--bubble-w, 76%), var(--msg-card-w));
+  padding: var(--space-2) var(--space-3);
+  container-type: normal;
+}
+.rq--pill > .rq__head {
+  min-height: 0;
+  margin-bottom: var(--space-1);
+}
 .rq-open .rq__details {
   align-self: stretch;
   margin-top: 0;
