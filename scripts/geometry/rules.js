@@ -92,6 +92,8 @@
       (d) => parseFloat(s[`border${d}Width`]) > 0 && s[`border${d}Style`] !== "none",
     );
   let seenOf = new Map();
+  /** What hides everything inside it from the eye. */
+  const HIDDEN = ".sr-only,.ac-sr-only,.visually-hidden,.ac-visually-hidden,[hidden],[inert]";
   const seen = (el) => {
     let on = seenOf.get(el);
     if (on === undefined) {
@@ -103,7 +105,7 @@
         +s.opacity !== 0 &&
         r.width > 1 &&
         r.height > 1 &&
-        !el.closest(".sr-only,.ac-sr-only,.visually-hidden,.ac-visually-hidden,[hidden],[inert]");
+        !el.closest(HIDDEN);
       seenOf.set(el, on);
     }
     return on;
@@ -164,7 +166,13 @@
         }
         return;
       }
-      if (node.nodeType !== 1 || !seen(node)) return;
+      if (node.nodeType !== 1) return;
+      // A `display: contents` box has no box of its own (so `seen` reads it as hidden): its children are what shows.
+      if (style(node).display === "contents") {
+        if (style(node).visibility !== "hidden" && !node.closest(HIDDEN)) for (const c of node.childNodes) walk(c);
+        return;
+      }
+      if (!seen(node)) return;
       const tag = node.tagName.toLowerCase();
       if (tag === "svg" && node.closest("[class*='remove']")) {
         const shapes = node.querySelectorAll("path,circle,rect,line,polyline,polygon,ellipse");
