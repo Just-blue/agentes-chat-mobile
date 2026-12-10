@@ -82,6 +82,7 @@ import {
 import { runCallText } from "@agenteschat/client/lib/routine-webhooks";
 import {
   browserTimezone,
+  canChangeHookTrust,
   GROUP_BY_EXAMPLE,
   hookAccessKey,
   hookCurl,
@@ -132,6 +133,7 @@ import {
   SearchField,
   Segmented,
   Select,
+  SettingRow,
   Switch,
   TabPanel,
   Tabs,
@@ -2319,6 +2321,7 @@ function WebhookPanel({ routine: r, runs }: { routine: Routine; runs: RoutineRun
           />
         )}
       </div>
+      <HookTrusted routine={r} trusted={data.trusted} />
       <HookMethods routine={r} methods={data.methods} />
       <HookGroupBy routine={r} groupBy={data.groupBy} />
       <div className="routine-hook__part">
@@ -2357,6 +2360,37 @@ function WebhookPanel({ routine: r, runs }: { routine: Routine; runs: RoutineRun
         )}
       </div>
     </div>
+  );
+}
+
+/**
+ * "Comes from one of our systems": its runs then act as any routine's, with its creator's mail, Vault and memory.
+ * Only the creator turns it on; whoever manages the routine turns it off.
+ */
+function HookTrusted({ routine: r, trusted }: { routine: Routine; trusted: boolean }) {
+  const { t } = useTranslation();
+  const { org, me } = useOrg();
+  const toast = useToast();
+  const save = useRoutineAction(org.id);
+  const allowed = canChangeHookTrust(r, me.user.id);
+  return (
+    <SettingRow
+      id={`hook-trusted-${r.id}`}
+      title={t("routines.webhook.trustedSwitch")}
+      hint={t("routines.webhook.trustedSwitchHelp")}
+      status={allowed ? undefined : t("routines.webhook.trustedCreatorOnly")}
+    >
+      <Switch
+        checked={trusted}
+        disabled={!allowed || save.isPending}
+        onCheckedChange={(on) =>
+          save.mutate(
+            { type: "update", id: r.id, patch: { trigger: { type: "webhook", trusted: on } } },
+            { onError: (error) => toast.show(errorText(t, error), "error") },
+          )
+        }
+      />
+    </SettingRow>
   );
 }
 

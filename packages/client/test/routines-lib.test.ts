@@ -3,6 +3,7 @@ import type { TFunction } from "i18next";
 import type { Message, Routine } from "../src/index";
 import { daysBetween, nextLabel, upcomingAt } from "../src/lib/format";
 import {
+  canChangeHookTrust,
   connectionReader,
   hookAccessKey,
   hookCurl,
@@ -143,6 +144,14 @@ describe("a webhook routine's address", () => {
     const hook = { type: "webhook" as const, url, signed: false, methods: ["POST" as const], groupBy: null };
     expect(hookAccessKey({ trigger: { ...hook, trusted: true } })).toBe("routines.webhook.trusted");
     expect(hookAccessKey({ trigger: { ...hook, trusted: false } })).toBe("routines.webhook.nobody");
+  });
+  test("only its creator turns trust on; whoever manages it turns it off", () => {
+    const hook = { type: "webhook" as const, url, signed: false, methods: ["POST" as const], groupBy: null };
+    const off = { trigger: { ...hook, trusted: false }, createdByUserId: "u-creator" };
+    expect(canChangeHookTrust(off, "u-creator")).toBe(true);
+    expect(canChangeHookTrust(off, "u-admin")).toBe(false);
+    expect(canChangeHookTrust({ ...off, createdByUserId: null }, null)).toBe(false);
+    expect(canChangeHookTrust({ ...off, trigger: { ...hook, trusted: true } }, "u-admin")).toBe(true);
   });
 
   test("the example call: plain, or signed the way a sending service signs its body", () => {

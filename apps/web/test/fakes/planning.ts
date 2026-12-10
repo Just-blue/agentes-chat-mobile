@@ -940,13 +940,14 @@ export function createMockPlanning(
           const hook = hookOf(await store(orgId), id);
           if (patch.trigger.methods) hook.methods = patch.trigger.methods;
           if (patch.trigger.groupBy !== undefined) hook.groupBy = patch.trigger.groupBy?.trim() || null;
+          if (patch.trigger.trusted !== undefined) hook.trusted = patch.trigger.trusted;
           r.trigger = {
             type: "webhook",
             url: hook.url,
             signed: false,
             methods: hook.methods,
             groupBy: hook.groupBy,
-            trusted: false,
+            trusted: hook.trusted,
           };
         } else if (patch.trigger?.type === "connector")
           r.trigger = { ...patch.trigger, status: "active", lastError: null };

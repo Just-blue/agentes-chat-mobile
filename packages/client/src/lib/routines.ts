@@ -80,6 +80,10 @@ export const hookAccessKey = (r: Pick<Routine, "trigger">) =>
     ? ("routines.webhook.trusted" as const)
     : ("routines.webhook.nobody" as const);
 
+/** Only its creator turns a webhook's trust on (the server's `requireTrustSetter`); whoever manages it turns it off. */
+export const canChangeHookTrust = (r: Pick<Routine, "trigger" | "createdByUserId">, meId: string | null) =>
+  (r.trigger.type === "webhook" && r.trigger.trusted) || (meId !== null && r.createdByUserId === meId);
+
 /**
  * A call to try a routine's address from a terminal. With `secret` (the signing secret, or a placeholder for it),
  * the body is signed the way a sending service signs it: its HMAC-SHA256 in `X-Agentes-Signature`.

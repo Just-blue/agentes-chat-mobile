@@ -23466,6 +23466,15 @@
   "routines.webhook.trusted": {
     "value": "Calls come from your workspace's own systems: runs they start work with the creator's mail, Vault and memory."
   },
+  "routines.webhook.trustedSwitch": {
+    "value": "Comes from one of our systems"
+  },
+  "routines.webhook.trustedSwitchHelp": {
+    "value": "Turn it on only if what calls this address is your team's own system (an alert, a deploy). Then the routine runs commands on the computer like the others."
+  },
+  "routines.webhook.trustedCreatorOnly": {
+    "value": "Only the routine's creator can turn it on."
+  },
   "routines.webhook.methods": {
     "value": "Accepted methods"
   },

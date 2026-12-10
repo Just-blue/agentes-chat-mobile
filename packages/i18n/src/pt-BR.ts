@@ -10358,6 +10358,12 @@ export const ptBR = {
       /** Instead of `nobody`, when the address is marked as called by the workspace's own systems. */
       trusted:
         "As chamadas vêm dos sistemas do próprio workspace: as execuções que elas iniciam funcionam com o e-mail, o Cofre e a memória de quem criou a rotina.",
+      /** A switch on the address's settings: the workspace's own systems call it (an alert, a deploy). */
+      trustedSwitch: "Vem de um sistema nosso",
+      trustedSwitchHelp:
+        "Ligue só se quem chama este endereço é um sistema da equipe (um alerta, um deploy). Assim a rotina roda comandos no computador como as outras.",
+      /** Why the switch is off for everyone but the routine's creator. */
+      trustedCreatorOnly: "Só quem criou a rotina pode ligar.",
       methods: "Métodos aceitos",
       methodsHelp:
         "O endereço só responde aos métodos marcados. Num GET, os parâmetros da URL viram os dados da chamada.",
