@@ -158,7 +158,7 @@
 .ac-msg[data-look="bubbles"]:is([data-run="mid"], [data-run="end"]):not(.ac-msg--own)
   .ac-msg__body
   > :is(:first-child, .ac-visually-hidden + *):is(.ag-rcs, .ag-chgs)
-  > :first-child {
+  > :is(.ag-rc, .ag-chg):first-child {
   border-top-left-radius: 6px;
 }
 /* Over a background, the bubbles' light shadow (chat-wallpaper.css). */
