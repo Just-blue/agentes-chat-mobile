@@ -1035,7 +1035,7 @@ export function AskDone({
   );
   return (
     <Animated.View entering={entering} style={[styles.done, ownTop]}>
-      {bubble ? <AloneBubble head={head}>{pill}</AloneBubble> : pill}
+      {bubble && head ? <AloneBubble head={head}>{pill}</AloneBubble> : pill}
     </Animated.View>
   );
 }
@@ -1090,7 +1090,7 @@ export function AskWaiting({
   );
   return (
     <Animated.View entering={entering} style={[styles.done, ownTop]}>
-      {bubble ? <AloneBubble head={head}>{pill}</AloneBubble> : pill}
+      {bubble && head ? <AloneBubble head={head}>{pill}</AloneBubble> : pill}
     </Animated.View>
   );
 }

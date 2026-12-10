@@ -50,7 +50,7 @@ export function EventPill({
         "ac-eventpill",
         waiting && "ac-eventpill--waiting",
         start && "ac-eventpill--start",
-        start && mark && "ac-eventpill--marked",
+        start && Boolean(mark) && "ac-eventpill--marked",
         className,
       )}
       {...rest}
