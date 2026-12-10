@@ -3191,6 +3191,8 @@
     "outage_other": "{{names}}: AI tidak menjawab · mencoba lagi sendiri",
     "queued_other": "{{names}} dalam antrean",
     "away_other": "{{names}} menunggu komputer",
+    "offline_other": "{{names}} tidak punya internet · menjawab saat kembali",
+    "reconnecting_other": "{{names}} sedang menyambung ulang · menjawab saat kembali",
     "plan_other": "{{names}} sedang menunggu paket",
     "budget_other": "{{names}} menjawab saat anggaran diperbarui",
     "line_other": "{{names}} mulai setelah pekerjaan lain selesai",
@@ -3205,6 +3207,8 @@
       "outage": "AI tidak menjawab · mencoba lagi sendiri",
       "queued": "Dalam antrean",
       "away": "Menunggu komputer",
+      "offline": "Tidak ada internet · menjawab saat kembali",
+      "reconnecting": "Menyambung ulang · menjawab saat kembali",
       "plan": "Menunggu paket",
       "budget": "Menjawab saat anggaran diperbarui",
       "line": "Mulai setelah pekerjaan lain selesai",
@@ -17418,7 +17422,14 @@
       "via": "Agen memakai internet {{name}}",
       "viaHint": "Situs melihat lokasi komputer itu. Orang yang menghubungkannya bisa mematikannya di halamannya.",
       "offline": "Agen tidak punya internet: {{name}} sedang offline",
-      "stalled": "Agen tidak punya internet: {{name}} tidak meneruskan koneksinya"
+      "stalled": "Agen tidak punya internet: {{name}} sedang tidak membagikan internetnya",
+      "lenderStalled": "Sedang tidak membagikan internetnya. Agen tidak punya internet.",
+      "own": "Komputer ini tidak punya internet. Agen menunggu sampai kembali."
+    },
+    "noInternetNotice": {
+      "lent_offline": "Agen tidak punya internet. Mereka hanya memakai internet {{name}}, dan ia sedang offline.",
+      "lent_stalled": "Agen tidak punya internet. Mereka hanya memakai internet {{name}}, dan saat ini ia tidak membagikannya.",
+      "own": "Agen tidak punya internet. {{name}} tidak punya internet. Periksa koneksinya."
     },
     "maintenance": {
       "short": {
@@ -18451,7 +18462,9 @@
       "moved": "Aku pindah komputer"
     },
     "sidebar": {
-      "tip": "Menunggu {{name}}"
+      "tip": "Menunggu {{name}}",
+      "noInternet": "Sedang tidak ada internet",
+      "reconnecting": "Menyambung ulang"
     },
     "titleCloud": "{{name}} berhenti merespons sejak {{ago}}",
     "cloudSub": "Sedang kami tangani"
@@ -19856,6 +19869,15 @@
       "cant": "Dijawab dengan {{via}}: {{plan}} tidak bisa berpikir sekarang.",
       "change": "Ubah"
     },
+    "noInternet": {
+      "back": "Kembali online · {{time}}",
+      "useUsual": "Gunakan koneksi biasa",
+      "usedUsual": "Agen kembali memakai koneksi biasa.",
+      "ownerTurnsOn": "{{owner}} bisa menyalakannya lagi dari halaman {{computer}}.",
+      "undo": "Urungkan"
+    },
+    "automatic": "Otomatis",
+    "automaticTip": "Ditulis oleh agentes.chat, bukan oleh AI agen",
     "spilled": {
       "full": "Berpikir di {{to}}: {{from}} sedang penuh.",
       "away": "Berpikir di {{to}}: {{from}} sedang tidak ada.",
@@ -20460,6 +20482,10 @@
       "brain_unavailable_shared_login": "Komputerku belum bisa memakai login Claude untuk semua agen sekarang. Aku akan menjawab begitu bisa. Kalau terus gagal, hubungkan Claude lagi di Akun AI.",
       "brain_unavailable_lent_offline": "Aku tidak punya internet sekarang: {{computer}} sedang offline, dan agen di workspace ini hanya memakai internetnya. Aku akan menjawab saat komputer itu kembali, atau setelah “Pakai hanya internet komputer ini” dimatikan di halamannya.",
       "brain_unavailable_lent_stalled": "Aku tidak punya internet sekarang: {{computer}} sedang online, tapi tidak meneruskan koneksinya, dan agen di workspace ini hanya memakai internetnya. Aku akan menjawab saat komputer itu meneruskannya lagi, atau setelah “Pakai hanya internet komputer ini” dimatikan di halamannya.",
+      "no_internet_lent": "Saya tidak punya internet. Saya hanya memakai internet {{computer}}, dan saat ini ia tidak membagikannya. Saya akan menjawab saat internet kembali, atau langsung jika saya kembali ke koneksi biasa.",
+      "no_internet_ours": "Koneksi saya terputus dan sedang tersambung kembali dengan sendirinya. Saya akan menjawab begitu koneksi kembali.",
+      "no_internet_own": "{{computer}} tidak punya internet, jadi saya tidak bisa menjangkau AI saya. Periksa koneksinya. Saya akan menjawab begitu internet kembali.",
+      "no_internet_gave_up": "Saya tidak punya internet selama 24 jam dan tidak menjawab. Tanyakan lagi setelah internet kembali.",
       "provider_unavailable": "Penyedia AI-ku sedang tidak merespons. Aku akan menjawab begitu ia kembali.",
       "provider_wait_rate_limit": "{{provider}} sedang membatasi permintaan dari kunci ini. Aku akan menjawab begitu diizinkan.",
       "provider_wait_down": "{{provider}} sedang mati atau kelebihan beban. Aku akan menjawab begitu ia kembali.",

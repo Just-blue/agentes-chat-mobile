@@ -32,7 +32,7 @@ export interface RunSteeredEvent {
   /** The new message asked it to stop: the run is wrapping up (may come in a second event). */
   stop?: boolean;
   /** Into a run waiting for its computer: in line for room (`queued`) or for it to come back (`away`). */
-  computer?: "queued" | "away" | "line";
+  computer?: "queued" | "away" | "line" | "offline" | "reconnecting";
   /** Into a run waiting on its plan's limit or its budget. */
   usage?: "plan" | "budget";
   /** Into a run parked on an outage: it retries by itself. */

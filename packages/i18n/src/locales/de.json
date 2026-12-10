@@ -3331,6 +3331,10 @@
     "queued_other": "{{names}} stehen in der Warteschlange",
     "away_one": "{{names}} wartet auf den Computer",
     "away_other": "{{names}} warten auf den Computer",
+    "offline_one": "{{names}} hat kein Internet · antwortet, sobald es zurück ist",
+    "offline_other": "{{names}} haben kein Internet · antworten, sobald es zurück ist",
+    "reconnecting_one": "{{names}} verbindet sich neu · antwortet, sobald es zurück ist",
+    "reconnecting_other": "{{names}} verbinden sich neu · antworten, sobald es zurück ist",
     "plan_one": "{{names}} wartet auf das Abo",
     "plan_other": "{{names}} warten auf das Abo",
     "budget_one": "{{names}} antwortet, wenn sich das Budget erneuert",
@@ -3349,6 +3353,8 @@
       "outage": "Die KI antwortet nicht · versucht es von selbst erneut",
       "queued": "In der Warteschlange",
       "away": "Wartet auf den Computer",
+      "offline": "Kein Internet · antwortet, sobald es zurück ist",
+      "reconnecting": "Verbindet neu · antwortet, sobald es zurück ist",
       "plan": "Wartet auf das Abo",
       "budget": "Antwortet, wenn sich das Budget erneuert",
       "line": "Beginnt, wenn eine andere Arbeit endet",
@@ -18009,7 +18015,14 @@
       "via": "Agenten nutzen die Internetverbindung von {{name}}",
       "viaHint": "Websites sehen den Standort dieses Computers. Wer ihn verbunden hat, kann das auf seiner Seite ausschalten.",
       "offline": "Agenten haben kein Internet: {{name}} ist offline",
-      "stalled": "Agenten haben kein Internet: {{name}} gibt seine Verbindung nicht weiter"
+      "stalled": "Agenten haben kein Internet: {{name}} teilt sein Internet gerade nicht",
+      "lenderStalled": "Teilt sein Internet gerade nicht. Die Agenten haben kein Internet.",
+      "own": "Kein Internet auf diesem Computer. Die Agenten warten, bis es zurück ist."
+    },
+    "noInternetNotice": {
+      "lent_offline": "Agenten haben kein Internet. Sie nutzen nur das Internet von {{name}}, und der ist offline.",
+      "lent_stalled": "Agenten haben kein Internet. Sie nutzen nur das Internet von {{name}}, und er teilt es gerade nicht.",
+      "own": "Agenten haben kein Internet. {{name}} hat kein Internet. Prüfe seine Verbindung."
     },
     "maintenance": {
       "short": {
@@ -19059,7 +19072,9 @@
       "moved": "Ich habe den Computer gewechselt"
     },
     "sidebar": {
-      "tip": "Wartet auf {{name}}"
+      "tip": "Wartet auf {{name}}",
+      "noInternet": "Gerade kein Internet",
+      "reconnecting": "Verbindet neu"
     },
     "titleCloud": "{{name}} antwortet seit {{ago}} nicht mehr",
     "cloudSub": "Wir kümmern uns darum"
@@ -20493,6 +20508,15 @@
       "cant": "Mit {{via}} geantwortet: {{plan}} kann gerade nicht denken.",
       "change": "Ändern"
     },
+    "noInternet": {
+      "back": "Wieder online · {{time}}",
+      "useUsual": "Übliche Verbindung nutzen",
+      "usedUsual": "Die Agenten nutzen wieder die übliche Verbindung.",
+      "ownerTurnsOn": "{{owner}} kann es auf der Seite von {{computer}} wieder einschalten.",
+      "undo": "Rückgängig"
+    },
+    "automatic": "Automatisch",
+    "automaticTip": "Von agentes.chat geschrieben, nicht von der KI des Agenten",
     "spilled": {
       "full": "Hat auf {{to}} gedacht: {{from}} war voll.",
       "away": "Hat auf {{to}} gedacht: {{from}} war weg.",
@@ -21104,6 +21128,10 @@
       "brain_unavailable_shared_login": "Mein Computer kann Claudes Anmeldung für alle Agenten gerade nicht nutzen. Ich antworte, sobald es geht. Wenn es weiter fehlschlägt, verbinde Claude in KI-Konten neu.",
       "brain_unavailable_lent_offline": "Ich habe gerade kein Internet: {{computer}} ist offline, und die Agenten dieses Workspace nutzen nur sein Internet. Ich antworte, sobald er zurück ist oder sobald „Nur das Internet dieses Computers nutzen“ auf seiner Seite aus ist.",
       "brain_unavailable_lent_stalled": "Ich habe gerade kein Internet: {{computer}} ist online, gibt seine Verbindung aber nicht weiter, und die Agenten dieses Workspace nutzen nur sein Internet. Ich antworte, sobald er sie wieder weitergibt oder sobald „Nur das Internet dieses Computers nutzen“ auf seiner Seite aus ist.",
+      "no_internet_lent": "Ich habe kein Internet. Ich nutze nur das Internet von {{computer}}, und er teilt es gerade nicht. Ich antworte, sobald es zurück ist, oder sofort, wenn ich wieder die übliche Verbindung nutze.",
+      "no_internet_ours": "Meine Verbindung ist abgebrochen und stellt sich von selbst wieder her. Ich antworte, sobald sie zurück ist.",
+      "no_internet_own": "{{computer}} hat kein Internet, deshalb erreiche ich meine KI nicht. Prüfe seine Verbindung. Ich antworte, sobald sie zurück ist.",
+      "no_internet_gave_up": "Ich hatte 24 Stunden kein Internet und habe nicht geantwortet. Frag noch einmal, sobald es zurück ist.",
       "provider_unavailable": "Mein KI-Anbieter antwortet gerade nicht. Ich antworte, sobald er wieder da ist.",
       "provider_wait_rate_limit": "{{provider}} begrenzt gerade die Anfragen dieses Schlüssels. Ich antworte, sobald es wieder geht.",
       "provider_wait_down": "{{provider}} ist gerade ausgefallen oder überlastet. Ich antworte, sobald es wieder da ist.",

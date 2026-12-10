@@ -3596,6 +3596,14 @@
     "away_few": "{{names}} czekają na komputer",
     "away_many": "{{names}} czekają na komputer",
     "away_other": "{{names}} czekają na komputer",
+    "offline_one": "{{names}} nie ma internetu · odpowie, gdy wróci",
+    "offline_few": "{{names}} nie mają internetu · odpowiedzą, gdy wróci",
+    "offline_many": "{{names}} nie mają internetu · odpowiedzą, gdy wróci",
+    "offline_other": "{{names}} nie mają internetu · odpowiedzą, gdy wróci",
+    "reconnecting_one": "{{names}} łączy się ponownie · odpowie, gdy wróci",
+    "reconnecting_few": "{{names}} łączą się ponownie · odpowiedzą, gdy wróci",
+    "reconnecting_many": "{{names}} łączą się ponownie · odpowiedzą, gdy wróci",
+    "reconnecting_other": "{{names}} łączą się ponownie · odpowiedzą, gdy wróci",
     "plan_one": "{{names}} czeka na plan",
     "plan_few": "{{names}} czekają na plan",
     "plan_many": "{{names}} czekają na plan",
@@ -3622,6 +3630,8 @@
       "outage": "AI nie odpowiada · ponowi sama",
       "queued": "W kolejce",
       "away": "Czeka na komputer",
+      "offline": "Brak internetu · odpowie, gdy wróci",
+      "reconnecting": "Ponowne łączenie · odpowie, gdy wróci",
       "plan": "Czeka na plan",
       "budget": "Odpowie, gdy budżet się odnowi",
       "line": "Zacznie, gdy skończy się inna praca",
@@ -19208,7 +19218,14 @@
       "via": "Agenci korzystają z internetu komputera {{name}}",
       "viaHint": "Strony widzą lokalizację tego komputera. Osoba, która go podłączyła, może to wyłączyć na jego stronie.",
       "offline": "Agenci nie mają internetu: {{name}} jest offline",
-      "stalled": "Agenci nie mają internetu: {{name}} nie przekazuje swojego połączenia"
+      "stalled": "Agenci nie mają internetu: {{name}} teraz nie udostępnia internetu",
+      "lenderStalled": "Teraz nie udostępnia internetu. Agenci nie mają internetu.",
+      "own": "Ten komputer nie ma internetu. Agenci czekają, aż wróci."
+    },
+    "noInternetNotice": {
+      "lent_offline": "Agenci nie mają internetu. Korzystają tylko z internetu komputera {{name}}, który jest offline.",
+      "lent_stalled": "Agenci nie mają internetu. Korzystają tylko z internetu komputera {{name}}, który teraz go nie udostępnia.",
+      "own": "Agenci nie mają internetu. {{name}} nie ma internetu. Sprawdź jego połączenie."
     },
     "maintenance": {
       "short": {
@@ -20292,7 +20309,9 @@
       "moved": "Komputer zmieniony"
     },
     "sidebar": {
-      "tip": "Czeka na {{name}}"
+      "tip": "Czeka na {{name}}",
+      "noInternet": "Teraz bez internetu",
+      "reconnecting": "Ponowne łączenie"
     },
     "titleCloud": "{{name}} nie odpowiada od {{ago}}",
     "cloudSub": "Zajmujemy się tym"
@@ -21779,6 +21798,15 @@
       "cant": "Odpowiedziałem przez {{via}}: {{plan}} nie może teraz myśleć.",
       "change": "Zmień"
     },
+    "noInternet": {
+      "back": "Znów online · {{time}}",
+      "useUsual": "Użyj zwykłego połączenia",
+      "usedUsual": "Agenci znów korzystają ze zwykłego połączenia.",
+      "ownerTurnsOn": "{{owner}} może to ponownie włączyć na stronie {{computer}}.",
+      "undo": "Cofnij"
+    },
+    "automatic": "Automatyczna",
+    "automaticTip": "Napisane przez agentes.chat, nie przez AI agenta",
     "spilled": {
       "full": "Myślał na {{to}}: {{from}} był pełny.",
       "away": "Myślał na {{to}}: {{from}} był niedostępny.",
@@ -22418,6 +22446,10 @@
       "brain_unavailable_shared_login": "Mój komputer nie może teraz użyć logowania Claude dla wszystkich agentów. Odpowiem, gdy tylko się da. Jeśli to dalej nie działa, połącz Claude ponownie w Kontach AI.",
       "brain_unavailable_lent_offline": "Nie mam teraz internetu: {{computer}} jest offline, a agenci tego workspace’u korzystają tylko z jego internetu. Odpowiem, gdy wróci, albo gdy „Używaj tylko internetu tego komputera” zostanie wyłączone na jego stronie.",
       "brain_unavailable_lent_stalled": "Nie mam teraz internetu: {{computer}} jest online, ale nie przekazuje swojego połączenia, a agenci tego workspace’u korzystają tylko z jego internetu. Odpowiem, gdy znów zacznie je przekazywać, albo gdy „Używaj tylko internetu tego komputera” zostanie wyłączone na jego stronie.",
+      "no_internet_lent": "Nie mam internetu. Korzystam tylko z internetu komputera {{computer}}, a on teraz go nie udostępnia. Odpowiem, gdy wróci, albo od razu, jeśli wrócę do zwykłego połączenia.",
+      "no_internet_ours": "Moje połączenie zostało przerwane i samo się odnawia. Odpowiem, gdy tylko wróci.",
+      "no_internet_own": "{{computer}} nie ma internetu, więc nie mogę połączyć się z moją AI. Sprawdź jego połączenie. Odpowiem, gdy tylko wróci.",
+      "no_internet_gave_up": "Przez 24 godziny nie miałem internetu i nie odpowiedziałem. Zapytaj ponownie, gdy wróci.",
       "provider_unavailable": "Mój dostawca AI teraz nie odpowiada. Odpowiem, gdy tylko wróci.",
       "provider_wait_rate_limit": "{{provider}} ogranicza teraz żądania z tego klucza. Odpowiem, gdy tylko będzie to możliwe.",
       "provider_wait_down": "{{provider}} teraz nie działa lub jest przeciążony. Odpowiem, gdy tylko wróci.",

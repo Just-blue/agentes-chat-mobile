@@ -2450,7 +2450,13 @@
     "planRowSub": "Logt in op de computer van de agent, zonder sleutel",
     "keyRow": "Een sleutel",
     "keyRowSub": "Je betaalt per gebruik, rechtstreeks aan de aanbieder",
-    "stepOf": "{{step}} van {{total}}"
+    "stepOf": "{{step}} van {{total}}",
+    "forAgent": "{{name}} denkt ermee. Het account blijft op {{computer}}.",
+    "forAgent_female": "{{name}} denkt ermee. Het account blijft op {{computer}}.",
+    "forAgentKey": "{{name}} denkt ermee. Je betaalt per gebruik, rechtstreeks aan de aanbieder.",
+    "forAgentKey_female": "{{name}} denkt ermee. Je betaalt per gebruik, rechtstreeks aan de aanbieder.",
+    "useOn": "Gebruiken voor {{name}}",
+    "useOn_female": "Gebruiken voor {{name}}"
   },
   "crash": {
     "text": "Probeer het opnieuw om verder te gaan.",

@@ -26,6 +26,7 @@ import {
 } from "@agenteschat/providers/plans";
 import { extraUsageLeft, planFull, planState } from "@agenteschat/ui/plan-state";
 import type { Agent } from "../agents";
+import { agentsReach, type CutOff } from "../agents-reach";
 import { accountDisplayName, accountNameColumns } from "../ai-accounts/name";
 import { replyRefusal } from "../ai-accounts/reply";
 import { accountServes } from "../ai-accounts/serves";
@@ -33,7 +34,7 @@ import { fetchesCli } from "../cli-fetch";
 import type { CodeSessionContext } from "../code-sessions";
 import type { ModelGateway } from "../gateway";
 import type { MachineStatus } from "../machine-hub";
-import { lentOfflineText, lentOnlyOffline, maintenanceWords, pausedMessage } from "../machines";
+import { lentOfflineText, maintenanceWords, pausedMessage } from "../machines";
 import { missionTurnFor } from "../missions-engine";
 import {
   isRightHand,
@@ -399,6 +400,8 @@ export interface BrainUnavailability {
    * only, offline or passing nothing on. The run waits for that one, not for its own computer.
    */
   lent?: { machineId: string; name: string };
+  /** `lent_*`, `no_internet`: the cut-off as `agentsReach` says it, which the wait, its line and the apps read. */
+  reach?: CutOff;
 }
 
 /**
@@ -578,7 +581,12 @@ export const UNAVAILABLE_CODES: ReadonlySet<string> = new Set([
   "tools_not_locked",
   "lent_offline",
   "lent_stalled",
+  // Its computer can't reach the internet (`agentsReach` `ours` / `own`): it waits for it, never a provider outage.
+  "no_internet",
 ]);
+
+/** Waits for the internet (`agentsReach`): said as no internet, never as the AI or the computer failing. */
+export const NO_INTERNET_CODES: ReadonlySet<string> = new Set(["lent_offline", "lent_stalled", "no_internet"]);
 
 /**
  * Unavailable codes that mean the computer brain has nothing to think with (no computer, its command-line
@@ -597,30 +605,47 @@ export const NO_AI_CODES: ReadonlySet<string> = new Set([
   "devin_missing",
 ]);
 
+/** What an agent reads (the run's step, the line's English body) when its computer has no internet. */
+export function reachText(cut: CutOff): string {
+  if (cut.cause === "lent_offline" || cut.cause === "lent_stalled")
+    return lentOfflineText(cut.computer, cut.cause === "lent_stalled");
+  return cut.cause === "ours"
+    ? "No internet: this computer's connection dropped and is reconnecting by itself."
+    : `No internet: ${cut.computer} has no internet, so its AI can't be reached.`;
+}
+
 /**
- * `lent_offline` while the computer `orgId`'s agents use only the internet of is offline, `lent_stalled` while it is
- * online but passes nothing on (`lentOnlyOffline`).
+ * Why `machineId`'s agents can't reach the internet (`agentsReach`) as a computer brain's refusal: `lent_offline` /
+ * `lent_stalled` while the computer its agents use only the internet of carries nothing, `no_internet` while our side
+ * is reconnecting the workspace's computer (`ours`) or a turn's CLI failed on a local network error (`failure`).
+ * Null: it reaches the internet.
  */
-export async function lentUnavailable(
-  deps: Parameters<typeof lentOnlyOffline>[0],
+export async function reachUnavailable(
+  deps: Parameters<typeof agentsReach>[0],
   orgId: string,
+  machineId: string,
+  failure?: Parameters<typeof agentsReach>[3],
+  kind?: string,
 ): Promise<BrainUnavailability | null> {
-  const lent = await lentOnlyOffline(deps, orgId).catch(() => null);
-  if (!lent) return null;
+  const reach = await agentsReach(deps, orgId, machineId, failure, { preflight: !failure, kind }).catch(() => null);
+  if (!reach || reach.ok) return null;
+  const lent = reach.cause === "lent_offline" || reach.cause === "lent_stalled";
   return {
-    code: lent.stalled ? "lent_stalled" : "lent_offline",
-    message: lentOfflineText(lent.name, lent.stalled),
-    lent: { machineId: lent.machineId, name: lent.name },
+    code: lent ? reach.cause : "no_internet",
+    message: reachText(reach),
+    ...(lent ? { lent: { machineId: reach.machineId, name: reach.computer } } : {}),
+    reach,
   };
 }
 
 /**
- * A stall (`lent_stalled`) holds a turn only while the borrowing computer is awake: only its own connections (its
- * runner's egress check, its agents') try the lender again and clear the mark. Asleep, the turn wakes it and tries;
- * its CLI failing then waits as `lent_stalled` all the same (`lentCutOff` in the executor).
+ * Before a turn, only a cut nothing on the computer itself would change holds it: a lent one, or ours. A stall
+ * (`lent_stalled`) and ours hold it only while the borrowing computer is awake: asleep, the turn wakes it and tries (only
+ * its own connections try the lender again), and a waking computer's quiet grace never reads as reconnecting. Its CLI
+ * failing then waits all the same (`reachCutOff` in the executor).
  */
-const lentNow = (lent: BrainUnavailability | null, status: Pick<MachineStatus, "online" | "standby">) =>
-  lent?.code === "lent_stalled" && (!status.online || status.standby) ? null : lent;
+const reachNow = (cut: BrainUnavailability | null, status: Pick<MachineStatus, "online" | "standby">) =>
+  cut && cut.code !== "lent_offline" && (!status.online || status.standby) ? null : cut;
 
 /** What the engine runs a turn with. */
 export interface BrainPlan {
@@ -952,12 +977,15 @@ export async function resolveBrain(
   const place = mission?.session ? null : (options.codeSession?.place ?? null);
   const machineId = mission?.session?.machineId ?? place?.machineId ?? agent.machineId ?? null;
   // Read alongside, so no turn waits for it: kept only where that computer borrows a person's internet.
-  const lent =
-    machineId && deps.machines ? lentUnavailable({ db: deps.db, machines: deps.machines }, agent.orgId) : null;
-  const [status, account] = await Promise.all([
-    machineId && deps.machines ? deps.machines.status(machineId).catch(() => null) : null,
-    brainAccountFor(deps.db, agent, kind, machineId),
-  ]);
+  const statusNow = machineId && deps.machines ? deps.machines.status(machineId).catch(() => null) : null;
+  const machines = deps.machines;
+  const reach =
+    machineId && machines
+      ? Promise.resolve(statusNow).then((s) =>
+          reachUnavailable({ db: deps.db, machines }, agent.orgId, machineId, undefined, s?.kind),
+        )
+      : null;
+  const [status, account] = await Promise.all([statusNow, brainAccountFor(deps.db, agent, kind, machineId)]);
   const usage =
     machineId && deps.machines
       ? await storedPlanUsage(deps.db, agent.orgId, machineId, kind, account?.id).catch(() => null)
@@ -986,8 +1014,9 @@ export async function resolveBrain(
           isAutoModel(runs) ? autoPlanModel(account?.provider, runs, usage) : runs,
           (await import("../usage-pause")).paysExtraUsage(agent, person),
         )) ??
-    // Its computer's agents use only a person's computer's internet, offline now: its CLI can't reach its AI.
-    (status?.kind === "managed" || status?.kind === "host" ? lentNow(await lent, status) : null);
+    // Its computer's agents have no internet now (a lent one carries nothing, or ours reconnects): its CLI can't reach
+    // its AI. A cut only its own CLI failing tells (`own`) isn't known before a turn.
+    (status?.kind === "managed" || status?.kind === "host" ? reachNow(await reach, status) : null);
   // The right hand's plan can't think now: another plan or the workspace's key thinks for it (ADR 0137 §7, amended
   // 2026-11-15). Not while its computer is coming back (`computerBackSoon` waits for it, as `agentAiState` says):
   // one in standby, which the run wakes, or one gone less than the outage grace (a server restart, its runner redialing).

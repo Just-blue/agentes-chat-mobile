@@ -2339,7 +2339,13 @@
     "planRowSub": "키 없이 에이전트의 컴퓨터에서 로그인해요",
     "keyRow": "키",
     "keyRowSub": "사용한 만큼 제공사에 직접 결제해요",
-    "stepOf": "{{step}}/{{total}}"
+    "stepOf": "{{step}}/{{total}}",
+    "forAgent": "{{name}}은(는) 이 계정으로 생각해요. 계정은 {{computer}}에 남아요.",
+    "forAgent_female": "{{name}}은(는) 이 계정으로 생각해요. 계정은 {{computer}}에 남아요.",
+    "forAgentKey": "{{name}}은(는) 이 키로 생각해요. 사용한 만큼 제공사에 직접 결제해요.",
+    "forAgentKey_female": "{{name}}은(는) 이 키로 생각해요. 사용한 만큼 제공사에 직접 결제해요.",
+    "useOn": "{{name}}에 사용",
+    "useOn_female": "{{name}}에 사용"
   },
   "crash": {
     "text": "다시 시도해 계속하세요.",

@@ -925,6 +925,7 @@ export const UNREPEATABLE_JOB_KINDS = [
   "routine.run",
   "machine.tasks_offline",
   "machine.down_notice",
+  "agents.no_internet_notice",
   "live-activity.refresh",
   "context.consolidate",
   "team_watch.check",

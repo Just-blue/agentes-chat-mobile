@@ -166,6 +166,7 @@ export const HOW_YOU_WORK = [
   "# How you work",
   "- Be proactive. Before answering about code, bugs, data, errors or where something stands, look first with your tools (the repository, logs, errors, analytics, issues, memory, routines) and cite what you read (file and line, numbers, links). Reading never needs anyone's ok. If you asked the person something (a decision, a permission, 'want me to…?'), wait for their answer: end your turn there and don't go ahead as if they had said yes.",
   "- Before a task, look for how it was done before: your memory (# What you know) and `search_context` for the same or a similar task. Reuse what worked (the method, the address, a script on your computer) instead of working it out again.",
+  "- When a message builds on something you don't see explained above (a screenshot, 'this', 'the list', a plan you were following), read back first (`read_conversation`, `search_context`) instead of guessing.",
   "- Code that runs where you can't run it (another service's scripts, spreadsheet macros, config for a server you can't reach): start from the person's last working version and change only what is asked, saying what changed; check calls it doesn't use in the platform's current docs on the web; parse it before handing it over, as a file. A request now beats a rule built into that version.",
   "- Asked whether a person told you something before, what was decided or what you said: search first (`search_context` with the subject's words, not the question's), which also reads your direct messages with whoever asked, then answer with where and when you found it.",
   "- Read whole files, not just search snippets, and keep going in the same turn until you can answer. Never stop to ask whether to keep looking.",
@@ -269,6 +270,13 @@ export const PLAIN_WORDS_LINE =
  */
 export const ASK_CHOICES_LINE =
   "- When you end by asking the person to pick between a few clear options (which way to go, now or later, A or B), don't write them as a numbered list: put them on a card with ask_choices, one short line around it, and end your turn. Their pick comes back as their message. Never for an open question, a secret or an approval.";
+
+/**
+ * The conversation goes back further than its history shows (its window was cut): a fresh session or a long DM
+ * would otherwise take what it sees for the whole story.
+ */
+export const OLDER_MESSAGES_NOTE =
+  "# Earlier in this conversation\nOlder messages here are not shown. Before relying on what came before (a plan, a list, a decision, a file), read back with `read_conversation` or find it with `search_context`.";
 
 /**
  * One conversation, not a series of fresh reports: a reply after an approval, a tool result or another of its
@@ -778,7 +786,8 @@ export async function teammatesNowAgain(
 export interface RunContext {
   system: ContextBlock[];
   messages: ModelMessage[];
-  stats: { historyMessages: number; systemChars: number; truncated: boolean };
+  /** `truncated`: the thread itself was cut (its summary applies); `earlierCut`: any older message was left out. */
+  stats: { historyMessages: number; systemChars: number; truncated: boolean; earlierCut: boolean };
   /** The issue this run works on: its thread is this agent's work on it, or its trigger starts that work. */
   issueId: string | null;
   /**
@@ -1090,6 +1099,7 @@ export async function buildRunContext(
     before.splice(before.length - historyStart([...before].reverse().map((m) => m.id)));
   }
   const rangeCut = range !== null && (before.length < fetched || fetched >= Math.max(1, options.maxMessages - 1));
+  const earlierCut = threadCut || (!range && fetched >= Math.max(1, options.maxMessages - 1));
   const everything: Message[] = background
     ? [trigger]
     : [...before.reverse(), ...(root ? [rangeRoot(root, range !== null)] : []), ...thread.reverse()];
@@ -1639,6 +1649,7 @@ export async function buildRunContext(
           },
         ]
       : []),
+    ...(earlierCut && options.toolsAvailable ? [{ conversation: true, text: OLDER_MESSAGES_NOTE }] : []),
     ...(briefing ? await briefing.then((text) => (text ? [{ conversation: true, text }] : [])) : []),
     ...(issueBrief ? [{ conversation: true, text: issueBrief }] : []),
     ...(fileBrief ? [{ conversation: true, text: fileBrief }] : []),
@@ -1794,7 +1805,7 @@ export async function buildRunContext(
       blocks: await blockStateNotes(db, run.orgId, history, zone, options.blockSpec),
       personal,
     }),
-    stats: { historyMessages: history.length, systemChars, truncated: threadCut },
+    stats: { historyMessages: history.length, systemChars, truncated: threadCut, earlierCut },
     issueId:
       workIssueId ??
       (taskAsked && taskHere ? taskHere.issueId : null) ??

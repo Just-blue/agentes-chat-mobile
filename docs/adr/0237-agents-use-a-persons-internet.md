@@ -274,3 +274,33 @@ programs with short timeouts of their own (a resolver asking its upstream over T
    computer's page says "Agents have no internet: … isn't passing its connection on" (`egressOffline.stalled`).
 3. **Operators.** The operator API's computers carry `egressStalledAt` (a lender) and `lentCutOffSince` (the
    workspace's computer: since when its agents have no internet because of the computer they use only).
+
+## Amendment 2026-12-10 (b): no internet is a wait, never a provider outage
+
+A computer brain's CLI that failed for want of a network read as its AI provider's outage: the raw error in the chat,
+the right hand dropping the message as "no AI", and nothing anywhere saying the computer had no internet.
+
+1. **One answer.** `agentsReach(db, orgId, machineId)` says whether a computer's agents reach the internet and, if
+   not, why: `lent_offline` / `lent_stalled` (the computer lent "only" carries nothing, checked first: a restart
+   changes nothing), `ours` (a Cloud computer whose way out is down, `egressWaitingAt`, or one of its turns failing on a
+   local network error) and `own` (a person's computer or a self-host server whose own turn failed so). Only a local
+   error counts (`EAI_AGAIN`, `ENOTFOUND`, `ENETUNREACH`, `EHOSTUNREACH`): a reset, a timeout or "fetch failed" may be
+   the provider's edge and parks as before, with the neutral `provider_unavailable` line, never the raw text. The
+   outage's key (`<family>:<computer>:<since>`, both lent causes one family) stays put for the whole cut. Every
+   surface reads it: the chat line, the receipt, presence, the computers' pages, the inbox, the operator API.
+2. **The run waits.** Its wait is `no_internet` (the lent causes keep their codes), the right hand's too: the message
+   is kept. It retries on `OUTAGE_PARK`'s ladder; turning "use only" or lending off, and our side clearing the egress
+   wait, resume it at once. After 24 hours it ends with "I had no internet for 24 hours and didn't answer. Ask again
+   once it's back." (`no_internet_gave_up`).
+3. **Said once.** One line per agent, conversation and outage key (`bodyCode` `no_internet`, `meta.noInternet`), in
+   the reader's language, never for a routine's or background run. A turn that goes through ends it as a card ("Back
+   online · 15:17", `meta.noInternet.backAt`): its words never change. Every line the server writes for an agent is
+   marked "Automatic" beside its time. Under a lent cause's line, "Use the usual connection" turns "use only" off for
+   the lent computer's owner and who configures the workspace; only its owner gets Undo (only they may turn it on).
+4. **Never an outage.** The receipt says "no internet" / "reconnecting"; the outages feed carries `noInternet` beside
+   (never inside) the outages, so no banner, waiting card or "went offline" says it, only the agents' presence.
+5. **Who hears it.** After 5 minutes with a run waiting on the same outage, `agents_no_internet` in the inbox and a
+   push: a lent cause to who configures the workspace and the lent computer's owner, the computer's own cause to its
+   owner, ours to nobody. One row a computer a day; done by itself once nothing waits.
+6. **Operators.** `GET /operator/orgs/{orgId}/agents-reach`: per computer the cause, since when, the computer cut
+   off, the lent computer's facts, runs waiting and the fix in fixed English of ours, ids and times only.

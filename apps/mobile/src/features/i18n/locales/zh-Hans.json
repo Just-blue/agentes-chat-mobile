@@ -2339,7 +2339,13 @@
     "planRowSub": "在智能体的电脑上登录，无需密钥",
     "keyRow": "密钥",
     "keyRowSub": "按用量付费，直接付给提供方",
-    "stepOf": "{{step}}/{{total}}"
+    "stepOf": "{{step}}/{{total}}",
+    "forAgent": "{{name}} 将用它来思考。账号留在 {{computer}} 上。",
+    "forAgent_female": "{{name}} 将用它来思考。账号留在 {{computer}} 上。",
+    "forAgentKey": "{{name}} 将用它来思考。按用量付费，直接付给提供方。",
+    "forAgentKey_female": "{{name}} 将用它来思考。按用量付费，直接付给提供方。",
+    "useOn": "用于 {{name}}",
+    "useOn_female": "用于 {{name}}"
   },
   "crash": {
     "text": "请重试以继续。",

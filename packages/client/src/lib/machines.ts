@@ -767,6 +767,29 @@ export function egressOfflineText(t: TFunction, m: Pick<Machine, "kind" | "egres
 }
 
 /**
+ * A computer whose agents wait for its own internet (`Machine.noInternet`): ours reconnecting the workspace's computer,
+ * or the computer's own connection down. Null: nothing waits on it.
+ */
+export function noInternetText(t: TFunction, m: Pick<Machine, "kind" | "noInternet">): string | null {
+  if (m.noInternet === "ours" && m.kind === "managed") return t("machines.egress.waiting");
+  return m.noInternet === "own" && m.kind !== "managed" ? t("machines.egress.own") : null;
+}
+
+/**
+ * Who may go back to the usual connection from the workspace's computer's page or an agent's line: the lent
+ * computer's owner and who configures the workspace (`updateComputerDevice`), never anyone else. `undo`: only its
+ * owner may turn "use only" on again.
+ */
+export function usualConnectionRight(
+  lender: { userId?: string | null } | null | undefined,
+  me: string | null | undefined,
+  configures: boolean,
+): { may: boolean; undo: boolean } {
+  const owner = Boolean(me && lender?.userId === me);
+  return { may: owner || configures, undo: owner };
+}
+
+/**
  * `egressViaText` as the words around the lending computer's name, in the language's order, so a screen can give the
  * name alone a tip: who connected it ("Connected by Ana"), or null when nobody is named.
  */

@@ -2718,6 +2718,15 @@ export const featureKeysEn = {
     keyRow: "A key",
     keyRowSub: "You pay per use, straight to the maker",
     stepOf: "{{step}} of {{total}}",
+    /** Under an agent's own sign-in's title: for whom, and where the account stays. */
+    forAgent: "{{name}} will think with it. The account stays on {{computer}}.",
+    forAgent_female: "{{name}} will think with it. The account stays on {{computer}}.",
+    /** Under an agent's API key's title. */
+    forAgentKey: "{{name}} will think with it. You pay for use, straight to the provider.",
+    forAgentKey_female: "{{name}} will think with it. You pay for use, straight to the provider.",
+    /** The key screen's one button: saves the key and puts the agent on it. */
+    useOn: "Use on {{name}}",
+    useOn_female: "Use on {{name}}",
   },
   crash: {
     text: "Try again to carry on.",

@@ -19,6 +19,7 @@ import { agentGrammar } from "@agenteschat/client/lib/grammar";
 import { waitingComputerByAgent } from "@agenteschat/client/lib/machine-outages";
 import { previewBody } from "@agenteschat/client/lib/message-body";
 import { aiStateOf } from "@agenteschat/client/lib/no-ai";
+import { noInternetAgents, noInternetTip } from "@agenteschat/client/lib/outages";
 import { can } from "@agenteschat/client/lib/permissions";
 import { isOutOfOffice } from "@agenteschat/client/lib/presence";
 import { isPersonal, modeKey } from "@agenteschat/client/lib/workspace-mode";
@@ -163,6 +164,7 @@ function AgentsList() {
   const outages = useMachineOutages();
   const groups = useAgentGroups(orgId);
   const offline = useMemo(() => waitingComputerByAgent(outages.outages), [outages.outages]);
+  const cutOff = useMemo(() => noInternetAgents(outages.data), [outages.data]);
   // At work by its work for me, also where I don't read (the web's sidebar counts those too).
   const statuses = useAgentStatuses(orgId).data;
   const atWork = useMemo(
@@ -245,6 +247,7 @@ function AgentsList() {
     const ticks = l.approval !== null || l.work !== null || worksForMe || routine !== undefined;
     return {
       ...lineProps(l),
+      noInternet: l.computer === undefined ? cutOff.get(id) : undefined,
       atWork: worksForMe,
       aiMissing: !held && aiStateOf(ai, id) === "no_ai",
       outOfOffice: isOutOfOffice(shown?.status?.status),
@@ -677,6 +680,8 @@ interface RowPresence {
 
 /** A row's props from its line, as the screen reads them for every row (`rowOf`). */
 interface RowProps extends RowLine, RowPresence {
+  /** Its computer has no internet (`noInternetAgents`): asleep like one whose computer is away, never offline. */
+  noInternet: "offline" | "reconnecting" | undefined;
   /** Since when it is out on a routine (its background run), when it is. */
   routine: string | undefined;
   /** The screen's clock, one for every row; 0 for a row that says no time (it isn't drawn again for it). */
@@ -702,6 +707,7 @@ const AgentRow = memo(function AgentRow({
   previewMeta,
   previewMedia,
   computer,
+  noInternet,
   atWork,
   aiMissing,
   outOfOffice,
@@ -744,9 +750,17 @@ const AgentRow = memo(function AgentRow({
   // At work also where I don't read: its face is at work, so is its row.
   const works = Boolean(w) || atWork;
   const onRoutineNow = !approval && !works && routine !== undefined;
-  const noAi = !approval && !works && !onRoutineNow && computer === undefined && aiMissing;
+  // Waiting for its computer, or for its computer's internet: the same quiet row, its own words.
+  const away = computer !== undefined || noInternet !== undefined;
+  const awayWords =
+    computer !== undefined
+      ? t("mobile.outage.rowWaiting", { computer })
+      : noInternet
+        ? noInternetTip(t, noInternet)
+        : "";
+  const noAi = !approval && !works && !onRoutineNow && !away && aiMissing;
   // Out of office (its plan or budget ran out, ADR 0084): the server's line says when it is back.
-  const out = !approval && !works && !onRoutineNow && computer === undefined && !noAi && outOfOffice;
+  const out = !approval && !works && !onRoutineNow && !away && !noAi && outOfOffice;
   // Its work waits (on someone's approval or answer, its computer, in line) or asks me: said in its role's place.
   const waits = work && work.tone !== "working" ? work : null;
   const busy = approval || works;
@@ -756,7 +770,7 @@ const AgentRow = memo(function AgentRow({
       ? "works"
       : onRoutineNow
         ? "routine"
-        : computer !== undefined
+        : away
           ? "away"
           : noAi
             ? "noAi"
@@ -784,7 +798,9 @@ const AgentRow = memo(function AgentRow({
       : state === "works"
         ? t("mobile.agents.workingLabel", { name: a.name })
         : state === "away"
-          ? t("mobile.outage.rowWaitingLabel", { name: a.name, computer })
+          ? computer !== undefined
+            ? t("mobile.outage.rowWaitingLabel", { name: a.name, computer })
+            : [a.name, awayWords].join(", ")
           : state === "routine"
             ? [a.name, t("mobile.agents.state.routineShort")].join(", ")
             : a.name;
@@ -810,7 +826,7 @@ const AgentRow = memo(function AgentRow({
         </Text>
       ) : state === "away" ? (
         <Text variant="small" tone="faint" numberOfLines={1} style={[LIST_PREVIEW, styles.shrink]}>
-          {t("mobile.outage.rowWaiting", { computer })}
+          {awayWords}
         </Text>
       ) : state === "noAi" ? (
         <Text variant="small" tone="faint" numberOfLines={1} style={[LIST_PREVIEW, styles.shrink]}>

@@ -24,6 +24,7 @@ import { type AgentActionView, actionsFor } from "./agent-actions";
 import { currentHandles } from "./agents";
 import { fileFacts, withDeletedArtifacts } from "./artifacts";
 import { audienceSql, notifyBlocked } from "./audience";
+import { missionPrincipal, principalColumns, principalOfRun } from "./authority";
 import { postRefusal, requireChannelAccess } from "./channels";
 import { admitCodeMembers, codeAgentSql } from "./code-sessions";
 import { CONFIDENTIAL_STUB, confidentialThreadSql, threadIsConfidential, unsealed } from "./confidential";
@@ -65,6 +66,7 @@ import { can } from "./organizations";
 import { maySql } from "./permissions";
 import { afterReplyAnswered } from "./questions";
 import { rightHandReaches } from "./right-hand";
+import { routineBriefOf } from "./routine-brief";
 import {
   type Arrival,
   askedBy,
@@ -86,7 +88,7 @@ import {
   usageWaitSql,
 } from "./runs";
 import { accountInUse, closedRefusal } from "./standing";
-import { afterSteered } from "./steering";
+import { afterSteered, othersRunsToStop, stopOthersRuns } from "./steering";
 import type { Talker } from "./talker";
 import {
   admitTaskAgents,
@@ -268,7 +270,7 @@ export interface Receipts {
     /** `waiting_input` parked on a provider outage: it retries by itself. */
     outage?: true;
     /** `waiting_input` for its computer: in line for room (`queued`) or for it to come back (`away`). */
-    computer?: "queued" | "away" | "line";
+    computer?: "queued" | "away" | "line" | "offline" | "reconnecting";
     /** `waiting_input` on its plan's limit or its budget: it answers when that renews. */
     usage?: "plan" | "budget";
     /** It ended without answering: passed and posted nothing, or canceled before it started. */
@@ -840,6 +842,43 @@ async function insertLongAgentMessage(
  * or the agent of a DM) with their `agent_run.execute` jobs. Atomic like a
  * transaction. No permission checks: callers do them.
  */
+/**
+ * The runs at work in a message's conversation that serve its principal (`principalOfRun`): its person (the mission,
+ * for its owner or a deciding participant in its home thread: `missionPrincipal`), or its app's conversation; none for
+ * a routine's brief written in its creator's name. Read before the insert: a run started
+ * meanwhile isn't one, and the message starts its own. Postgres array literal of their ids.
+ */
+async function joinableRuns(tx: Executor, input: NewMessage, id: string): Promise<string> {
+  const threadId = input.threadId ?? null;
+  const at = { channelId: input.channelId, threadId, messageId: id };
+  const principal =
+    input.author.type === "person"
+      ? routineBriefOf(input.meta) || input.meta?.background === true
+        ? null
+        : ((await missionPrincipal(tx, input.orgId, at, input.author.userId)) ?? `person:${input.author.userId}`)
+      : input.author.type === "app"
+        ? `app:${input.author.appId}:${input.channelId}:${threadId ?? id}`
+        : null;
+  if (!principal) return "{}";
+  const runs = await tx
+    .select({ id: agentRuns.id, ...principalColumns })
+    .from(agentRuns)
+    .where(
+      and(
+        eq(agentRuns.orgId, input.orgId),
+        eq(agentRuns.channelId, input.channelId),
+        inArray(agentRuns.status, ["queued", "running", "waiting_input"]),
+        eq(agentRuns.background, false),
+        threadId ? eq(agentRuns.threadRootId, threadId) : undefined,
+      ),
+    )
+    .orderBy(desc(agentRuns.createdAt))
+    .limit(50);
+  const ids: string[] = [];
+  for (const run of runs) if ((await principalOfRun(tx, input.orgId, run)) === principal) ids.push(run.id);
+  return `{${ids.join(",")}}`;
+}
+
 export async function insertMessageWithRuns(
   tx: Executor,
   input: NewMessage,
@@ -975,6 +1014,8 @@ export async function insertMessageWithRuns(
   const runThreadSealed = sql`(sr.id = ${ofRunId}::uuid and sr.org_id = ${org}
     and ${confidentialThreadSql(org, sql`sr.thread_root_id`)})`;
   const sealedWords = ofRunId ? inertLinks(body) : body;
+  // The runs at work here it may join: only those serving the same principal (ADR 0053 §9, addendum of 2026-12-10).
+  const joinable = deliver ? await joinableRuns(tx, input, id) : "{}";
   const rows = rowsOf<RawMessage>(
     await tx.execute(sql`with archived as (
         -- An archived thread is read only for people and integration apps (ADR 0029); an agent's run already going
@@ -1147,7 +1188,8 @@ export async function insertMessageWithRuns(
         -- message in the channel joins the agent's run that answers in the channel itself (not one in
         -- a thread's panel, a range thread or a mission), while it is queued or working (one waiting for
         -- an approval or an answer would hold the new request), or while it waits for its computer, its plan or its
-        -- budget (one catch-up per conversation): two people calling Ada get one Ada.
+        -- budget (one catch-up per conversation). Only a run serving the message's principal (joinableRuns):
+        -- two people calling Ada get a turn each.
         -- Background runs (a routine's) hold no conversation: a person's message never goes to one.
         -- Nor does a run waiting on an approval: the agent answers in a run of its own meanwhile
         -- (one waiting on a secret or a mission's decision hands it on after the insert: steering.ts).
@@ -1161,6 +1203,7 @@ export async function insertMessageWithRuns(
           -- An app's message reaches only a run started by that app's own message (ADR 0251).
           and (${appId}::uuid is null or exists (select 1 from ${messages} am where am.org_id = ${input.orgId}::uuid
             and am.id = r.trigger_message_id and am.author_type = 'app' and am.meta -> 'app' ->> 'id' = ${appId}::text))
+          and r.id = any(${joinable}::uuid[])
           and r.agent_id not in (select agent_id from answered)
           and r.agent_id not in (select agent_id from muted)
           and r.agent_id <> all(${referenced}::uuid[])
@@ -1568,6 +1611,17 @@ export async function postPersonMessage(
     deps.judge && channel.kind !== "dm" ? classifyEveryone(deps.db, deps.judge, judged) : null,
   ]);
   const referencedIds = [...new Set([...(addressees?.referenced ?? []), ...(everyone?.referenced ?? [])])];
+  const toStop =
+    input.steer === "now"
+      ? await othersRunsToStop(deps.db, {
+          orgId,
+          userId,
+          membership,
+          channel,
+          threadId: input.threadId ?? null,
+          handles: await currentHandles(deps.db, orgId, parseMentionHandles(input.body)),
+        })
+      : [];
   const meta =
     replyTo || quotes?.length || files || media || referencedIds.length > 0 || everyone || liveRef
       ? {
@@ -1662,6 +1716,10 @@ export async function postPersonMessage(
       deniedHere: can(workspace, "talk_to_agents") && !can(membership, "talk_to_agents"),
     });
   }
+  // "Parar e mandar" where the agent works for someone else: that run stops; this message starts its own.
+  const steeredIds = new Set(steered.map((s) => s.id));
+  const stopping = toStop.filter((id) => !steeredIds.has(id));
+  if (stopping.length > 0) await stopOthersRuns(deps, { orgId, userId, messageId: message.id, runIds: stopping });
   // Delivered to the agent's task in progress: it reads it at its next step, now, or wakes from a wait.
   if (steered.length > 0) {
     await afterSteered(deps, {

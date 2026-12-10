@@ -7,7 +7,7 @@ const src = (path: string) => readFileSync(join(import.meta.dir, "../../src", pa
 
 test("in bubbles, the cards under someone else's words are bubbles of that message", () => {
   const row = src("features/chat/MessageRow.tsx");
-  expect(row).toContain("const bubblePart = bubbled ? { fill: otherFill, edge: bubbleEdge } : null;");
+  expect(row).toContain('? { fill: otherFill, face: bubbleFace(otherFill, scheme === "dark"), edge: bubbleEdge }');
   expect(row).toContain("<RowParts top={cardTop} part={bubblePart} head={bubbleHead} goesOn={goesOn}>");
   expect(row).toContain("<BubblePartContext.Provider value={part}>");
   // They join where they touch (card-corners.test.ts): the turn's pieces in their places, in bubbles only.
@@ -47,7 +47,9 @@ test("in bubbles, the cards under someone else's words are bubbles of that messa
 
 test("one frame for every card in a message: the bubble's fill with no outline in bubbles, the bubble's sides", () => {
   const look = src("features/chat/look.ts");
-  expect(look).toContain("style: [{ backgroundColor: part.fill, borderWidth: 0 }, cardCorners, part.edge],");
+  expect(look).toContain(
+    "{ backgroundColor: part.fill, ...(part.face ? { backgroundImage: part.face } : null), borderWidth: 0 },",
+  );
   // In a message of the other looks, raised with a hairline; outside a message, the app's raised card.
   expect(look).toContain(
     "? { backgroundColor: colors.raised, borderColor: colors.line2, borderWidth: StyleSheet.hairlineWidth }",

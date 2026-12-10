@@ -3323,6 +3323,10 @@
     "queued_other": "{{names}} sırada",
     "away_one": "{{names}} bilgisayarı bekliyor",
     "away_other": "{{names}} bilgisayarı bekliyor",
+    "offline_one": "{{names}}: internet yok · geri gelince yanıtlar",
+    "offline_other": "{{names}}: internet yok · geri gelince yanıtlar",
+    "reconnecting_one": "{{names}} yeniden bağlanıyor · geri gelince yanıtlar",
+    "reconnecting_other": "{{names}} yeniden bağlanıyor · geri gelince yanıtlar",
     "plan_one": "{{names}} planı bekliyor",
     "plan_other": "{{names}} planı bekliyor",
     "budget_one": "{{names}} bütçe yenilenince yanıtlayacak",
@@ -3341,6 +3345,8 @@
       "outage": "Yapay zeka yanıt vermiyor · kendi kendine yeniden deniyor",
       "queued": "Sırada",
       "away": "Bilgisayarı bekliyor",
+      "offline": "İnternet yok · geri gelince yanıtlar",
+      "reconnecting": "Yeniden bağlanıyor · geri gelince yanıtlar",
       "plan": "Planı bekliyor",
       "budget": "Bütçe yenilenince yanıtlayacak",
       "line": "Başka bir iş bitince başlar",
@@ -17929,7 +17935,14 @@
       "via": "Ajanlar {{name}} bilgisayarının internetini kullanıyor",
       "viaHint": "Siteler o bilgisayarın konumunu görür. Onu bağlayan kişi bunu sayfasından kapatabilir.",
       "offline": "Ajanların interneti yok: {{name}} çevrimdışı",
-      "stalled": "Ajanların interneti yok: {{name}} bağlantısını aktarmıyor"
+      "stalled": "Ajanların interneti yok: {{name}} şu anda internetini paylaşmıyor",
+      "lenderStalled": "Şu anda internetini paylaşmıyor. Ajanların interneti yok.",
+      "own": "Bu bilgisayarda internet yok. Ajanlar geri gelene kadar bekler."
+    },
+    "noInternetNotice": {
+      "lent_offline": "Ajanların interneti yok. Yalnızca {{name}} bilgisayarının internetini kullanıyorlar ve o çevrimdışı.",
+      "lent_stalled": "Ajanların interneti yok. Yalnızca {{name}} bilgisayarının internetini kullanıyorlar ve şu anda paylaşmıyor.",
+      "own": "Ajanların interneti yok. {{name}} bilgisayarında internet yok. Bağlantısını kontrol edin."
     },
     "maintenance": {
       "short": {
@@ -18979,7 +18992,9 @@
       "moved": "Bilgisayar değiştirdim"
     },
     "sidebar": {
-      "tip": "{{name}} bekleniyor"
+      "tip": "{{name}} bekleniyor",
+      "noInternet": "Şu anda internet yok",
+      "reconnecting": "Yeniden bağlanıyor"
     },
     "titleCloud": "{{name}} {{ago}} yanıt vermeyi bıraktı",
     "cloudSub": "İlgileniyoruz"
@@ -20407,6 +20422,15 @@
       "cant": "{{via}} ile yanıtladım: {{plan}} şu an düşünemiyor.",
       "change": "Değiştir"
     },
+    "noInternet": {
+      "back": "Yeniden çevrimiçi · {{time}}",
+      "useUsual": "Her zamanki bağlantıyı kullan",
+      "usedUsual": "Ajanlar yeniden her zamanki bağlantıyı kullanıyor.",
+      "ownerTurnsOn": "{{owner}} bunu {{computer}} sayfasından yeniden açabilir.",
+      "undo": "Geri al"
+    },
+    "automatic": "Otomatik",
+    "automaticTip": "Ajanın yapay zekası değil, agentes.chat yazdı",
     "spilled": {
       "full": "{{to}} üzerinde düşündü: {{from}} doluydu.",
       "away": "{{to}} üzerinde düşündü: {{from}} uzaktaydı.",
@@ -21018,6 +21042,10 @@
       "brain_unavailable_shared_login": "Bilgisayarım tüm ajanlar için Claude oturumunu şu anda kullanamıyor. Kullanabildiğimde yanıtlayacağım. Başarısız olmaya devam ederse Yapay zekâ hesapları bölümünde Claude'u yeniden bağlayın.",
       "brain_unavailable_lent_offline": "Şu an internetim yok: {{computer}} çevrimdışı ve bu çalışma alanının ajanları yalnızca onun internetini kullanıyor. Geri geldiğinde ya da sayfasında “Yalnızca bu bilgisayarın internetini kullan” kapatıldığında yanıtlayacağım.",
       "brain_unavailable_lent_stalled": "Şu an internetim yok: {{computer}} çevrimiçi ama bağlantısını aktarmıyor ve bu çalışma alanının ajanları yalnızca onun internetini kullanıyor. Yeniden aktarmaya başladığında ya da sayfasında “Yalnızca bu bilgisayarın internetini kullan” kapatıldığında yanıtlayacağım.",
+      "no_internet_lent": "İnternetim yok. Yalnızca {{computer}} bilgisayarının internetini kullanıyorum ve şu anda paylaşmıyor. Geri geldiğinde ya da her zamanki bağlantıya dönersem hemen yanıtlarım.",
+      "no_internet_ours": "Bağlantım koptu ve kendi kendine yeniden bağlanıyor. Geri gelir gelmez yanıtlarım.",
+      "no_internet_own": "{{computer}} bilgisayarında internet yok, bu yüzden yapay zekama ulaşamıyorum. Bağlantısını kontrol edin. Geri gelir gelmez yanıtlarım.",
+      "no_internet_gave_up": "24 saat boyunca internetim yoktu ve yanıt veremedim. Geri geldiğinde yeniden sorun.",
       "provider_unavailable": "Yapay zeka sağlayıcım şu anda yanıt vermiyor. Geri gelir gelmez yanıt vereceğim.",
       "provider_wait_rate_limit": "{{provider}} şu anda bu anahtarın isteklerini sınırlıyor. İzin verir vermez yanıt vereceğim.",
       "provider_wait_down": "{{provider}} şu anda çalışmıyor veya aşırı yüklü. Geri gelir gelmez yanıt vereceğim.",

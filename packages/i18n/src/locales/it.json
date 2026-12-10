@@ -3459,6 +3459,10 @@
     "queued_other": "{{names}} sono in coda",
     "away_one": "{{names}} attende il computer",
     "away_other": "{{names}} attendono il computer",
+    "offline_one": "{{names}} non ha internet · risponde quando torna",
+    "offline_other": "{{names}} non hanno internet · rispondono quando torna",
+    "reconnecting_one": "{{names}} si sta ricollegando · risponde quando torna",
+    "reconnecting_other": "{{names}} si stanno ricollegando · rispondono quando torna",
     "plan_one": "{{names}} è in attesa del piano",
     "plan_many": "{{names}} sono in attesa del piano",
     "plan_other": "{{names}} sono in attesa del piano",
@@ -3481,6 +3485,8 @@
       "outage": "L'IA non risponde · riprova da sola",
       "queued": "In coda",
       "away": "In attesa del computer",
+      "offline": "Senza internet · risponde quando torna",
+      "reconnecting": "Si ricollega · risponde quando torna",
       "plan": "In attesa del piano",
       "budget": "Risponde quando il budget si rinnova",
       "line": "Inizia quando finisce un altro lavoro",
@@ -18620,7 +18626,14 @@
       "via": "Gli agenti usano la connessione internet di {{name}}",
       "viaHint": "I siti vedono la posizione di quel computer. Chi l’ha collegato può disattivarlo nella sua pagina.",
       "offline": "Gli agenti non hanno internet: {{name}} è offline",
-      "stalled": "Gli agenti non hanno internet: {{name}} non sta condividendo la sua connessione"
+      "stalled": "Gli agenti non hanno internet: {{name}} ora non sta condividendo la connessione",
+      "lenderStalled": "Ora non sta condividendo la connessione. Gli agenti non hanno internet.",
+      "own": "Nessuna connessione su questo computer. Gli agenti aspettano che torni."
+    },
+    "noInternetNotice": {
+      "lent_offline": "Gli agenti non hanno internet. Usano solo la connessione di {{name}}, che è offline.",
+      "lent_stalled": "Gli agenti non hanno internet. Usano solo la connessione di {{name}}, che ora non la sta condividendo.",
+      "own": "Gli agenti non hanno internet. {{name}} non ha internet. Controlla la sua connessione."
     },
     "maintenance": {
       "short": {
@@ -19687,7 +19700,9 @@
       "moved": "Ho cambiato computer"
     },
     "sidebar": {
-      "tip": "In attesa di {{name}}"
+      "tip": "In attesa di {{name}}",
+      "noInternet": "Senza internet ora",
+      "reconnecting": "Si ricollega"
     },
     "titleCloud": "{{name}} ha smesso di rispondere {{ago}}",
     "cloudSub": "Ci stiamo lavorando"
@@ -21142,6 +21157,15 @@
       "cant": "Ho risposto con {{via}}: {{plan}} non può pensare ora.",
       "change": "Cambia"
     },
+    "noInternet": {
+      "back": "Di nuovo online · {{time}}",
+      "useUsual": "Usa la connessione di sempre",
+      "usedUsual": "Gli agenti sono tornati alla connessione di sempre.",
+      "ownerTurnsOn": "{{owner}} può riattivarlo dalla pagina di {{computer}}.",
+      "undo": "Annulla"
+    },
+    "automatic": "Automatico",
+    "automaticTip": "Scritto da agentes.chat, non dall’IA dell’agente",
     "spilled": {
       "full": "Ha pensato su {{to}}: {{from}} era pieno.",
       "away": "Ha pensato su {{to}}: {{from}} era assente.",
@@ -21773,6 +21797,10 @@
       "brain_unavailable_shared_login": "Il mio computer non riesce a usare l'accesso di Claude per tutti gli agenti in questo momento. Risponderò appena possibile. Se continua a non funzionare, ricollega Claude in Account IA.",
       "brain_unavailable_lent_offline": "Ora non ho internet: {{computer}} è offline e gli agenti di questo workspace usano solo il suo internet. Risponderò quando torna, oppure quando “Usa solo l’internet di questo computer” sarà disattivato nella sua pagina.",
       "brain_unavailable_lent_stalled": "Ora non ho internet: {{computer}} è online ma non sta condividendo la sua connessione, e gli agenti di questo workspace usano solo il suo internet. Risponderò quando tornerà a condividerla, oppure quando “Usa solo l’internet di questo computer” sarà disattivato nella sua pagina.",
+      "no_internet_lent": "Non ho internet. Uso solo la connessione di {{computer}}, che ora non la sta condividendo. Rispondo quando torna, o subito se torno alla connessione di sempre.",
+      "no_internet_ours": "La mia connessione è caduta e si sta ricollegando da sola. Rispondo appena torna.",
+      "no_internet_own": "{{computer}} non ha internet, quindi non raggiungo la mia IA. Controlla la sua connessione. Rispondo appena torna.",
+      "no_internet_gave_up": "Sono rimasto senza internet per 24 ore e non ho risposto. Chiedi di nuovo quando torna.",
       "provider_unavailable": "Il mio provider di IA non risponde in questo momento. Risponderò appena tornerà disponibile.",
       "provider_wait_rate_limit": "{{provider}} sta limitando le richieste di questa chiave. Risponderò appena lo consentirà.",
       "provider_wait_down": "{{provider}} è fuori servizio o sovraccarico in questo momento. Risponderò appena tornerà disponibile.",

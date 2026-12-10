@@ -115,6 +115,7 @@ import { onMissionTaskEnded, syncMissionFiles } from "./mission-sync";
 import { afterMachineTaskEnded, afterMissionRunEnded, startQueuedMissionTasks } from "./mission-worktree";
 import { type MissionDeps, missionOfThread, missionRole, reactivateMission } from "./missions";
 import { KEEP_GOING_JOB, keepMissionGoing, type MissionEngine } from "./missions-engine";
+import { NO_INTERNET_NOTICE_JOB, noticeAgentsNoInternet } from "./no-internet-notice";
 import { notifyMessage } from "./notification-producers";
 import { ORG_FILES_PURGE_ATTEMPTS, ORG_FILES_PURGE_JOB, USER_FILES_PURGE_JOB } from "./organizations";
 import { outOfOfficeIds } from "./out-of-office";
@@ -1305,6 +1306,16 @@ export function createJobHandlers(deps: JobDeps): JobHandlers {
     [COMPUTER_DOWN_JOB]: async (job) => {
       // A job queued with `stage: "email"` before computer notices stopped mailing is one more "down" check.
       await noticeComputerDown({ db: deps.db, pubsub: deps.pubsub }, String(job.payload.machineId));
+    },
+    // A run still waits on a computer's internet a while later: who can fix it hears it (ADR 0237).
+    [NO_INTERNET_NOTICE_JOB]: async (job) => {
+      if (!job.orgId) return;
+      await noticeAgentsNoInternet(
+        { db: deps.db, pubsub: deps.pubsub },
+        job.orgId,
+        String(job.payload.machineId),
+        String(job.payload.key),
+      );
     },
     // A computer in standby wanted awake a grace ago: still asleep, people see it down (ADR 0161).
     [WAKE_OVERDUE_JOB]: async (job) => {

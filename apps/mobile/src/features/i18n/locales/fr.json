@@ -2557,7 +2557,13 @@
     "planRowSub": "Se connecte sur l'ordinateur de l'agent, sans clé",
     "keyRow": "Une clé",
     "keyRowSub": "Vous payez à l'usage, directement au fournisseur",
-    "stepOf": "{{step}} sur {{total}}"
+    "stepOf": "{{step}} sur {{total}}",
+    "forAgent": "{{name}} réfléchira avec. Le compte reste sur {{computer}}.",
+    "forAgent_female": "{{name}} réfléchira avec. Le compte reste sur {{computer}}.",
+    "forAgentKey": "{{name}} réfléchira avec. Vous payez à l'usage, directement au fournisseur.",
+    "forAgentKey_female": "{{name}} réfléchira avec. Vous payez à l'usage, directement au fournisseur.",
+    "useOn": "Utiliser pour {{name}}",
+    "useOn_female": "Utiliser pour {{name}}"
   },
   "crash": {
     "text": "Réessayez pour continuer.",

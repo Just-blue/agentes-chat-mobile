@@ -2557,7 +2557,13 @@
     "planRowSub": "Accesso dal computer dell'agente, senza chiave",
     "keyRow": "Una chiave",
     "keyRowSub": "Paghi a consumo, direttamente al fornitore",
-    "stepOf": "{{step}} di {{total}}"
+    "stepOf": "{{step}} di {{total}}",
+    "forAgent": "{{name}} lo userà per pensare. L'account resta su {{computer}}.",
+    "forAgent_female": "{{name}} lo userà per pensare. L'account resta su {{computer}}.",
+    "forAgentKey": "{{name}} la userà per pensare. Paghi a consumo, direttamente al fornitore.",
+    "forAgentKey_female": "{{name}} la userà per pensare. Paghi a consumo, direttamente al fornitore.",
+    "useOn": "Usa per {{name}}",
+    "useOn_female": "Usa per {{name}}"
   },
   "crash": {
     "text": "Riprova per continuare.",

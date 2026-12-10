@@ -6055,6 +6055,18 @@
   "ai.stepOf": {
     "value": "{{step}} of {{total}}"
   },
+  "ai.forAgent": {
+    "value": "{{name}} will think with it. The account stays on {{computer}}.",
+    "female": "{{name}} will think with it. The account stays on {{computer}}."
+  },
+  "ai.forAgentKey": {
+    "value": "{{name}} will think with it. You pay for use, straight to the provider.",
+    "female": "{{name}} will think with it. You pay for use, straight to the provider."
+  },
+  "ai.useOn": {
+    "value": "Use on {{name}}",
+    "female": "Use on {{name}}"
+  },
   "crash.text": {
     "value": "Try again to carry on."
   },

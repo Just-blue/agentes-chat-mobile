@@ -2562,6 +2562,15 @@ export const featureKeysPtBR = {
     keyRow: "Uma chave",
     keyRowSub: "Você paga pelo uso, direto ao provedor",
     stepOf: "{{step}} de {{total}}",
+    /** Under an agent's own sign-in's title: for whom, and where the account stays. */
+    forAgent: "O {{name}} vai pensar com ela. A conta fica no {{computer}}.",
+    forAgent_female: "A {{name}} vai pensar com ela. A conta fica no {{computer}}.",
+    /** Under an agent's API key's title. */
+    forAgentKey: "O {{name}} vai pensar com ela. Você paga pelo uso, direto ao provedor.",
+    forAgentKey_female: "A {{name}} vai pensar com ela. Você paga pelo uso, direto ao provedor.",
+    /** The key screen's one button: saves the key and puts the agent on it. */
+    useOn: "Usar no {{name}}",
+    useOn_female: "Usar na {{name}}",
   },
   crash: {
     text: "Tente de novo para continuar.",

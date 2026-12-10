@@ -2450,7 +2450,13 @@
     "planRowSub": "Meldet sich auf dem Computer des Agenten an, ohne Schlüssel",
     "keyRow": "Ein Schlüssel",
     "keyRowSub": "Du zahlst nach Nutzung, direkt an den Anbieter",
-    "stepOf": "{{step}} von {{total}}"
+    "stepOf": "{{step}} von {{total}}",
+    "forAgent": "{{name}} denkt damit. Das Konto bleibt auf {{computer}}.",
+    "forAgent_female": "{{name}} denkt damit. Das Konto bleibt auf {{computer}}.",
+    "forAgentKey": "{{name}} denkt damit. Du zahlst nach Nutzung, direkt an den Anbieter.",
+    "forAgentKey_female": "{{name}} denkt damit. Du zahlst nach Nutzung, direkt an den Anbieter.",
+    "useOn": "Für {{name}} verwenden",
+    "useOn_female": "Für {{name}} verwenden"
   },
   "crash": {
     "text": "Versuche es erneut, um weiterzumachen.",

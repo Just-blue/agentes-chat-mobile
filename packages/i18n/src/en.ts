@@ -3713,6 +3713,12 @@ export const en = {
     queued_other: "{{names}} are in line",
     away_one: "{{names}} is waiting for the computer",
     away_other: "{{names}} are waiting for the computer",
+    /** Its computer has no internet (`agentsReach`): the workspace's choice or the computer's own. */
+    offline_one: "{{names}} has no internet · answers when it's back",
+    offline_other: "{{names}} have no internet · answer when it's back",
+    /** Our side is reconnecting its computer's internet. */
+    reconnecting_one: "{{names}} is reconnecting · answers when it's back",
+    reconnecting_other: "{{names}} are reconnecting · answer when it's back",
     /** Its plan's limit or its budget holds its answer (`receipts.ts` `plan` / `budget`). */
     plan_one: "{{names}} is waiting on the plan",
     plan_other: "{{names}} are waiting on the plan",
@@ -3733,6 +3739,8 @@ export const en = {
       outage: "The AI isn't answering · retries by itself",
       queued: "In line",
       away: "Waiting for the computer",
+      offline: "No internet · answers when it's back",
+      reconnecting: "Reconnecting · answers when it's back",
       plan: "Waiting on the plan",
       budget: "Answers when the budget renews",
       line: "Starts when another work ends",
@@ -19078,7 +19086,17 @@ export const en = {
       /** Its agents use only a person's computer's internet, and that computer is offline (ADR 0237). */
       offline: "Agents have no internet: {{name}} is offline",
       /** The same, while that computer is online but its lent connections fail (it passes nothing on). */
-      stalled: "Agents have no internet: {{name}} isn't passing its connection on",
+      stalled: "Agents have no internet: {{name}} isn't sharing its internet right now",
+      /** On the lending computer's own page, beside "use only", while it carries nothing. */
+      lenderStalled: "Not sharing its internet right now. Agents have no internet.",
+      /** A person's computer or a server whose own connection is down (`agentsReach` `own`). */
+      own: "No internet on this computer. Agents wait until it's back.",
+    },
+    /** The inbox's "agents have no internet" (`agents_no_internet`), by cause; `name` the computer cut off. */
+    noInternetNotice: {
+      lent_offline: "Agents have no internet. They use only {{name}}'s internet, and it's offline.",
+      lent_stalled: "Agents have no internet. They use only {{name}}'s internet, and it isn't sharing it right now.",
+      own: "Agents have no internet. {{name}} has no internet. Check its connection.",
     },
     /**
      * What we do to the workspace's own computer (ADR 0257), said instead of "offline": a move, a restart, an update,
@@ -20278,6 +20296,9 @@ export const en = {
     },
     sidebar: {
       tip: "Waiting for {{name}}",
+      /** An agent whose computer has no internet now (`noInternet` beside the outages). */
+      noInternet: "No internet right now",
+      reconnecting: "Reconnecting",
     },
     titleCloud: "{{name}} stopped answering {{ago}}",
     cloudSub: "We're on it",
@@ -21801,6 +21822,20 @@ export const en = {
       cant: "Answered with {{via}}: {{plan}} can't think right now.",
       change: "Change",
     },
+    /** An agent's no-internet line (`bodyCode` `no_internet`) and its way out. */
+    noInternet: {
+      /** The line once a turn went through: it keeps its words and ends as a card. */
+      back: "Back online · {{time}}",
+      /** Turns "use only this computer's internet" off: the same words as the setting's hint. */
+      useUsual: "Use the usual connection",
+      usedUsual: "Agents use the usual connection again.",
+      /** An admin turned it off: only the computer's owner may turn it on again. */
+      ownerTurnsOn: "{{owner}} can turn it back on from {{computer}}'s page.",
+      undo: "Undo",
+    },
+    /** Beside the time of a line the server wrote for an agent (`bodyCode`), not its AI, and its tip. */
+    automatic: "Automatic",
+    automaticTip: "Written by agentes.chat, not by the agent's AI",
     /**
      * Under a reply that thought on another computer because the agent's own was full or away (`meta.spilled`, ADR
      * 0233): `to` and `from` are computers' names, `itsComputer` stands in for an unknown `from`.
@@ -22548,6 +22583,16 @@ export const en = {
       /** The same, while that computer is online but its lent connections fail (ADR 0237). */
       brain_unavailable_lent_stalled:
         "I have no internet right now: {{computer}} is online but isn't passing its connection on, and this workspace's agents use only its internet. I'll answer once it does again, or once “Use only this computer's internet” is off on its page.",
+      /** Its computer's internet is cut off (`agentsReach`): the computer it uses only the internet of shares nothing. */
+      no_internet_lent:
+        "I have no internet. I use only {{computer}}'s internet, and it isn't sharing it right now. I'll answer when it's back, or right away if I go back to the usual connection.",
+      /** Our side reconnects the workspace's computer. */
+      no_internet_ours: "My connection dropped and is reconnecting by itself. I'll answer as soon as it's back.",
+      /** A person's computer or a self-host server has no internet. */
+      no_internet_own:
+        "{{computer}} has no internet, so I can't reach my AI. Check its connection. I'll answer as soon as it's back.",
+      /** It waited 24 hours for the internet and gave up. */
+      no_internet_gave_up: "I had no internet for 24 hours and didn't answer. Ask again once it's back.",
       provider_unavailable: "My AI provider isn't answering right now. I'll answer as soon as it's back.",
       provider_wait_rate_limit:
         "{{provider}} is limiting requests on this key right now. I'll answer as soon as it lets me.",

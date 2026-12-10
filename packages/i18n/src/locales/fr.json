@@ -3465,6 +3465,10 @@
     "queued_other": "{{names}} sont dans la file",
     "away_one": "{{names}} attend l'ordinateur",
     "away_other": "{{names}} attendent l'ordinateur",
+    "offline_one": "{{names}} n’a pas internet · répond dès son retour",
+    "offline_other": "{{names}} n’ont pas internet · répondent dès son retour",
+    "reconnecting_one": "{{names}} se reconnecte · répond dès son retour",
+    "reconnecting_other": "{{names}} se reconnectent · répondent dès son retour",
     "plan_one": "{{names}} attend l'abonnement",
     "plan_many": "{{names}} attendent l'abonnement",
     "plan_other": "{{names}} attendent l'abonnement",
@@ -3487,6 +3491,8 @@
       "outage": "L'IA ne répond pas · nouvel essai automatique",
       "queued": "Dans la file",
       "away": "En attente de l'ordinateur",
+      "offline": "Pas d’internet · répond dès son retour",
+      "reconnecting": "Reconnexion · répond dès son retour",
       "plan": "En attente de l'abonnement",
       "budget": "Répond au renouvellement du budget",
       "line": "Commence quand un autre travail se termine",
@@ -18599,7 +18605,14 @@
       "via": "Les agents utilisent la connexion internet de {{name}}",
       "viaHint": "Les sites voient l’emplacement de cet ordinateur. La personne qui l’a connecté peut couper ça sur sa page.",
       "offline": "Les agents n’ont pas d’internet : {{name}} est hors ligne",
-      "stalled": "Les agents n’ont pas d’internet : {{name}} ne transmet pas sa connexion"
+      "stalled": "Les agents n’ont pas d’internet : {{name}} ne partage pas son internet en ce moment",
+      "lenderStalled": "Ne partage pas son internet en ce moment. Les agents n’ont pas d’internet.",
+      "own": "Pas d’internet sur cet ordinateur. Les agents attendent son retour."
+    },
+    "noInternetNotice": {
+      "lent_offline": "Les agents n’ont pas internet. Ils utilisent uniquement l’internet de {{name}}, qui est hors ligne.",
+      "lent_stalled": "Les agents n’ont pas internet. Ils utilisent uniquement l’internet de {{name}}, qui ne le partage pas en ce moment.",
+      "own": "Les agents n’ont pas internet. {{name}} n’a pas internet. Vérifiez sa connexion."
     },
     "maintenance": {
       "short": {
@@ -19666,7 +19679,9 @@
       "moved": "J'ai changé d'ordinateur"
     },
     "sidebar": {
-      "tip": "En attente de {{name}}"
+      "tip": "En attente de {{name}}",
+      "noInternet": "Pas d’internet pour le moment",
+      "reconnecting": "Reconnexion"
     },
     "titleCloud": "{{name}} ne répond plus depuis {{ago}}",
     "cloudSub": "Nous nous en occupons"
@@ -21127,6 +21142,15 @@
       "cant": "Répondu avec {{via}} : {{plan}} ne peut pas penser pour l'instant.",
       "change": "Changer"
     },
+    "noInternet": {
+      "back": "De nouveau en ligne · {{time}}",
+      "useUsual": "Utiliser la connexion habituelle",
+      "usedUsual": "Les agents utilisent de nouveau la connexion habituelle.",
+      "ownerTurnsOn": "{{owner}} peut le réactiver depuis la page de {{computer}}.",
+      "undo": "Annuler"
+    },
+    "automatic": "Automatique",
+    "automaticTip": "Écrit par agentes.chat, pas par l’IA de l’agent",
     "spilled": {
       "full": "A réfléchi sur {{to}} : {{from}} était plein.",
       "away": "A réfléchi sur {{to}} : {{from}} était absent.",
@@ -21758,6 +21782,10 @@
       "brain_unavailable_shared_login": "Mon ordinateur ne peut pas utiliser la connexion de Claude pour tous les agents pour l'instant. Je répondrai dès que possible. Si l'échec continue, reconnectez Claude dans Comptes IA.",
       "brain_unavailable_lent_offline": "Je n’ai pas d’internet pour le moment : {{computer}} est hors ligne, et les agents de ce workspace utilisent uniquement son internet. Je répondrai à son retour, ou dès que « Utiliser uniquement l’internet de cet ordinateur » sera désactivé sur sa page.",
       "brain_unavailable_lent_stalled": "Je n’ai pas d’internet pour le moment : {{computer}} est en ligne mais ne transmet pas sa connexion, et les agents de ce workspace utilisent uniquement son internet. Je répondrai dès qu’il la transmettra de nouveau, ou dès que « Utiliser uniquement l’internet de cet ordinateur » sera désactivé sur sa page.",
+      "no_internet_lent": "Je n’ai pas internet. J’utilise uniquement l’internet de {{computer}}, et il ne le partage pas en ce moment. Je réponds dès qu’il revient, ou tout de suite si je reviens à la connexion habituelle.",
+      "no_internet_ours": "Ma connexion a coupé et se rétablit d’elle-même. Je réponds dès qu’elle revient.",
+      "no_internet_own": "{{computer}} n’a pas internet, je ne peux donc pas joindre mon IA. Vérifiez sa connexion. Je réponds dès qu’elle revient.",
+      "no_internet_gave_up": "Je n’ai pas eu internet pendant 24 heures et je n’ai pas répondu. Redemandez quand il sera revenu.",
       "provider_unavailable": "Mon fournisseur d'IA ne répond pas pour le moment. Je répondrai dès son retour.",
       "provider_wait_rate_limit": "{{provider}} limite les requêtes de cette clé pour le moment. Je répondrai dès que possible.",
       "provider_wait_down": "{{provider}} est en panne ou surchargé pour le moment. Je répondrai dès son retour.",

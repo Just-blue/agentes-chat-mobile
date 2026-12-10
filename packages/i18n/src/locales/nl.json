@@ -3331,6 +3331,10 @@
     "queued_other": "{{names}} staan in de wachtrij",
     "away_one": "{{names}} wacht op de computer",
     "away_other": "{{names}} wachten op de computer",
+    "offline_one": "{{names}} heeft geen internet · antwoordt zodra het terug is",
+    "offline_other": "{{names}} hebben geen internet · antwoorden zodra het terug is",
+    "reconnecting_one": "{{names}} maakt opnieuw verbinding · antwoordt zodra het terug is",
+    "reconnecting_other": "{{names}} maken opnieuw verbinding · antwoorden zodra het terug is",
     "plan_one": "{{names}} wacht op het abonnement",
     "plan_other": "{{names}} wachten op het abonnement",
     "budget_one": "{{names}} antwoordt als het budget vernieuwt",
@@ -3349,6 +3353,8 @@
       "outage": "De AI antwoordt niet · probeert het zelf opnieuw",
       "queued": "In de wachtrij",
       "away": "Wacht op de computer",
+      "offline": "Geen internet · antwoordt zodra het terug is",
+      "reconnecting": "Opnieuw verbinden · antwoordt zodra het terug is",
       "plan": "Wacht op het abonnement",
       "budget": "Antwoordt als het budget vernieuwt",
       "line": "Begint als ander werk klaar is",
@@ -18074,7 +18080,14 @@
       "via": "Agents gebruiken het internet van {{name}}",
       "viaHint": "Websites zien de locatie van die computer. Wie hem heeft verbonden, kan het op zijn pagina uitzetten.",
       "offline": "Agents hebben geen internet: {{name}} is offline",
-      "stalled": "Agents hebben geen internet: {{name}} geeft zijn verbinding niet door"
+      "stalled": "Agents hebben geen internet: {{name}} deelt zijn internet nu niet",
+      "lenderStalled": "Deelt zijn internet nu niet. De agents hebben geen internet.",
+      "own": "Geen internet op deze computer. De agents wachten tot het terug is."
+    },
+    "noInternetNotice": {
+      "lent_offline": "Agents hebben geen internet. Ze gebruiken alleen het internet van {{name}}, en die is offline.",
+      "lent_stalled": "Agents hebben geen internet. Ze gebruiken alleen het internet van {{name}}, en die deelt het nu niet.",
+      "own": "Agents hebben geen internet. {{name}} heeft geen internet. Controleer de verbinding."
     },
     "maintenance": {
       "short": {
@@ -19124,7 +19137,9 @@
       "moved": "Ik ben van computer gewisseld"
     },
     "sidebar": {
-      "tip": "Wacht op {{name}}"
+      "tip": "Wacht op {{name}}",
+      "noInternet": "Nu geen internet",
+      "reconnecting": "Opnieuw verbinden"
     },
     "titleCloud": "{{name}} reageert sinds {{ago}} niet meer",
     "cloudSub": "We zijn ermee bezig"
@@ -20552,6 +20567,15 @@
       "cant": "Beantwoord met {{via}}: {{plan}} kan nu niet denken.",
       "change": "Wijzigen"
     },
+    "noInternet": {
+      "back": "Weer online · {{time}}",
+      "useUsual": "Gewone verbinding gebruiken",
+      "usedUsual": "Agents gebruiken weer de gewone verbinding.",
+      "ownerTurnsOn": "{{owner}} kan het weer aanzetten op de pagina van {{computer}}.",
+      "undo": "Ongedaan maken"
+    },
+    "automatic": "Automatisch",
+    "automaticTip": "Geschreven door agentes.chat, niet door de AI van de agent",
     "spilled": {
       "full": "Dacht op {{to}}: {{from}} was vol.",
       "away": "Dacht op {{to}}: {{from}} was weg.",
@@ -21176,6 +21200,10 @@
       "brain_unavailable_shared_login": "Mijn computer kan Claudes login voor alle agents nu niet gebruiken. Ik antwoord zodra het lukt. Blijft het mislukken, verbind Claude dan opnieuw in AI-accounts.",
       "brain_unavailable_lent_offline": "Ik heb nu geen internet: {{computer}} is offline en de agents van deze workspace gebruiken alleen het internet daarvan. Ik antwoord zodra hij terug is, of zodra ‘Alleen het internet van deze computer gebruiken’ op zijn pagina uit staat.",
       "brain_unavailable_lent_stalled": "Ik heb nu geen internet: {{computer}} is online maar geeft zijn verbinding niet door, en de agents van deze workspace gebruiken alleen het internet daarvan. Ik antwoord zodra hij die weer doorgeeft, of zodra ‘Alleen het internet van deze computer gebruiken’ op zijn pagina uit staat.",
+      "no_internet_lent": "Ik heb geen internet. Ik gebruik alleen het internet van {{computer}}, en die deelt het nu niet. Ik antwoord zodra het terug is, of meteen als ik terugga naar de gewone verbinding.",
+      "no_internet_ours": "Mijn verbinding viel weg en herstelt zich vanzelf. Ik antwoord zodra hij terug is.",
+      "no_internet_own": "{{computer}} heeft geen internet, dus ik kan mijn AI niet bereiken. Controleer de verbinding. Ik antwoord zodra die terug is.",
+      "no_internet_gave_up": "Ik had 24 uur geen internet en heb niet geantwoord. Vraag het opnieuw zodra het terug is.",
       "provider_unavailable": "Mijn AI-aanbieder reageert nu niet. Ik antwoord zodra die terug is.",
       "provider_wait_rate_limit": "{{provider}} beperkt nu de verzoeken van deze sleutel. Ik antwoord zodra dat weer kan.",
       "provider_wait_down": "{{provider}} is nu uitgevallen of overbelast. Ik antwoord zodra die terug is.",

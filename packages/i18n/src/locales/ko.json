@@ -3191,6 +3191,8 @@
     "outage_other": "{{names}}: AI가 응답하지 않아요 · 자동으로 다시 시도해요",
     "queued_other": "{{names}} 대기 중",
     "away_other": "{{names}}이(가) 컴퓨터를 기다리는 중이에요",
+    "offline_other": "{{names}}: 인터넷 없음 · 연결되면 답해요",
+    "reconnecting_other": "{{names}}: 다시 연결 중 · 연결되면 답해요",
     "plan_other": "{{names}}이(가) 요금제를 기다리고 있어요",
     "budget_other": "{{names}}이(가) 예산이 갱신되면 답해요",
     "line_other": "다른 작업이 끝나면 {{names}}이(가) 시작해요",
@@ -3205,6 +3207,8 @@
       "outage": "AI가 응답하지 않아요 · 자동으로 다시 시도해요",
       "queued": "대기 중",
       "away": "컴퓨터 대기 중",
+      "offline": "인터넷 없음 · 연결되면 답해요",
+      "reconnecting": "다시 연결 중 · 연결되면 답해요",
       "plan": "요금제를 기다리는 중",
       "budget": "예산이 갱신되면 답함",
       "line": "다른 작업이 끝나면 시작해요",
@@ -17352,7 +17356,14 @@
       "via": "에이전트가 {{name}}의 인터넷을 써요",
       "viaHint": "사이트에는 그 컴퓨터의 위치가 보여요. 연결한 사람이 그 컴퓨터 페이지에서 끌 수 있어요.",
       "offline": "에이전트 인터넷 없음: {{name}} 오프라인",
-      "stalled": "에이전트 인터넷 없음: {{name}}이(가) 연결을 넘겨주지 않음"
+      "stalled": "에이전트 인터넷 없음: {{name}}이(가) 지금 인터넷을 공유하지 않아요",
+      "lenderStalled": "지금 인터넷을 공유하지 않아요. 에이전트에 인터넷이 없어요.",
+      "own": "이 컴퓨터에 인터넷이 없어요. 다시 연결될 때까지 에이전트가 기다려요."
+    },
+    "noInternetNotice": {
+      "lent_offline": "에이전트에 인터넷이 없어요. {{name}}의 인터넷만 사용하는데, 오프라인 상태예요.",
+      "lent_stalled": "에이전트에 인터넷이 없어요. {{name}}의 인터넷만 사용하는데, 지금은 공유되지 않고 있어요.",
+      "own": "에이전트에 인터넷이 없어요. {{name}}에 인터넷이 없어요. 연결을 확인해 주세요."
     },
     "maintenance": {
       "short": {
@@ -18383,7 +18394,9 @@
       "moved": "컴퓨터를 바꿨어요"
     },
     "sidebar": {
-      "tip": "{{name}} 기다리는 중"
+      "tip": "{{name}} 기다리는 중",
+      "noInternet": "지금 인터넷 없음",
+      "reconnecting": "다시 연결 중"
     },
     "titleCloud": "{{name}}이(가) {{ago}} 응답을 멈췄어요",
     "cloudSub": "확인하고 있어요"
@@ -19788,6 +19801,15 @@
       "cant": "{{via}}(으)로 답했어요: {{plan}}이(가) 지금 생각할 수 없어요.",
       "change": "변경"
     },
+    "noInternet": {
+      "back": "다시 연결됨 · {{time}}",
+      "useUsual": "평소 연결 사용",
+      "usedUsual": "에이전트가 평소 연결로 돌아갔어요.",
+      "ownerTurnsOn": "{{owner}}님이 {{computer}} 페이지에서 다시 켤 수 있어요.",
+      "undo": "실행 취소"
+    },
+    "automatic": "자동",
+    "automaticTip": "에이전트의 AI가 아니라 agentes.chat이 쓴 메시지예요",
     "spilled": {
       "full": "{{to}}에서 생각했습니다: {{from}}이(가) 가득 찼습니다.",
       "away": "{{to}}에서 생각했습니다: {{from}}이(가) 없었습니다.",
@@ -20392,6 +20414,10 @@
       "brain_unavailable_shared_login": "제 컴퓨터에서 지금은 모든 에이전트용 Claude 로그인을 쓸 수 없어요. 쓸 수 있게 되면 답할게요. 계속 실패하면 AI 계정에서 Claude를 다시 연결하세요.",
       "brain_unavailable_lent_offline": "지금은 인터넷을 쓸 수 없어요. 이 워크스페이스의 에이전트는 {{computer}}의 인터넷만 쓰는데, 지금 오프라인이에요. 돌아오면, 또는 그 페이지에서 ‘이 컴퓨터의 인터넷만 사용’을 끄면 답할게요.",
       "brain_unavailable_lent_stalled": "지금은 인터넷을 쓸 수 없어요. 이 워크스페이스의 에이전트는 {{computer}}의 인터넷만 쓰는데, 온라인이지만 연결을 넘겨주지 않고 있어요. 다시 넘겨주면, 또는 그 페이지에서 ‘이 컴퓨터의 인터넷만 사용’을 끄면 답할게요.",
+      "no_internet_lent": "인터넷이 연결되지 않았어요. {{computer}}의 인터넷만 사용하는데, 지금은 공유되지 않고 있어요. 다시 연결되면 답할게요. 평소 연결로 돌아가면 바로 답할게요.",
+      "no_internet_ours": "연결이 끊겨서 자동으로 다시 연결하고 있어요. 연결되면 바로 답할게요.",
+      "no_internet_own": "{{computer}}에 인터넷이 없어서 AI에 연결할 수 없어요. 연결을 확인해 주세요. 다시 연결되면 바로 답할게요.",
+      "no_internet_gave_up": "24시간 동안 인터넷이 없어서 답하지 못했어요. 다시 연결되면 한 번 더 물어봐 주세요.",
       "provider_unavailable": "지금 AI 제공업체가 응답하지 않아요. 돌아오는 대로 답할게요.",
       "provider_wait_rate_limit": "지금 {{provider}}이(가) 이 키의 요청을 제한하고 있어요. 풀리는 대로 답할게요.",
       "provider_wait_down": "지금 {{provider}}이(가) 중단됐거나 과부하 상태예요. 돌아오는 대로 답할게요.",

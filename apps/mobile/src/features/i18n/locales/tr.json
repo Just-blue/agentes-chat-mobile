@@ -2450,7 +2450,13 @@
     "planRowSub": "Ajanın bilgisayarında oturum açar, anahtar gerekmez",
     "keyRow": "Bir anahtar",
     "keyRowSub": "Kullandıkça doğrudan sağlayıcıya ödersiniz",
-    "stepOf": "{{step}} / {{total}}"
+    "stepOf": "{{step}} / {{total}}",
+    "forAgent": "{{name}} bununla düşünecek. Hesap {{computer}} üzerinde kalır.",
+    "forAgent_female": "{{name}} bununla düşünecek. Hesap {{computer}} üzerinde kalır.",
+    "forAgentKey": "{{name}} bununla düşünecek. Kullandıkça doğrudan sağlayıcıya ödersiniz.",
+    "forAgentKey_female": "{{name}} bununla düşünecek. Kullandıkça doğrudan sağlayıcıya ödersiniz.",
+    "useOn": "{{name}} için kullan",
+    "useOn_female": "{{name}} için kullan"
   },
   "crash": {
     "text": "Devam etmek için yeniden deneyin.",

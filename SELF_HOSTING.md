@@ -1991,6 +1991,15 @@ computer, with every tool off, in a few seconds, and only while nothing else run
 never picks for other people's messages, a sign-in made with an API key never picks, and a Windows
 computer doesn't pick yet.
 
+**Memory needs an API key with a small model.** What agents learn on their own from finished work, the
+summaries of long threads and conversations, and memory's nightly upkeep run on a small model through an
+API key: the workspace's own in **Settings → AI and usage**, or the server's `PLATFORM_ANTHROPIC_API_KEY`
+(or another `PLATFORM_*_API_KEY`) for every workspace that has none. With plans alone, agents still read
+and search what was said and remember what they save themselves, but nothing is learned or summarized for
+them, and **Settings → AI and usage** says so. For memory found by meaning and across languages, not only
+by its exact words, add vectors (Search across languages, under Configuration): the `embeddings` profile
+with `EMBEDDINGS_PROVIDER=openai` keeps them on this machine.
+
 **Coding plans.** A GLM Coding Plan, Kimi Code, MiniMax or OpenCode Go key thinks through Claude Code
 on that computer, in its own account folder: the key is encrypted in the browser to the computer and
 kept only in the folder (`provider.json`, mode 600); the server keeps its last 4 characters. Where a

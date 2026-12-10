@@ -120,8 +120,8 @@ function systemColors(scheme: Scheme): AppColors {
   return {
     ...base,
     grouped: "#f2f2f7",
-    // The web's own bubble on white: the ink at 6%, no tint.
-    bubble: "#efefee",
+    // The web's own bubble on white (the ink at 6%), no tint. Its face (`bubbleFace`) runs #f6f6f5 to #ebebea (ADR 0259).
+    bubble: "#f1f1f0",
     amber: "#b26a00",
     amberInk: "#8a5200",
     chip: "rgba(120, 120, 128, 0.1)",

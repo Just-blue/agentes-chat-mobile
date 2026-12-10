@@ -324,13 +324,27 @@ test("a person's message read mid-run sets hop 1 and a new stretch: the count st
   });
   const { theo, ada } = await team(f);
   const root = await ask(f, "Deploy de hoje");
-  // A stretch 49 runs in, written by Ada at hop 6: Theo's run on it is the 50th agents start on their own.
-  await fillStretch(f, ada.id, root.id, root.id, STRETCH.runs - 1);
+  // A stretch 49 runs in, written by Ada's run for Ana at hop 6: Theo's run on it is the 50th agents start on their own.
+  await fillStretch(f, ada.id, root.id, root.id, STRETCH.runs - 2);
+  const [adaAt] = await f.db
+    .insert(schema.agentRuns)
+    .values({
+      orgId: f.org.id,
+      agentId: ada.id,
+      channelId: f.general.id,
+      threadRootId: root.id,
+      triggerMessageId: root.id,
+      trigger: "mention",
+      hop: 6,
+      stretchId: root.id,
+      status: "running",
+    })
+    .returning();
   const handBack = await f.db.transaction(async (tx) => {
     const m = await insertMessage(tx, {
       orgId: f.org.id,
       channelId: f.general.id,
-      author: { type: "agent", agentId: ada.id, runId: null, hop: 6, stretchId: root.id },
+      author: { type: "agent", agentId: ada.id, runId: adaAt?.id ?? "", hop: 6 },
       body: "@theo sua vez",
     });
     await startOrJoinRun(tx, m, theo.id, "mention");

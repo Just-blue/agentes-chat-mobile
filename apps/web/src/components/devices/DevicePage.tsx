@@ -508,6 +508,12 @@ function ComputerPage({ machineId }: { machineId: string }) {
         )}
         {facts.length > 0 && <Facts facts={facts} />}
         {status.kind === "paused" && !pausedFromApps && <span className="small muted">{t("machines.pausedHint")}</span>}
+        {/* Its agents wait for its own internet: never a detail. */}
+        {machine?.noInternet === "own" && (
+          <span role="status" className="setup-line small">
+            {t("machines.egress.own")}
+          </span>
+        )}
         <Disclosure summary={t("common.details")}>
           <Facts facts={more} />
           {machine && <MachineFactsExtra machine={machine} />}
@@ -645,6 +651,8 @@ function ComputerPage({ machineId }: { machineId: string }) {
               nested
               title={t("devices.shareInternetOnly")}
               hint={t("devices.shareInternetOnlyHint")}
+              // Online and carrying nothing: the agents have no internet, and this switch is the way out.
+              status={internet.only && internet.stalled ? t("machines.egress.lenderStalled") : undefined}
             >
               <Switch
                 id="dv-pc-internet-only-switch"

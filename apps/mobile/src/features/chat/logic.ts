@@ -67,8 +67,11 @@ export const BUBBLES_INSET = 10;
  * (`lookRows.bubblesBare`, MessageRow's `styles.me`).
  */
 export const BUBBLES_EDGE = 16;
-/** Where someone else's bubbles stop at the right: air beside them, and room for the times a pull shows. */
-export const BUBBLES_END = 60;
+/**
+ * Where someone else's bubbles stop at the right: air beside them, and room for the times a pull shows. 40, not 60: at
+ * 60 a long reply read in a column of about 40 letters, its text 32 from the left edge and 76 from the right (ADR 0259).
+ */
+export const BUBBLES_END = 40;
 
 /**
  * A `compact` row's face, at the rows' edge (`MSG_INSET`) beside the name on its first line, and the gap to the
@@ -843,6 +846,16 @@ export function reactionPills(reactions: ReactionCount[] | undefined, meId: stri
 export function bubbleFill(color: AgentColorName, tone: "light" | "strong", page: string, dark: boolean) {
   const deep = gradientOf(color)[1];
   return tone === "strong" ? mixHex(deep, "#000000", 0.18) : mixHex(page, deep, dark ? 0.3 : 0.2);
+}
+
+/**
+ * A bubble's face over its fill (ADR 0259): the same color a step lighter at the top left and a step darker at the
+ * bottom right, a light falling on it. Never as far as white, which read as a white bubble; a solid bubble (light
+ * words on it) and the dark page move less, so the words keep their contrast. As a `backgroundImage` over the fill.
+ */
+export function bubbleFace(fill: string, dark: boolean, solid = false): string {
+  const [up, down] = solid ? [0.08, 0.06] : dark ? [0.05, 0.08] : [0.35, 0.025];
+  return `linear-gradient(135deg, ${mixHex(fill, "#ffffff", up)}, ${mixHex(fill, "#000000", down)})`;
 }
 
 /**

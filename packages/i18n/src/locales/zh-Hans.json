@@ -3194,6 +3194,8 @@
     "outage_other": "{{names}}：AI 没有响应 · 会自动重试",
     "queued_other": "{{names}} 正在排队",
     "away_other": "{{names}} 正在等待电脑",
+    "offline_other": "{{names}} 没有网络 · 恢复后回复",
+    "reconnecting_other": "{{names}} 正在重新连接 · 恢复后回复",
     "plan_other": "{{names}} 正在等待套餐",
     "budget_other": "{{names}} 将在预算更新后回答",
     "line_other": "其他工作结束后 {{names}} 就会开始",
@@ -3208,6 +3210,8 @@
       "outage": "AI 没有响应 · 会自动重试",
       "queued": "排队中",
       "away": "等待电脑",
+      "offline": "没有网络 · 恢复后回复",
+      "reconnecting": "正在重新连接 · 恢复后回复",
       "plan": "正在等待套餐",
       "budget": "预算更新后回答",
       "line": "其他工作结束后开始",
@@ -17427,7 +17431,14 @@
       "via": "智能体正在使用 {{name}} 的网络",
       "viaHint": "网站会看到那台电脑的位置。连接它的人可以在它的页面上关闭。",
       "offline": "智能体无法上网：{{name}} 已离线",
-      "stalled": "智能体无法上网：{{name}} 没有转发它的网络连接"
+      "stalled": "智能体无法上网：{{name}} 现在没有共享网络",
+      "lenderStalled": "现在没有共享网络。智能体无法上网。",
+      "own": "这台电脑没有网络。智能体会等到网络恢复。"
+    },
+    "noInternetNotice": {
+      "lent_offline": "智能体没有网络。它们只使用 {{name}} 的网络，而它已离线。",
+      "lent_stalled": "智能体没有网络。它们只使用 {{name}} 的网络，而它现在没有共享。",
+      "own": "智能体没有网络。{{name}} 没有网络。请检查它的连接。"
     },
     "maintenance": {
       "short": {
@@ -18460,7 +18471,9 @@
       "moved": "我已更换电脑"
     },
     "sidebar": {
-      "tip": "正在等待 {{name}}"
+      "tip": "正在等待 {{name}}",
+      "noInternet": "当前没有网络",
+      "reconnecting": "正在重新连接"
     },
     "titleCloud": "{{name}} 在{{ago}}停止响应",
     "cloudSub": "我们正在处理"
@@ -19859,6 +19872,15 @@
       "cant": "已用{{via}}回答：{{plan}}现在无法思考。",
       "change": "更改"
     },
+    "noInternet": {
+      "back": "已恢复联网 · {{time}}",
+      "useUsual": "使用常用连接",
+      "usedUsual": "智能体已改回常用连接。",
+      "ownerTurnsOn": "{{owner}} 可以在 {{computer}} 的页面重新开启。",
+      "undo": "撤销"
+    },
+    "automatic": "自动",
+    "automaticTip": "由 agentes.chat 撰写，而不是智能体的 AI",
     "spilled": {
       "full": "在 {{to}} 上思考：{{from}} 已满载。",
       "away": "在 {{to}} 上思考：{{from}} 不在线。",
@@ -20476,6 +20498,10 @@
       "brain_unavailable_shared_login": "我的电脑现在无法使用面向所有智能体的 Claude 登录。能用时我会回复。如果一直失败，请在 AI 账号中重新连接 Claude。",
       "brain_unavailable_lent_offline": "我现在无法上网：{{computer}} 已离线，而这个工作区的智能体只用它的网络。它恢复后，或在它的页面上关闭“只用这台电脑的网络”后，我会回复。",
       "brain_unavailable_lent_stalled": "我现在无法上网：{{computer}} 在线，但没有转发它的网络连接，而这个工作区的智能体只用它的网络。它恢复转发后，或在它的页面上关闭“只用这台电脑的网络”后，我会回复。",
+      "no_internet_lent": "我没有网络。我只使用 {{computer}} 的网络，而它现在没有共享。网络恢复后我会回复，改回常用连接则立即回复。",
+      "no_internet_ours": "我的连接断开了，正在自动重新连接。恢复后我会立即回复。",
+      "no_internet_own": "{{computer}} 没有网络，所以我无法连接到我的 AI。请检查它的连接。网络恢复后我会立即回复。",
+      "no_internet_gave_up": "我已经 24 小时没有网络，没能回复。网络恢复后请再问一次。",
       "provider_unavailable": "我的 AI 服务商暂时没有响应。恢复后我会尽快回复。",
       "provider_wait_rate_limit": "{{provider}} 正在限制这个密钥的请求。一旦放开我会尽快回复。",
       "provider_wait_down": "{{provider}} 目前已中断或过载。恢复后我会尽快回复。",

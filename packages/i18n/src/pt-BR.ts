@@ -3500,6 +3500,10 @@ export const ptBR = {
     queued_other: "{{names}} estão na fila",
     away_one: "{{names}} aguarda o computador",
     away_other: "{{names}} aguardam o computador",
+    offline_one: "{{names}} está sem internet · responde quando voltar",
+    offline_other: "{{names}} estão sem internet · respondem quando voltar",
+    reconnecting_one: "{{names}} está reconectando · responde quando voltar",
+    reconnecting_other: "{{names}} estão reconectando · respondem quando voltar",
     plan_one: "{{names}} está esperando o plano",
     plan_other: "{{names}} estão esperando o plano",
     budget_one: "{{names}} responde quando o orçamento renovar",
@@ -3518,6 +3522,8 @@ export const ptBR = {
       outage: "A IA não está respondendo · tenta de novo sozinho",
       queued: "Na fila",
       away: "Aguardando o computador",
+      offline: "Sem internet · responde quando voltar",
+      reconnecting: "Reconectando · responde quando voltar",
       plan: "Esperando o plano",
       budget: "Responde quando o orçamento renovar",
       line: "Começa quando terminar outro trabalho",
@@ -18826,7 +18832,14 @@ export const ptBR = {
       via: "Agentes usam a internet de {{name}}",
       viaHint: "Os sites veem a localização desse computador. Quem o conectou pode desligar na página dele.",
       offline: "Agentes sem internet: {{name}} está offline",
-      stalled: "Agentes sem internet: {{name}} não está repassando a conexão",
+      stalled: "Agentes sem internet: {{name}} não está compartilhando a internet agora",
+      lenderStalled: "Não está compartilhando a internet agora. Os agentes estão sem internet.",
+      own: "Sem internet neste computador. Os agentes esperam até ela voltar.",
+    },
+    noInternetNotice: {
+      lent_offline: "Agentes sem internet. Eles usam só a internet de {{name}}, e ele está offline.",
+      lent_stalled: "Agentes sem internet. Eles usam só a internet de {{name}}, e ele não está compartilhando agora.",
+      own: "Agentes sem internet. {{name}} está sem internet. Confira a conexão dele.",
     },
     maintenance: {
       short: {
@@ -19928,6 +19941,8 @@ export const ptBR = {
     },
     sidebar: {
       tip: "Esperando o {{name}}",
+      noInternet: "Sem internet agora",
+      reconnecting: "Reconectando",
     },
     titleCloud: "O {{name}} parou de responder {{ago}}",
     /** One part of the notice's dotted line, so no period. */
@@ -21390,6 +21405,15 @@ export const ptBR = {
       cant: "Respondi com {{via}}: {{plan}} não consegue pensar agora.",
       change: "Trocar",
     },
+    noInternet: {
+      back: "Internet de volta · {{time}}",
+      useUsual: "Usar a conexão de sempre",
+      usedUsual: "Os agentes voltaram à conexão de sempre.",
+      ownerTurnsOn: "{{owner}} pode ligar de novo na página de {{computer}}.",
+      undo: "Desfazer",
+    },
+    automatic: "Automática",
+    automaticTip: "Escrita pelo agentes.chat, não pela IA do agente",
     spilled: {
       full: "Pensou em {{to}}: {{from}} estava cheio.",
       away: "Pensou em {{to}}: {{from}} estava fora.",
@@ -22141,6 +22165,12 @@ export const ptBR = {
         "Estou sem internet agora: {{computer}} está offline, e os agentes deste workspace usam só a internet dele. Respondo quando ele voltar, ou assim que “Usar só a internet deste computador” for desligado na página dele.",
       brain_unavailable_lent_stalled:
         "Estou sem internet agora: {{computer}} está online, mas não está repassando a conexão, e os agentes deste workspace usam só a internet dele. Respondo quando ele voltar a repassar, ou assim que “Usar só a internet deste computador” for desligado na página dele.",
+      no_internet_lent:
+        "Estou sem internet. Uso só a internet de {{computer}}, e ele não está compartilhando agora. Respondo quando ela voltar, ou na hora se eu voltar à conexão de sempre.",
+      no_internet_ours: "Minha conexão caiu e está se reconectando sozinha. Respondo assim que ela voltar.",
+      no_internet_own:
+        "{{computer}} está sem internet, então não alcanço minha IA. Confira a conexão dele. Respondo assim que ela voltar.",
+      no_internet_gave_up: "Fiquei 24 horas sem internet e não respondi. Peça de novo quando ela voltar.",
       provider_unavailable: "Meu provedor de IA não está respondendo agora. Respondo assim que ele voltar.",
       provider_wait_rate_limit: "{{provider}} está limitando os pedidos desta chave agora. Respondo assim que liberar.",
       provider_wait_down: "{{provider}} está fora do ar ou sobrecarregado agora. Respondo assim que voltar.",

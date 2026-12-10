@@ -56,6 +56,7 @@ import {
   isPaused,
   MACHINE_TOOLS,
   machineReasonText,
+  noInternetText,
   oneClickTerminal,
   PAUSE_CHOICES,
   pairCommand,
@@ -106,6 +107,7 @@ import { openProxy, useProxyWord } from "../devices/ProxySection";
 import { PermissionWaits } from "../devices/parts";
 import { useDevices } from "../devices/queries";
 import { MachineToolButton } from "../devices/ToolOneClick";
+import { UsualConnectionRow } from "../outages/NoInternet";
 import { AgentFace } from "../shared/Face";
 import { LoadFailed } from "../shared/FirstUse";
 import { useColors, useDirectory, useMeId, useOrgId, useWhen } from "../shared/hooks";
@@ -587,6 +589,8 @@ export function MachineDetailsScreen({ machineId }: { machineId: string }) {
           m.mode === "system" && !managed && m.kind !== "host" ? t("machines.agentUsers") : null,
           managed && m.online && m.egressWaiting ? t("machines.egress.waiting") : null,
           egressOfflineText(t, m),
+          // Ours reconnecting says the same as the egress wait above: once.
+          managed && m.online && m.egressWaiting ? null : noInternetText(t, m),
           egressViaText(t, m),
           managed && m.networkTransition
             ? t(m.networkTransition.state === "draining" ? "machines.egress.draining" : "machines.egress.restart", {
@@ -606,6 +610,7 @@ export function MachineDetailsScreen({ machineId }: { machineId: string }) {
                 {lines.map((line) => (
                   <GroupedRow key={line} label={line} />
                 ))}
+                {managed && m.egressOffline ? <UsualConnectionRow lent={m.egressOffline} /> : null}
               </GroupedList>
             ) : null}
             {sentences.length > 0 ? <GroupedFooter>{sentences.join(" ")}</GroupedFooter> : null}

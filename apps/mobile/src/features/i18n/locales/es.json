@@ -2557,7 +2557,13 @@
     "planRowSub": "Inicia sesión en la computadora del agente, sin clave",
     "keyRow": "Una clave",
     "keyRowSub": "Pagas por uso, directo al proveedor",
-    "stepOf": "{{step}} de {{total}}"
+    "stepOf": "{{step}} de {{total}}",
+    "forAgent": "{{name}} pensará con ella. La cuenta se queda en {{computer}}.",
+    "forAgent_female": "{{name}} pensará con ella. La cuenta se queda en {{computer}}.",
+    "forAgentKey": "{{name}} pensará con ella. Pagas por uso, directo al proveedor.",
+    "forAgentKey_female": "{{name}} pensará con ella. Pagas por uso, directo al proveedor.",
+    "useOn": "Usar en {{name}}",
+    "useOn_female": "Usar en {{name}}"
   },
   "crash": {
     "text": "Vuelve a intentarlo para continuar.",

@@ -2339,7 +2339,13 @@
     "planRowSub": "エージェントのコンピューターでログイン、キー不要",
     "keyRow": "キー",
     "keyRowSub": "使った分だけ、提供元に直接支払います",
-    "stepOf": "{{step}}/{{total}}"
+    "stepOf": "{{step}}/{{total}}",
+    "forAgent": "{{name}}はこのアカウントで考えます。アカウントは{{computer}}に残ります。",
+    "forAgent_female": "{{name}}はこのアカウントで考えます。アカウントは{{computer}}に残ります。",
+    "forAgentKey": "{{name}}はこのキーで考えます。使った分だけ、提供元に直接支払います。",
+    "forAgentKey_female": "{{name}}はこのキーで考えます。使った分だけ、提供元に直接支払います。",
+    "useOn": "{{name}}で使う",
+    "useOn_female": "{{name}}で使う"
   },
   "crash": {
     "text": "もう一度お試しください。",

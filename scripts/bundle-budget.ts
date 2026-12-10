@@ -38,9 +38,10 @@ export const BUDGET = {
    * plan page and plan-hold lines, ADR 0187 §11; 378: what a code session's agent runs, live, and its conversations'
    * names and closing, ADR 0215 §4 and §16; 380: the card and the receipt of each change the right hand makes in the
    * workspace as the person, about 80 of them, ADR 0137; 381: what "Nunca perguntar" still holds back in a run a
-   * webhook or an app's message started, and that refusal's reason).
+   * webhook or an app's message started, and that refusal's reason; 383: an agent with no internet, its line, receipt,
+   * inbox item and the computer's way back to its usual connection, ADR 0237).
    */
-  locale: 381,
+  locale: 383,
 } as const;
 
 const kib = (bytes: number) => Math.round(bytes / 1024);

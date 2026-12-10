@@ -2672,7 +2672,13 @@
     "planRowSub": "Logowanie na komputerze agenta, bez klucza",
     "keyRow": "Klucz",
     "keyRowSub": "Płacisz za użycie, bezpośrednio dostawcy",
-    "stepOf": "{{step}} z {{total}}"
+    "stepOf": "{{step}} z {{total}}",
+    "forAgent": "{{name}} będzie z niego myśleć. Konto zostaje na {{computer}}.",
+    "forAgent_female": "{{name}} będzie z niego myśleć. Konto zostaje na {{computer}}.",
+    "forAgentKey": "{{name}} będzie z niego myśleć. Płacisz za użycie, bezpośrednio dostawcy.",
+    "forAgentKey_female": "{{name}} będzie z niego myśleć. Płacisz za użycie, bezpośrednio dostawcy.",
+    "useOn": "Użyj dla {{name}}",
+    "useOn_female": "Użyj dla {{name}}"
   },
   "crash": {
     "text": "Spróbuj ponownie, aby kontynuować.",

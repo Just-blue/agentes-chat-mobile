@@ -3,7 +3,7 @@ import { and, asc, type Database, desc, type Executor, eq, gte, inArray, isNull,
 import { serverText } from "@agenteschat/i18n";
 import type { AppLocale } from "@agenteschat/i18n/locale";
 import { plainLines } from "@agenteschat/ui/markdown";
-import { runAuthority } from "./authority";
+import { runAuthority, samePrincipal } from "./authority";
 import { confidentialThreadSql, threadIsConfidential } from "./confidential";
 import { answersHandOffs, consultationOrigin, settleHandedWorkTrace } from "./consultations";
 import { getChannelCached } from "./context";
@@ -1730,7 +1730,10 @@ export async function steerWork(
   let delivered = 0;
   const kept = new Set<string>();
   for (const m of people) {
-    const asker = m.userId !== null && m.userId === work.requestedByUserId;
+    const asker =
+      m.userId !== null &&
+      m.userId === work.requestedByUserId &&
+      (await samePrincipal(deps.db, from.orgId, m.id, target.id));
     const taken = await deps.db.transaction(async (tx) => {
       if (asker) {
         // Only into a run still at work: one that ended meanwhile never reads its inbox again.

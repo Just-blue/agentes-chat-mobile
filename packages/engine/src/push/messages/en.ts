@@ -31,6 +31,11 @@ export interface PushStrings {
   machineConnectedTitle: string;
   computerReadyTitle: string;
   computerReadyBody: string;
+  /** `agents_no_internet`: the title, and the body by cause (`c` the computer cut off). */
+  noInternetTitle: string;
+  noInternetLentOffline: (computer: string) => string;
+  noInternetLentStalled: (computer: string) => string;
+  noInternetOwn: (computer: string) => string;
   browserHandoffTitle: (actor: string) => string;
   browserHandoffReminderTitle: (actor: string) => string;
   browserHandoffBody: string;
@@ -169,6 +174,10 @@ export const en: PushStrings = {
   machineConnectedTitle: "A new computer joined the workspace",
   computerReadyTitle: "Your workspace's computer is ready",
   computerReadyBody: "Open an agent's page to see it live.",
+  noInternetTitle: "Agents have no internet",
+  noInternetLentOffline: (c) => `They use only ${c}'s internet, and it's offline.`,
+  noInternetLentStalled: (c) => `They use only ${c}'s internet, and it isn't sharing it right now.`,
+  noInternetOwn: (c) => `${c} has no internet. Check its connection.`,
   browserHandoffTitle: (a) => `${a} needs you in the browser`,
   browserHandoffReminderTitle: (a) => `${a} still needs you in the browser`,
   browserHandoffBody: "Tap to open the screen.",

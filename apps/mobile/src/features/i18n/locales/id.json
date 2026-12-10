@@ -2339,7 +2339,13 @@
     "planRowSub": "Masuk di komputer agen, tanpa kunci",
     "keyRow": "Kunci API",
     "keyRowSub": "Kamu bayar per pemakaian, langsung ke penyedia",
-    "stepOf": "{{step}} dari {{total}}"
+    "stepOf": "{{step}} dari {{total}}",
+    "forAgent": "{{name}} akan berpikir dengannya. Akunnya tetap di {{computer}}.",
+    "forAgent_female": "{{name}} akan berpikir dengannya. Akunnya tetap di {{computer}}.",
+    "forAgentKey": "{{name}} akan berpikir dengannya. Kamu bayar per pemakaian, langsung ke penyedia.",
+    "forAgentKey_female": "{{name}} akan berpikir dengannya. Kamu bayar per pemakaian, langsung ke penyedia.",
+    "useOn": "Pakai di {{name}}",
+    "useOn_female": "Pakai di {{name}}"
   },
   "crash": {
     "text": "Coba lagi untuk melanjutkan.",
