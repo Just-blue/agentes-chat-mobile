@@ -12,7 +12,7 @@ import { updateChannel } from "./management";
 import { announceMessageMemories } from "./message-memories";
 import { assertActiveMembership, can, getMembership } from "./organizations";
 import { hookMethodsOf, routineHookKeys } from "./routine-hooks";
-import { nextRoutineTime } from "./routines";
+import { nextRoutineTime, requireTrustSetter } from "./routines";
 import { enqueueIndex } from "./search";
 import { revertSettings } from "./settings-proposals";
 import { restoreSkillSnapshot, type SkillSnapshot } from "./skill-updates";
@@ -394,24 +394,28 @@ const handlers: Record<string, Handler> = {
     return undefined;
   },
 
-  async "routine.updated"(deps, a, _userId, direction) {
+  async "routine.updated"(deps, a, userId, direction) {
     const row = await routineRow(deps.db, a.orgId, a.targetId);
     if (!row || row.deletedAt) throw new NotFoundError("The routine is gone", "action.target_gone");
     const [from, to] = direction === "undo" ? [obj(a.after), obj(a.before)] : [obj(a.before), obj(a.after)];
-    // The methods its webhook address answers and its grouping are kept with the address, not on the routine.
-    const { methods: fromMethods, groupBy: fromGroupBy, ...fromRow } = from;
-    const { methods: toMethods, groupBy: toGroupBy, ...toRow } = to;
+    // The methods its webhook address answers, its grouping and its trust are kept with the address, not on the routine.
+    const { methods: fromMethods, groupBy: fromGroupBy, trusted: fromTrusted, ...fromRow } = from;
+    const { methods: toMethods, groupBy: toGroupBy, trusted: toTrusted, ...toRow } = to;
     const now = routineSnapshot(row);
     if (Object.keys(fromRow).some((k) => !same(now[k], fromRow[k]))) throw changedSince();
-    if (Array.isArray(toMethods) || "groupBy" in to) {
+    if (Array.isArray(toMethods) || "groupBy" in to || "trusted" in to) {
       const hook = (await routineHookKeys(deps.db, [row.id])).get(row.id);
       if (Array.isArray(toMethods) && !same(hook?.methods, fromMethods)) throw changedSince();
       if ("groupBy" in to && !same(hook?.groupBy ?? null, fromGroupBy ?? null)) throw changedSince();
+      if ("trusted" in to && !same(hook?.trusted ?? false, fromTrusted ?? false)) throw changedSince();
+      // Turning trust back on is its creator's or an admin's word, as `updateRoutine` takes it.
+      if (toTrusted === true && !hook?.trusted) await requireTrustSetter(deps.db, userId, a.orgId, row);
       await deps.db
         .update(routineHooks)
         .set({
           ...(Array.isArray(toMethods) ? { methods: hookMethodsOf(toMethods.map(String)) } : {}),
           ...("groupBy" in to ? { groupBy: typeof toGroupBy === "string" ? toGroupBy : null } : {}),
+          ...("trusted" in to ? { trusted: toTrusted === true } : {}),
           updatedAt: new Date(),
         })
         .where(eq(routineHooks.routineId, row.id));

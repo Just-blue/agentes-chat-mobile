@@ -5195,6 +5195,8 @@ export interface RoutineWebhookTrigger {
   methods: RoutineHookMethod[];
   /** "Group calls by": a dot path into each call's data; the same value runs in order, others side by side. */
   groupBy: string | null;
+  /** The workspace's own systems call it: its runs act as any routine's, not for nobody as a webhook's do. */
+  trusted: boolean;
 }
 
 export const ROUTINE_HOOK_METHODS = ["GET", "POST", "PUT", "PATCH", "DELETE"] as const;
@@ -5222,6 +5224,7 @@ export interface RoutineHook {
   signed: boolean;
   methods: RoutineHookMethod[];
   groupBy: string | null;
+  trusted: boolean;
   calls: RoutineHookCall[];
 }
 
@@ -5459,7 +5462,7 @@ export interface RoutineInput {
     | { type: "event"; event: RoutineEvent; github?: GitHubRoutineFilter }
     | { type: "once"; at: string; timezone?: string }
     | Omit<RoutineEmailTrigger, "status">
-    | { type: "webhook"; methods?: RoutineHookMethod[]; groupBy?: string | null }
+    | { type: "webhook"; methods?: RoutineHookMethod[]; groupBy?: string | null; trusted?: boolean }
     | Omit<RoutineConnectorTrigger, "status" | "lastError">;
   /** Ignored: every routine acts (ADR 0109). */
   access?: RoutineAccess;

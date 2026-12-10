@@ -247,6 +247,7 @@ describe("Rotinas: started by a webhook", () => {
                     signed: false,
                     methods: ["POST" as const],
                     groupBy: null,
+                    trusted: false,
                   },
                 }
               : r,

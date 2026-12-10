@@ -1,17 +1,25 @@
 import { afterEach, describe, expect, test } from "bun:test";
+import { createMemoryRateLimiter } from "@agenteschat/adapters";
 import { eq, schema } from "@agenteschat/db";
 import {
   type ApprovalsLevel,
+  createRoutine,
+  createScheduleToolSource,
+  executeRoutineRun,
+  getRoutineView,
   grantScopes,
   insertMessage,
   type RoutineBrief,
+  receiveRoutineHook,
   type ToolContext,
   type ToolDefinition,
   type ToolSource,
   updateAgent,
+  updateRoutine,
 } from "../src";
 import { REFUSALS } from "../src/tools/run-policy";
-import { type Fixture, setup } from "./fixtures";
+import { addMember, type Fixture, SECRET, setup } from "./fixtures";
+import { agentRunRow, routineDeps } from "./routine-fixtures";
 
 // A support agent's routine is fed by a webhook a chat desk calls with what customers write. Whatever a customer
 // writes, it may answer them (its routine's own actions) and look things up, but nothing else it writes to a
@@ -344,5 +352,105 @@ describe("the team's own requests are untouched", () => {
     await world("never");
     expect(await outcome(await ownerRun(), REFUND, { id: "1" })).toBe("ran");
     expect(await f.db.select().from(schema.approvals).where(eq(schema.approvals.tool, REFUND.name))).toEqual([]);
+  });
+});
+
+// A workspace's own monitoring calls a webhook routine whose job runs read-only checks on the agent's computer: marked
+// as the workspace's own (`trusted`), its runs work as any routine's; left as every routine starts, they act for nobody.
+const HOOKS = { publicUrl: "https://agentes.test", secret: SECRET };
+const hookDeps = () => ({ ...routineDeps(f), hooks: HOOKS });
+const trustedOf = async (id: string) =>
+  (await f.db.select().from(schema.routineHooks).where(eq(schema.routineHooks.routineId, id)))[0]?.trusted;
+
+/** A webhook routine of the agent's made by the owner (`trusted` when given), one call POSTed, the run it starts. */
+async function hookedRun(trusted?: boolean) {
+  const deps = hookDeps();
+  const routine = await createRoutine(deps, f.owner.id, f.org.id, {
+    name: "Alerts",
+    agentId: f.agent.id,
+    prompt: "Check what the alert says on the computer.",
+    target: { type: "channel", channelId: f.general.id },
+    trigger: { type: "webhook", ...(trusted === undefined ? {} : { trusted }) },
+  });
+  const view = await getRoutineView(f.db, f.owner.id, f.org.id, routine.id, HOOKS);
+  const token = view.trigger.type === "webhook" ? (view.trigger.url ?? "").split("/api/hooks/")[1] : "";
+  const answer = await receiveRoutineHook(
+    { db: f.db, hooks: HOOKS, keyWrappers: [f.keyWrapper], rateLimiter: createMemoryRateLimiter() },
+    {
+      token: token ?? "",
+      headers: new Headers({ "content-type": "application/json" }),
+      read: async () => new TextEncoder().encode(JSON.stringify({ alert: "disk almost full" })),
+    },
+  );
+  expect(answer.status).toBe(202);
+  const [rr] = await f.db.select().from(schema.routineRuns).where(eq(schema.routineRuns.routineId, routine.id));
+  await executeRoutineRun(deps, rr?.id ?? "");
+  const [done] = await f.db
+    .select()
+    .from(schema.routineRuns)
+    .where(eq(schema.routineRuns.id, rr?.id ?? ""));
+  const run = await agentRunRow(f, done?.agentRunId ?? null);
+  const ctx: ToolContext = {
+    db: f.db,
+    orgId: f.org.id,
+    agentId: f.agent.id,
+    runId: run.id,
+    channelId: run.channelId,
+    threadRootId: run.threadRootId,
+    triggerMessageId: run.triggerMessageId,
+    background: true,
+  };
+  return { routine, ctx, view };
+}
+
+describe("a webhook the workspace's own systems call", () => {
+  for (const level of ["risky", "never"] as const) {
+    test(`${level}: marked trusted, its run runs code as a routine run does; left off, as before`, async () => {
+      await world(level);
+      const trusted = await hookedRun(true);
+      expect(trusted.view.trigger).toMatchObject({ type: "webhook", trusted: true });
+      expect(await outcome(trusted.ctx, RUN_CODE, { id: "1" })).toBe("ran");
+      expect(await outcome(trusted.ctx, DESKTOP, { id: "1" })).toBe("ran");
+      const plain = await hookedRun();
+      expect(plain.view.trigger).toMatchObject({ type: "webhook", trusted: false });
+      expect(await outcome(plain.ctx, RUN_CODE)).toBe(level === "never" ? REFUSALS.outsideCode : "asked");
+      expect(ran).toEqual(["run_code", "desktop_do"]);
+    });
+  }
+
+  test("its own webhook-fed run can't mark it trusted", async () => {
+    await world("risky");
+    const { routine, ctx } = await hookedRun();
+    const tools = await createScheduleToolSource({ pubsub: f.pubsub, context: f.context, hooks: HOOKS }).tools(ctx);
+    const update = tools.find((t) => t.name === "update_routine");
+    if (!update) throw new Error("no update_routine");
+    const result = await update.execute({ id: routine.id, trigger: { type: "webhook", trusted: true } }, ctx);
+    expect(result.isError).toBe(true);
+    expect(await trustedOf(routine.id)).toBe(false);
+  });
+
+  test("only its creator or an admin turns it on; any editor turns it off", async () => {
+    await world("risky");
+    const { routine } = await hookedRun();
+    const agentOwner = await addMember(f.db, f.org.id, "member", "Bia");
+    await f.db.update(schema.agents).set({ ownerUserId: agentOwner.id }).where(eq(schema.agents.id, f.agent.id));
+    const on = { trigger: { type: "webhook" as const, trusted: true } };
+    await expect(updateRoutine(hookDeps(), agentOwner.id, f.org.id, routine.id, on)).rejects.toMatchObject({
+      code: "routine.trust_creator_or_admin",
+    });
+    expect(await trustedOf(routine.id)).toBe(false);
+    const admin = await addMember(f.db, f.org.id, "admin", "Ana");
+    await updateRoutine(hookDeps(), admin.id, f.org.id, routine.id, on);
+    expect(await trustedOf(routine.id)).toBe(true);
+    await updateRoutine(hookDeps(), agentOwner.id, f.org.id, routine.id, {
+      trigger: { type: "webhook", trusted: false },
+    });
+    expect(await trustedOf(routine.id)).toBe(false);
+    // A change that leaves it out keeps it.
+    await updateRoutine(hookDeps(), f.owner.id, f.org.id, routine.id, on);
+    await updateRoutine(hookDeps(), f.owner.id, f.org.id, routine.id, {
+      trigger: { type: "webhook", methods: ["GET"] },
+    });
+    expect(await trustedOf(routine.id)).toBe(true);
   });
 });

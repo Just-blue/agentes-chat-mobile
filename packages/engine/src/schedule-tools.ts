@@ -459,6 +459,7 @@ async function triggerOf(ctx: ToolContext, raw: Record<string, unknown>): Promis
       type: "webhook",
       ...(methods.length > 0 ? { methods } : {}),
       ...(typeof raw.group_by === "string" || raw.group_by === null ? { groupBy: raw.group_by } : {}),
+      ...(typeof raw.trusted === "boolean" ? { trusted: raw.trusted } : {}),
     };
   }
   if (raw.type === "email") {
@@ -547,7 +548,7 @@ export const SCHEDULE_INPUT = {
 const TRIGGER_SCHEMA = {
   type: "object",
   description:
-    'Instead of a schedule: run when something happens. `type: "email"` with `mailbox` (its address; left out, the only one you can read), `folder` (default the inbox) and optional filters `from` (addresses or @domains), `subject` and `text` (words). `type: "webhook"`: the routine gets an address of its own that another service calls to start it, with what it sends as the run\'s data; `methods` the HTTP methods it answers (default POST; with GET the query string is the data); `group_by` a dot path into each call\'s data (`conversation.id`, `contact.id`) when calls are about separate conversations: calls with the same value there run one after another, in order, and different ones run side by side ("" turns it off: every call waits in one line). Set it only from what the calls really carry, a value every call about one conversation has. `type: "event"` with `event`.',
+    'Instead of a schedule: run when something happens. `type: "email"` with `mailbox` (its address; left out, the only one you can read), `folder` (default the inbox) and optional filters `from` (addresses or @domains), `subject` and `text` (words). `type: "webhook"`: the routine gets an address of its own that another service calls to start it, with what it sends as the run\'s data; `methods` the HTTP methods it answers (default POST; with GET the query string is the data); `group_by` a dot path into each call\'s data (`conversation.id`, `contact.id`) when calls are about separate conversations: calls with the same value there run one after another, in order, and different ones run side by side ("" turns it off: every call waits in one line). Set it only from what the calls really carry, a value every call about one conversation has. `trusted` true only when the person says the calls come from their own team\'s systems (their monitoring, their servers), never a service or form outsiders write into: its runs then act as any routine\'s, with its creator\'s access, instead of for nobody. Only who created the routine or an admin can turn it on. `type: "event"` with `event`.',
   properties: {
     type: { type: "string", enum: ["email", "webhook", "event"] },
     event: {
@@ -567,6 +568,7 @@ const TRIGGER_SCHEMA = {
       maxItems: HOOK_METHODS.length,
     },
     group_by: { type: "string", maxLength: 200 },
+    trusted: { type: "boolean" },
   },
   required: ["type"],
   additionalProperties: false,
@@ -1019,6 +1021,8 @@ export function createScheduleToolSource(deps: Omit<RoutineDeps, "db">): ToolSou
               now.methods = hookAfter.methods;
               was.groupBy = hookBefore.groupBy;
               now.groupBy = hookAfter.groupBy;
+              was.trusted = hookBefore.trusted;
+              now.trusted = hookAfter.trusted;
             }
             const fields = Object.keys(now).filter((k) => JSON.stringify(was[k]) !== JSON.stringify(now[k]));
             if (fields.length > 0) {
@@ -1038,7 +1042,7 @@ export function createScheduleToolSource(deps: Omit<RoutineDeps, "db">): ToolSou
                       "groupBy",
                     ].includes(f)
                       ? "schedule"
-                      : f === "ownActions"
+                      : f === "ownActions" || f === "trusted"
                         ? "access"
                         : f,
                   ),
