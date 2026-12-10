@@ -111,7 +111,15 @@ test("in bubbles a turn's pieces join where they touch, the last one over the tu
   expect(pieceUnder(pieces, 7.02)).toBeNull();
   // A card holding a line, in one place: the shape wins.
   expect(pieceUnder([...pieces, { ...line, at: 3 }], 0)).toBe("shape");
-  expect(pieceUnder([{ ...line, at: 3 }, { ...card, at: 3 }], 0)).toBe("shape");
+  expect(
+    pieceUnder(
+      [
+        { ...line, at: 3 },
+        { ...card, at: 3 },
+      ],
+      0,
+    ),
+  ).toBe("shape");
   // Its bottom meets a shape, or with nothing under it the turn's next message; never a line.
   expect(seamJoins("shape", false)).toBe(true);
   expect(seamJoins("line", true)).toBe(false);
