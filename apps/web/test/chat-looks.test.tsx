@@ -465,7 +465,7 @@ describe("opening at the last read message", () => {
   });
 });
 
-test("in bubbles, the cards under someone else's words are bubbles of that message, its 18px on every corner", () => {
+test("in bubbles, the cards under someone else's words are bubbles of that message, joined where they touch", () => {
   // Unlayered, as the cards' own sheets are: in the app's layer (chat/looks.css) their face and corners won.
   const looks = readFileSync(new URL("../src/over-pages.css", import.meta.url), "utf8");
   expect(looks).toMatch(
@@ -476,6 +476,16 @@ test("in bubbles, the cards under someone else's words are bubbles of that messa
   expect(looks).toMatch(/\.ac-msg__body > \.ac-msg__text ~ :is\(\.ag-rcs, \.rq, \.ag-chgs\) \{\s*margin-top: 3px;/);
   // A request alone is its message's bubble: a bubble's corners in its run.
   expect(looks).toMatch(/:not\(\.ac-msg--own\) \.ac-msg__body \.rq\.rq--alone \{\s*border-radius: 18px;/);
+  // The words and a card right under them meet as a turn's bubbles do: the words' bottom corner and the card's top one
+  // on that side square off, and the last card meets the turn's next message.
+  const joins = looks.slice(looks.indexOf("A turn's pieces join"), looks.indexOf("Over a background"));
+  expect(joins).toMatch(
+    /> :is\(\.ac-msg__text, \.ag-rcg, \.rq\):has\(\+ :is\(\.ag-rcs, \.ag-rcg, \.rq, \.ag-chgs\)\),/,
+  );
+  expect(joins).toMatch(/> :is\(\.ac-msg__text, \.ag-rcs, \.ag-rcg, \.rq, \.ag-chgs\)\s*\+ \.ag-rcs\s*> \.ag-rc,/);
+  expect(joins).toMatch(
+    /\[data-run="mid"\]\):not\(\.ac-msg--own\)\s*\.ac-msg__body\s*> \.ag-rcs:last-child\s*> \.ag-rc,/,
+  );
   const base = readFileSync(new URL("../src/chat/looks.css", import.meta.url), "utf8");
   expect(base).not.toContain(".ag-rcg, .rq) {");
   // A handed work's line is no card: a quiet line on the bubble's text, so it never runs past the bubble's edge.

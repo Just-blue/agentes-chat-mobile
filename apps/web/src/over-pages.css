@@ -73,10 +73,10 @@
 
 /*
  * In bubbles, the cards under someone else's words are bubbles of the same message (as on the phone): the bubble's fill
- * instead of the raised face and its hairline, and the bubble's own 18px on every corner, with no corner joined to the
- * bubble above or cut under it, 3px under the bubble. A request card keeps its sky and its own width, as wide as its
- * words (request-card.css). A request that stands as a line (`.rq-open`, `.rq-done`) keeps its line. Here, unlayered:
- * the cards' own sheets are, so in the app's layer their face and corners won.
+ * instead of the raised face and its hairline, and the bubble's own 18px, 3px under the bubble. Where two pieces of
+ * a turn touch they join as its bubbles do (looks.css): see below. A request card keeps its sky and its own width, as
+ * wide as its words (request-card.css). A request that stands as a line (`.rq-open`, `.rq-done`) keeps its line. Here,
+ * unlayered: the cards' own sheets are, so in the app's layer their face and corners won.
  */
 .ac-msg[data-look="bubbles"]:not(.ac-msg--own) .ac-msg__body :is(.ag-rc, .ag-rcg, .rq, .ag-chg) {
   background: var(--msg-bubble);
@@ -98,6 +98,67 @@
   border-bottom-left-radius: 6px;
 }
 .ac-msg[data-look="bubbles"][data-run="end"]:not(.ac-msg--own) .ac-msg__body .rq.rq--alone {
+  border-top-left-radius: 6px;
+}
+/*
+ * A turn's pieces join as its bubbles do: where the words, a card under them, the next card or the turn's next message
+ * touch, both corners on the side they stand square off (6px); every other corner keeps the bubble's 18px. Its pieces:
+ * the words, an action's receipt (`.ag-rcs`'s card), the changes (`.ag-rcg`), a request (`.rq`) and each change
+ * (`.ag-chg`); anything else between two (a link's preview, a line) keeps them apart.
+ */
+.ac-msg[data-look="bubbles"]:not(.ac-msg--own)
+  .ac-msg__body
+  > :is(.ac-msg__text, .ag-rcg, .rq):has(+ :is(.ag-rcs, .ag-rcg, .rq, .ag-chgs)),
+.ac-msg[data-look="bubbles"]:not(.ac-msg--own)
+  .ac-msg__body
+  > .ag-rcs:has(+ :is(.ag-rcs, .ag-rcg, .rq, .ag-chgs))
+  > .ag-rc,
+.ac-msg[data-look="bubbles"]:not(.ac-msg--own)
+  .ac-msg__body
+  > .ag-chgs:has(+ :is(.ag-rcs, .ag-rcg, .rq, .ag-chgs))
+  > .ag-chg:last-child,
+.ac-msg[data-look="bubbles"]:not(.ac-msg--own) .ac-msg__body > .ag-chgs > .ag-chg:not(:last-child) {
+  border-bottom-left-radius: 6px;
+}
+.ac-msg[data-look="bubbles"]:not(.ac-msg--own)
+  .ac-msg__body
+  > :is(.ac-msg__text, .ag-rcs, .ag-rcg, .rq, .ag-chgs)
+  + .ag-rcs
+  > .ag-rc,
+.ac-msg[data-look="bubbles"]:not(.ac-msg--own)
+  .ac-msg__body
+  > :is(.ac-msg__text, .ag-rcs, .ag-rcg, .rq, .ag-chgs)
+  + :is(.ag-rcg, .rq),
+.ac-msg[data-look="bubbles"]:not(.ac-msg--own)
+  .ac-msg__body
+  > :is(.ac-msg__text, .ag-rcs, .ag-rcg, .rq, .ag-chgs)
+  + .ag-chgs
+  > .ag-chg:first-child,
+.ac-msg[data-look="bubbles"]:not(.ac-msg--own) .ac-msg__body > .ag-chgs > .ag-chg:not(:first-child) {
+  border-top-left-radius: 6px;
+}
+/* The last piece of a message whose turn goes on under it meets the next message's words. */
+.ac-msg[data-look="bubbles"]:is([data-run="start"], [data-run="mid"]):not(.ac-msg--own)
+  .ac-msg__body
+  > .ag-rcs:last-child
+  > .ag-rc,
+.ac-msg[data-look="bubbles"]:is([data-run="start"], [data-run="mid"]):not(.ac-msg--own)
+  .ac-msg__body
+  > :is(.ag-rcg, .rq):last-child,
+.ac-msg[data-look="bubbles"]:is([data-run="start"], [data-run="mid"]):not(.ac-msg--own)
+  .ac-msg__body
+  > .ag-chgs:last-child
+  > .ag-chg:last-child {
+  border-bottom-left-radius: 6px;
+}
+/* A message that opens with a card, under the turn's message before it, meets that message's last piece. */
+.ac-msg[data-look="bubbles"]:is([data-run="mid"], [data-run="end"]):not(.ac-msg--own)
+  .ac-msg__body
+  > :is(:first-child, .ac-visually-hidden + *):is(.ag-rcg, .rq),
+.ac-msg[data-look="bubbles"]:is([data-run="mid"], [data-run="end"]):not(.ac-msg--own)
+  .ac-msg__body
+  > :is(:first-child, .ac-visually-hidden + *):is(.ag-rcs, .ag-chgs)
+  > :first-child {
   border-top-left-radius: 6px;
 }
 /* Over a background, the bubbles' light shadow (chat-wallpaper.css). */
