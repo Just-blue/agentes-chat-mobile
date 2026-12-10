@@ -427,6 +427,9 @@ const APP_ONLY: Record<string, string> = {
   "POST /api/app/t/e": ANALYTICS,
   "POST /api/app/t/h": ANALYTICS,
   "POST /api/app/t/i": ANALYTICS,
+  "POST /api/app/t/r/init": ANALYTICS,
+  "POST /api/app/t/r/signals": ANALYTICS,
+  "POST /api/app/t/r/snapshot": ANALYTICS,
   // APPS_AND_TOKENS
   "POST /api/app/authorize/:req": APPS_AND_TOKENS,
   "DELETE /apps/:grantId": APPS_AND_TOKENS,
