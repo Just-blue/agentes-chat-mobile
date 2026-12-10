@@ -10308,7 +10308,7 @@
       "nobody": "Uruchomienia rozpoczęte przez wywołanie działają bez poczty, Vault i pamięci twórcy rutyny.",
       "trusted": "Wywołania pochodzą z własnych systemów twojego obszaru roboczego: uruchomienia, które rozpoczynają, działają z pocztą, Vault i pamięcią twórcy rutyny.",
       "trustedSwitch": "Pochodzi z naszego systemu",
-      "trustedSwitchHelp": "Włącz tylko wtedy, gdy ten adres wywołuje system zespołu (alert, wdrożenie). Wtedy rutyna uruchamia polecenia na komputerze tak jak inne.",
+      "trustedSwitchHelp": "Włącz tylko wtedy, gdy ten adres wywołuje system zespołu, na przykład alert albo wdrożenie. Wtedy rutyna uruchamia polecenia na komputerze tak jak przy innych uruchomieniach. Zostaw wyłączone, jeśli tekst może pochodzić od klientów lub z zewnątrz.",
       "trustedCreatorOnly": "Włączyć może tylko twórca rutyny.",
       "methods": "Akceptowane metody",
       "methodsHelp": "Adres odpowiada tylko na zaznaczone metody. Przy GET parametry zapytania w URL są danymi wywołania.",

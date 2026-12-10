@@ -23470,7 +23470,7 @@
     "value": "Comes from one of our systems"
   },
   "routines.webhook.trustedSwitchHelp": {
-    "value": "Turn it on only if what calls this address is your team's own system (an alert, a deploy). Then the routine runs commands on the computer like the others."
+    "value": "Turn it on only if what calls this address is your team's own system, like an alert or a deploy. Then the routine runs commands on the computer as it does on its other runs. Leave it off if the text may come from customers or from outside."
   },
   "routines.webhook.trustedCreatorOnly": {
     "value": "Only the routine's creator can turn it on."

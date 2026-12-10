@@ -10559,7 +10559,7 @@ export const en = {
       /** A switch on the address's settings: the workspace's own systems call it (an alert, a deploy). */
       trustedSwitch: "Comes from one of our systems",
       trustedSwitchHelp:
-        "Turn it on only if what calls this address is your team's own system (an alert, a deploy). Then the routine runs commands on the computer like the others.",
+        "Turn it on only if what calls this address is your team's own system, like an alert or a deploy. Then the routine runs commands on the computer as it does on its other runs. Leave it off if the text may come from customers or from outside.",
       /** Why the switch is off for everyone but the routine's creator. */
       trustedCreatorOnly: "Only the routine's creator can turn it on.",
       methods: "Accepted methods",

@@ -9332,7 +9332,7 @@
       "nobody": "Eksekusi yang dimulai oleh panggilan berjalan tanpa email, Vault, dan memori pembuat rutinitas.",
       "trusted": "Panggilan berasal dari sistem workspace-mu sendiri: eksekusi yang dimulainya berjalan dengan email, Vault, dan memori pembuat rutinitas.",
       "trustedSwitch": "Dari sistem kita sendiri",
-      "trustedSwitchHelp": "Nyalakan hanya jika yang memanggil alamat ini adalah sistem tim (peringatan, deploy). Dengan begitu rutinitas ini menjalankan perintah di komputer seperti yang lain.",
+      "trustedSwitchHelp": "Nyalakan hanya jika yang memanggil alamat ini adalah sistem tim, seperti peringatan atau deploy. Dengan begitu rutinitas ini menjalankan perintah di komputer seperti pada eksekusi lainnya. Biarkan mati jika teksnya bisa datang dari pelanggan atau pihak luar.",
       "trustedCreatorOnly": "Hanya pembuat rutinitas ini yang bisa menyalakannya.",
       "methods": "Metode yang diterima",
       "methodsHelp": "Alamat ini hanya menjawab metode yang dicentang. Dengan GET, parameter kueri URL menjadi data panggilan.",

@@ -9654,7 +9654,7 @@
       "nobody": "Durch einen Aufruf gestartete Ausführungen arbeiten ohne die E-Mails, den Vault und das Gedächtnis der Person, die die Routine erstellt hat.",
       "trusted": "Die Aufrufe kommen von den eigenen Systemen deines Workspace: Die von ihnen gestarteten Ausführungen arbeiten mit den E-Mails, dem Vault und dem Gedächtnis der Person, die die Routine erstellt hat.",
       "trustedSwitch": "Kommt von einem unserer Systeme",
-      "trustedSwitchHelp": "Schalte das nur ein, wenn ein System deines Teams diese Adresse aufruft (eine Warnung, ein Deploy). Dann führt die Routine Befehle auf dem Computer aus wie die anderen.",
+      "trustedSwitchHelp": "Schalte das nur ein, wenn ein System deines Teams diese Adresse aufruft, etwa eine Warnung oder ein Deploy. Dann führt die Routine Befehle auf dem Computer aus wie bei ihren anderen Ausführungen. Lass es aus, wenn der Text von Kunden oder von außen kommen kann.",
       "trustedCreatorOnly": "Nur wer die Routine erstellt hat, kann das einschalten.",
       "methods": "Akzeptierte Methoden",
       "methodsHelp": "Die Adresse antwortet nur auf die markierten Methoden. Bei GET sind die Query-Parameter der URL die Daten des Aufrufs.",

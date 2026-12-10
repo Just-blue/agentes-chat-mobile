@@ -9989,7 +9989,7 @@
       "nobody": "Les exécutions lancées par un appel fonctionnent sans les e-mails, le Vault ni la mémoire de la personne qui a créé la routine.",
       "trusted": "Les appels viennent des propres systèmes de votre espace de travail : les exécutions qu'ils lancent fonctionnent avec les e-mails, le Vault et la mémoire de la personne qui a créé la routine.",
       "trustedSwitch": "Vient d'un de nos systèmes",
-      "trustedSwitchHelp": "Activez-le seulement si ce qui appelle cette adresse est un système de l'équipe (une alerte, un déploiement). La routine exécute alors des commandes sur l'ordinateur comme les autres.",
+      "trustedSwitchHelp": "Activez-le seulement si ce qui appelle cette adresse est un système de l'équipe, comme une alerte ou un déploiement. La routine exécute alors des commandes sur l'ordinateur comme lors de ses autres exécutions. Laissez-le désactivé si le texte peut venir de clients ou de l'extérieur.",
       "trustedCreatorOnly": "Seule la personne qui a créé la routine peut l'activer.",
       "methods": "Méthodes acceptées",
       "methodsHelp": "L’adresse ne répond qu’aux méthodes cochées. Avec GET, les paramètres de l’URL sont les données de l’appel.",

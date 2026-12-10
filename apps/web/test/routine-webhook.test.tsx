@@ -281,6 +281,7 @@ describe("Rotinas: started by a webhook", () => {
     expect(toggle.getAttribute("aria-checked")).toBe("false");
     expect(toggle.hasAttribute("disabled")).toBe(false);
     expect(hintOf("Vem de um sistema nosso", page).text).toContain("Ligue só se quem chama este endereço");
+    expect(hintOf("Vem de um sistema nosso", page).text).toContain("Deixe desligado se o texto pode vir de clientes");
     await click(toggle);
     await settle(6);
     const update = state.calls.find((c) => c.method === "routines.update");
