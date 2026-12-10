@@ -4414,6 +4414,23 @@ export interface SecretRequest {
   username?: string | null;
   /** A verification code: how many digits (one box each). Never saved to the Vault. Null or absent otherwise. */
   codeDigits?: number | null;
+  /** Several logins and keys in one card, each answered into the Vault (`secrets.answerItem`). Absent for one secret. */
+  items?: SecretRequestItem[];
+}
+
+/** One of a request's `items`: what the card asks, step by step, and how the person answered it. */
+export interface SecretRequestItem {
+  name: string;
+  kind: "login" | "key";
+  label: string | null;
+  /** A login's site (`https://host`). */
+  site: string | null;
+  username: string | null;
+  purpose: string;
+  /** Where the person gets it (the provider's page). */
+  help: string | null;
+  /** `shared`: the Vault already shared it with the agent, so the card leaves it out. */
+  state: "saved" | "skipped" | "shared" | null;
 }
 
 /** A secret on an agent's computer, by name (the agent page). */

@@ -7,7 +7,7 @@
  * never kept. Saving the same login (same scope, website and username) or the same key name again replaces its value.
  */
 import { vaultRule, vaultRuleMatches } from "@agenteschat/adapters";
-import { and, type Database, eq, schema, sql } from "@agenteschat/db";
+import { and, type Database, type Executor, eq, gt, schema, sql } from "@agenteschat/db";
 import { recordAudit } from "../audit";
 import { UUID } from "../authority";
 import { ConflictError, NotFoundError, ValidationError } from "../errors";
@@ -20,7 +20,9 @@ import {
   type SecretRequestView,
   secretLabelOf,
   secretRequestView,
+  settleSeveral,
   settleWithVaultItem,
+  syncSecretMessage,
 } from "../secrets";
 import { grantedScopeKeys, isAllowed, toolAccess, VAULT_LIST_TOOL, VAULT_READ_SCOPE } from "../tools/scopes";
 import { cleanAccess, effectiveColumns, type ItemRow, runAccess, vaultPersonOfRun, viewerManages } from "./access";
@@ -112,7 +114,7 @@ export interface SecretRequestSaved {
   username: string | null;
 }
 
-const offerable = (row: SecretRequestRow) => !row.codeDigits && row.targetKind !== "file";
+const offerable = (row: SecretRequestRow) => !row.codeDigits && row.targetKind !== "file" && !row.items;
 
 /** What the person asked already keeps in the Vault that answers the request, for them to share in one press. */
 export async function savedForSecretRequest(
@@ -213,6 +215,7 @@ export async function saveSecretRequestToVault(
   if (request.status !== "delivered") throw new ConflictError("Send it first", "vault.request_not_delivered");
   if (request.codeDigits !== null) throw notSavable("A one-time code isn't kept");
   if (request.targetKind === "file") throw notSavable("A file isn't kept in the Vault");
+  if (request.items) throw notSavable("Its items were kept as they were answered");
 
   const scope = cleanScope(input.scope);
   if (scope === "team" && !viewer.manages) throw teamNeedsPermission();
@@ -255,6 +258,33 @@ export async function saveSecretRequestToVault(
     };
   }
   const kind = login ? "login" : "key";
+  const row = await keepInVault(deps, { orgId, userId, requestId, scope, kind, fields, value, existing, access });
+  return itemView(deps, row, undefined, viewer);
+}
+
+type KeepInput = {
+  orgId: string;
+  userId: string;
+  requestId: string;
+  scope: "personal" | "team";
+  kind: "login" | "key";
+  fields: SavedFields;
+  value: string;
+  existing: typeof vaultItems.$inferSelect | undefined;
+  access: Awaited<ReturnType<typeof cleanAccess>>;
+};
+
+/**
+ * A value a request's card sent, sealed into the Vault: a new item, or the same login or key name's new value, with the
+ * picked agents added. `also` runs in the same transaction: when it throws, nothing is kept.
+ */
+async function keepInVault(
+  deps: VaultDeps,
+  { orgId, userId, requestId, scope, kind, fields, value, existing, access }: KeepInput,
+  also?: (tx: Executor, itemId: string) => Promise<void>,
+) {
+  const { db } = deps;
+  const ownerUserId = scope === "personal" ? userId : null;
   const keyHint = kind === "key" ? keyHintOf(value) : null;
   const now = vaultNow(deps);
 
@@ -285,10 +315,11 @@ export async function saveSecretRequestToVault(
         target: { type: "vault_item", id: item.id },
         details: { kind, title: updated.title, scope, fields: ["secret"], requestId },
       });
+      await also?.(tx, item.id);
       return updated;
     });
     await publishVaultChanged(deps.pubsub, orgId);
-    return itemView(deps, row, undefined, viewer);
+    return row;
   }
 
   await assertRoom(db, orgId);
@@ -319,8 +350,114 @@ export async function saveSecretRequestToVault(
       target: { type: "vault_item", id },
       details: { kind, title: created.title, scope, requestId },
     });
+    await also?.(tx, id);
     return created;
   });
   await publishVaultChanged(deps.pubsub, orgId);
-  return itemView(deps, row, undefined, viewer);
+  return row;
+}
+
+/** Thrown inside a transaction when the request closed meanwhile: its refusal is read once the transaction is over. */
+const CLOSED = new Error("secret request closed");
+
+/** What the person did with one of a request's items: kept its value (and a login's username), or skipped it. */
+export interface SecretItemAnswer {
+  value?: string;
+  username?: string;
+  skip?: boolean;
+}
+
+/**
+ * One step of a card that asks for several logins and keys (`request_secret` with `items`): the value is sealed into the
+ * Vault as the person's own, shared with the agent that asked, or the item is skipped. Once every item is answered the
+ * request closes and its run goes on. An item already answered is left as it is.
+ */
+export async function answerSecretItem(
+  deps: VaultDeps,
+  userId: string,
+  orgId: string,
+  requestId: string,
+  index: number,
+  answer: SecretItemAnswer,
+): Promise<SecretRequestView> {
+  const { db } = deps;
+  const row = await loadForRequester(db, userId, orgId, requestId);
+  const asked = row.items?.[index];
+  if (!asked) throw new NotFoundError("Not found", "vault.not_found");
+  if (secretRequestView(row).status !== "pending") throw await closedNow(db, row);
+  if (asked.state) return secretRequestView(row);
+
+  // In the transaction that keeps the value: the item is marked answered while the request is still open, else nothing
+  // is kept. The last answer closes the request.
+  const mark = async (tx: Executor, itemId: string | null) => {
+    const patch = JSON.stringify({ state: itemId ? "saved" : "skipped", itemId });
+    const [marked] = await tx
+      .update(secretRequests)
+      .set({
+        items: sql`jsonb_set(${secretRequests.items}, ${`{${index}}`}::text[], (${secretRequests.items} -> ${index}::int) || ${patch}::jsonb)`,
+      })
+      .where(
+        and(
+          eq(secretRequests.id, row.id),
+          eq(secretRequests.status, "pending"),
+          gt(secretRequests.expiresAt, sql`now()`),
+          sql`${secretRequests.items} -> ${index}::int ->> 'state' is null`,
+        ),
+      )
+      .returning();
+    if (!marked) throw CLOSED;
+    const settled = marked.items?.every((item) => item.state) ? await settleSeveral(tx, marked) : null;
+    if (!settled) await syncSecretMessage(tx, marked);
+    return settled ?? marked;
+  };
+
+  let done: SecretRequestRow | undefined;
+  try {
+    if (answer.skip) {
+      done = await db.transaction((tx) => mark(tx, null));
+    } else {
+      await vaultViewer(db, userId, orgId);
+      const access = await cleanAccess(db, orgId, "personal", {
+        everyone: false,
+        roleIds: [],
+        userIds: [],
+        allAgents: false,
+        agentIds: [row.agentId],
+      });
+      let fields: SavedFields;
+      let value: string;
+      let existing: typeof vaultItems.$inferSelect | undefined;
+      if (asked.kind === "login") {
+        const website = cleanWebsite(asked.site);
+        const chosen = answer.username !== undefined ? answer.username : asked.username;
+        const username = cleanText(chosen, VAULT_LIMITS.username, "username") || null;
+        value = cleanSecret(answer.value, "login");
+        existing = await sameLogin(db, orgId, userId, website, username);
+        fields = { title: new URL(website).host, description: "", website, username, keyName: null };
+      } else {
+        value = cleanSecret(answer.value, "key");
+        existing = await keyWithName(db, orgId, userId, asked.name);
+        fields = {
+          title: secretLabelOf(asked).slice(0, VAULT_LIMITS.title),
+          description: asked.purpose.slice(0, VAULT_LIMITS.description),
+          website: null,
+          username: null,
+          keyName: asked.name,
+        };
+      }
+      await keepInVault(
+        deps,
+        { orgId, userId, requestId, scope: "personal", kind: asked.kind, fields, value, existing, access },
+        async (tx, itemId) => {
+          done = await mark(tx, itemId);
+        },
+      );
+    }
+  } catch (error) {
+    if (error === CLOSED) throw await closedNow(db, row);
+    throw error;
+  }
+  if (!done) throw await closedNow(db, row);
+  await publishSecret(deps, done, "secret.updated");
+  return secretRequestView(done);
 }

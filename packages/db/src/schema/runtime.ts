@@ -1152,6 +1152,24 @@ export const secretRequestStatusEnum = pgEnum("secret_request_status", [
  * computer, which keeps the private key) and we only relay the box. No column
  * holds the value or the box, on purpose.
  */
+/** One of a request's `items`: what is asked, and how the person answered it. */
+export interface SecretRequestItem {
+  /** The agent's name for it: a key's variable name (`STRIPE_API_KEY`), a login's handle. */
+  name: string;
+  kind: "login" | "key";
+  label: string | null;
+  /** A login's site (`https://host`). */
+  site: string | null;
+  username: string | null;
+  purpose: string;
+  /** Where the person gets it (a provider's API keys page). */
+  help: string | null;
+  /** `saved` by the person on the card, `skipped` by them, `shared`: the Vault already shared it with the agent. */
+  state: "saved" | "skipped" | "shared" | null;
+  /** The Vault item that answered it. */
+  itemId: string | null;
+}
+
 export const secretRequests = pgTable(
   "secret_requests",
   {
@@ -1197,6 +1215,11 @@ export const secretRequests = pgTable(
     vaultItemId: uuid(),
     /** A one-time code typed into this many boxes (ADR 0144); null unless the request is for a code. Never saved. */
     codeDigits: smallint(),
+    /**
+     * Several logins and keys asked in one card, each kept in the Vault for the agent as the person answers it; null for a
+     * single secret for the computer. Never a value.
+     */
+    items: jsonb().$type<SecretRequestItem[]>(),
     /** The computer's public key for this request (raw P-256, base64). */
     publicKey: text().notNull(),
     status: secretRequestStatusEnum().notNull().default("pending"),

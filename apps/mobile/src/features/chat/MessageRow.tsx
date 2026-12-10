@@ -207,6 +207,7 @@ import { useRowEnv } from "./row-env";
 import { useCachedReactions, useRowReactionToggle } from "./row-reactions";
 import { rowMentionsMe, rowTalkOf, rowWideOf, rowWordsOf } from "./row-text";
 import { SecretCard } from "./SecretCard";
+import { SecretItemsCard } from "./SecretItemsCard";
 import { SelectingWords } from "./SelectingWords";
 import { ModelStandInLine, SpeedFallbackLine, SpilledLine, StopPill } from "./StoppedLine";
 import { useSelectingThis } from "./selecting";
@@ -1310,7 +1311,11 @@ function RowBody({
                     asker={helping ? (agent?.name ?? name) : undefined}
                   />
                 ) : null}
-                {secret ? <SecretCard key={`${secret.id}:${secret.status}`} request={secret} /> : null}
+                {secret?.items ? (
+                  <SecretItemsCard key={`${secret.id}:${secret.status}`} request={secret} />
+                ) : secret ? (
+                  <SecretCard key={`${secret.id}:${secret.status}`} request={secret} />
+                ) : null}
                 {missionDecision}
                 {foot}
               </RowParts>

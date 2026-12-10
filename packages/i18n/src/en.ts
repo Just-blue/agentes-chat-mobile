@@ -6011,6 +6011,21 @@ export const en = {
     changed: "This request changed while you answered. Nothing was sent. Send it again.",
     empty: "Type the value.",
     tooLarge: "Too large (16 KB at most).",
+    /** A card that asks for several logins and keys, one a step, each kept in the person's Vault as it's saved. */
+    items: {
+      step: "{{n}} of {{total}}",
+      save: "Save",
+      next: "Next",
+      skip: "Skip",
+      back: "Back",
+      stop: "Stop here",
+      help: "How to get it",
+      keyPlaceholder: "Paste the key",
+      where: "Kept in your Vault, only for {{agent}}.",
+      saved: "Saved in your Vault.",
+      skipped: "Skipped.",
+      kept: "{{saved}} of {{total}} saved in your Vault for {{agent}}",
+    },
   },
   agentSecrets: {
     title: "Secrets",

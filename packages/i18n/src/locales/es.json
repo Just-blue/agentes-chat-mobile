@@ -5492,7 +5492,21 @@
     "failed": "No se pudo entregar. Envíalo de nuevo. Si vuelve a fallar, pide a {{agent}} que lo solicite otra vez.",
     "changed": "Esta solicitud cambió mientras respondías. No se envió nada. Envíala de nuevo.",
     "empty": "Escribe el valor.",
-    "tooLarge": "Demasiado grande (16 KB como máximo)."
+    "tooLarge": "Demasiado grande (16 KB como máximo).",
+    "items": {
+      "step": "{{n}} de {{total}}",
+      "save": "Guardar",
+      "next": "Siguiente",
+      "skip": "Omitir",
+      "back": "Atrás",
+      "stop": "Parar aquí",
+      "help": "Cómo conseguirlo",
+      "keyPlaceholder": "Pega la clave",
+      "where": "Queda en tu Vault, solo para {{agent}}.",
+      "saved": "Guardado en tu Vault.",
+      "skipped": "Omitido.",
+      "kept": "{{saved}} de {{total}} guardados en tu Vault para {{agent}}"
+    }
   },
   "agentSecrets": {
     "title": "Secretos",

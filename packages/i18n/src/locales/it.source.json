@@ -13098,6 +13098,42 @@
   "secret.tooLarge": {
     "value": "Too large (16 KB at most)."
   },
+  "secret.items.step": {
+    "value": "{{n}} of {{total}}"
+  },
+  "secret.items.save": {
+    "value": "Save"
+  },
+  "secret.items.next": {
+    "value": "Next"
+  },
+  "secret.items.skip": {
+    "value": "Skip"
+  },
+  "secret.items.back": {
+    "value": "Back"
+  },
+  "secret.items.stop": {
+    "value": "Stop here"
+  },
+  "secret.items.help": {
+    "value": "How to get it"
+  },
+  "secret.items.keyPlaceholder": {
+    "value": "Paste the key"
+  },
+  "secret.items.where": {
+    "value": "Kept in your Vault, only for {{agent}}."
+  },
+  "secret.items.saved": {
+    "value": "Saved in your Vault."
+  },
+  "secret.items.skipped": {
+    "value": "Skipped."
+  },
+  "secret.items.kept": {
+    "value": "{{saved}} of {{total}} saved in your Vault for {{agent}}"
+  },
   "agentSecrets.title": {
     "value": "Secrets"
   },

@@ -5125,7 +5125,21 @@
     "failed": "无法送达。请再发送一次。如果仍然失败，请让 {{agent}} 重新发起请求。",
     "changed": "你回复时此请求已更改。未发送任何内容。请重新发送。",
     "empty": "请输入值。",
-    "tooLarge": "太大了（最多 16 KB）。"
+    "tooLarge": "太大了（最多 16 KB）。",
+    "items": {
+      "step": "第 {{n}} 项，共 {{total}} 项",
+      "save": "保存",
+      "next": "下一步",
+      "skip": "跳过",
+      "back": "返回",
+      "stop": "到此为止",
+      "help": "如何获取",
+      "keyPlaceholder": "粘贴密钥",
+      "where": "保存在你的 Vault 中，仅供 {{agent}} 使用。",
+      "saved": "已保存到你的 Vault。",
+      "skipped": "已跳过。",
+      "kept": "已为 {{agent}} 在你的 Vault 中保存 {{saved}} 项，共 {{total}} 项"
+    }
   },
   "agentSecrets": {
     "title": "机密信息",

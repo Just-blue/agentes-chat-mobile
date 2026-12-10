@@ -598,6 +598,8 @@ const KNOWN = {
   // What an invite card names (a role) moved since: the server rewrote the card, so a refresh shows it as it is.
   "action_card.changed": "errors.said.changed",
   "agent.mail_loss_changed": "errors.said.changed",
+  // A card for several items, sent as one by an app that predates them.
+  "secret.several": "errors.said.changed",
   "mission.plan_conflict": "errors.said.changed",
   "run.state_changed": "errors.said.changed",
   "action.changed_since": "errors.said.tooLateUndo",

@@ -1916,6 +1916,13 @@ export interface ApiClient {
      * code), 403 `vault.team_needs_permission`. Optional so older fakes type-check.
      */
     saveToVault?(orgId: string, requestId: string, input: SecretToVaultInput): Promise<VaultItem>;
+    /** One of a request's `items`: kept in the Vault as the person's own, for the agent that asked, or skipped. */
+    answerItem?(
+      orgId: string,
+      requestId: string,
+      index: number,
+      input: { value: string; username?: string } | { skip: true },
+    ): Promise<SecretRequest>;
   };
   issues: {
     /** `projectId`: only that project's tasks, or `none` for the ones with no project. */

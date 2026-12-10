@@ -41,6 +41,8 @@ export {
   vaultRefusalOutput,
 } from "./refusals";
 export {
+  answerSecretItem,
+  type SecretItemAnswer,
   type SecretRequestSaved,
   savedForSecretRequest,
   saveSecretRequestToVault,

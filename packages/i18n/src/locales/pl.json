@@ -5676,7 +5676,21 @@
     "failed": "Nie udało się dostarczyć. Wyślij ponownie. Jeśli znowu się nie uda, poproś agenta {{agent}}, żeby poprosił o to jeszcze raz.",
     "changed": "Ta prośba zmieniła się w trakcie odpowiedzi. Nic nie wysłano. Wyślij ponownie.",
     "empty": "Wpisz wartość.",
-    "tooLarge": "Za duże (maksymalnie 16 KB)."
+    "tooLarge": "Za duże (maksymalnie 16 KB).",
+    "items": {
+      "step": "{{n}} z {{total}}",
+      "save": "Zapisz",
+      "next": "Dalej",
+      "skip": "Pomiń",
+      "back": "Wstecz",
+      "stop": "Zakończ tutaj",
+      "help": "Jak to zdobyć",
+      "keyPlaceholder": "Wklej klucz",
+      "where": "Zostaje w Twoim Vault, tylko dla {{agent}}.",
+      "saved": "Zapisano w Twoim Vault.",
+      "skipped": "Pominięto.",
+      "kept": "Zapisano {{saved}} z {{total}} w Twoim Vault dla {{agent}}"
+    }
   },
   "agentSecrets": {
     "title": "Sekrety",

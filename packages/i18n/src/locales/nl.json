@@ -5329,7 +5329,21 @@
     "failed": "Kon het niet leveren. Stuur het opnieuw. Lukt het weer niet, vraag {{agent}} dan om het opnieuw aan te vragen.",
     "changed": "Dit verzoek is gewijzigd terwijl je antwoordde. Er is niets verzonden. Stuur het opnieuw.",
     "empty": "Typ de waarde.",
-    "tooLarge": "Te groot (maximaal 16 KB)."
+    "tooLarge": "Te groot (maximaal 16 KB).",
+    "items": {
+      "step": "{{n}} van {{total}}",
+      "save": "Opslaan",
+      "next": "Volgende",
+      "skip": "Overslaan",
+      "back": "Terug",
+      "stop": "Hier stoppen",
+      "help": "Zo krijg je het",
+      "keyPlaceholder": "Plak de sleutel",
+      "where": "Blijft in je Vault, alleen voor {{agent}}.",
+      "saved": "Opgeslagen in je Vault.",
+      "skipped": "Overgeslagen.",
+      "kept": "{{saved}} van {{total}} opgeslagen in je Vault voor {{agent}}"
+    }
   },
   "agentSecrets": {
     "title": "Geheimen",

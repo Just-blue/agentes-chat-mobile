@@ -2358,6 +2358,8 @@ export function createHttpApi(options: TransportOptions = {}): HttpApi {
         ),
       saveToVault: (orgId, requestId, input) =>
         request<VaultItem>(`${org(orgId)}/secret-requests/${enc(requestId)}/vault`, { json: input }),
+      answerItem: (orgId, requestId, index, input) =>
+        request<SecretRequest>(`${org(orgId)}/secret-requests/${enc(requestId)}/items/${index}`, { json: input }),
     },
     proposals: {
       list: async (orgId, filter) =>

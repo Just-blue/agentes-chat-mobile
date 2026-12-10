@@ -5143,7 +5143,21 @@
     "failed": "Tidak bisa dikirim. Kirim lagi. Kalau masih gagal, minta {{agent}} memintanya lagi.",
     "changed": "Permintaan ini berubah saat kamu menjawab. Tidak ada yang terkirim. Kirim lagi.",
     "empty": "Ketik nilainya.",
-    "tooLarge": "Terlalu besar (maks. 16 KB)."
+    "tooLarge": "Terlalu besar (maks. 16 KB).",
+    "items": {
+      "step": "{{n}} dari {{total}}",
+      "save": "Simpan",
+      "next": "Berikutnya",
+      "skip": "Lewati",
+      "back": "Kembali",
+      "stop": "Berhenti di sini",
+      "help": "Cara mendapatkannya",
+      "keyPlaceholder": "Tempel kuncinya",
+      "where": "Disimpan di Vault kamu, hanya untuk {{agent}}.",
+      "saved": "Tersimpan di Vault kamu.",
+      "skipped": "Dilewati.",
+      "kept": "{{saved}} dari {{total}} tersimpan di Vault kamu untuk {{agent}}"
+    }
   },
   "agentSecrets": {
     "title": "Rahasia",

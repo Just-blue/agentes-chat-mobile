@@ -692,6 +692,7 @@ const APP_ONLY: Record<string, string> = {
   "POST /secret-requests/:requestId/decline": GAP_STEP,
   "POST /secret-requests/:requestId/share": GAP_STEP,
   "POST /secret-requests/:requestId/vault": GAP_STEP,
+  "POST /secret-requests/:requestId/items/:index": GAP_STEP,
   "POST /surface-link/code": GAP_STEP,
   "POST /team/channel-move": GAP_STEP,
   "POST /unread-threads/read": GAP_STEP,

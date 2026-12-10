@@ -5301,7 +5301,21 @@
     "failed": "İletilemedi. Yeniden gönder. Yine olmazsa {{agent}} ajanından bunu yeniden istemesini iste.",
     "changed": "Bu istek sen yanıtlarken değişti. Hiçbir şey gönderilmedi. Yeniden gönder.",
     "empty": "Değeri yazın.",
-    "tooLarge": "Çok büyük (en fazla 16 KB)."
+    "tooLarge": "Çok büyük (en fazla 16 KB).",
+    "items": {
+      "step": "{{n}} / {{total}}",
+      "save": "Kaydet",
+      "next": "İleri",
+      "skip": "Atla",
+      "back": "Geri",
+      "stop": "Burada dur",
+      "help": "Nasıl alınır",
+      "keyPlaceholder": "Anahtarı yapıştır",
+      "where": "Vault'unda kalır, yalnızca {{agent}} için.",
+      "saved": "Vault'una kaydedildi.",
+      "skipped": "Atlandı.",
+      "kept": "{{total}} öğeden {{saved}} tanesi {{agent}} için Vault'una kaydedildi"
+    }
   },
   "agentSecrets": {
     "title": "Gizli bilgiler",

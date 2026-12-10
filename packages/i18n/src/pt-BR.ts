@@ -5766,6 +5766,21 @@ export const ptBR = {
     changed: "Este pedido mudou enquanto você respondia. Nada foi enviado. Envie de novo.",
     empty: "Digite o valor.",
     tooLarge: "Grande demais (máximo de 16 KB).",
+    /** A card that asks for several logins and keys, one a step, each kept in the person's Vault as it's saved. */
+    items: {
+      step: "{{n}} de {{total}}",
+      save: "Salvar",
+      next: "Próximo",
+      skip: "Pular",
+      back: "Voltar",
+      stop: "Parar aqui",
+      help: "Como conseguir",
+      keyPlaceholder: "Cole a chave",
+      where: "Fica no seu Cofre, só para {{agent}}.",
+      saved: "Salvo no seu Cofre.",
+      skipped: "Pulado.",
+      kept: "{{saved}} de {{total}} salvos no seu Cofre para {{agent}}",
+    },
   },
   agentSecrets: {
     title: "Segredos",

@@ -15,6 +15,7 @@ import {
 import { and, eq, schema } from "@agenteschat/db";
 import {
   ASK_PERSON_TOOL,
+  answerSecretItem,
   caches,
   cancelSecretRequests,
   connectVaultSource,
@@ -26,6 +27,7 @@ import {
   createSandboxToolSource,
   createVaultItem,
   createVaultToolSource,
+  declineSecret,
   deliverSecret,
   executeRoutineRun,
   fireRoutineEvent,
@@ -48,6 +50,7 @@ import {
   receiveRoutineHook,
   releaseVaultKeys,
   runnerFailureText,
+  saveSecretRequestToVault,
   secretLabelOf,
   secretRequestView,
   secretResult,
@@ -822,6 +825,120 @@ test("request_secret carries a username and a code to the card", async () => {
   });
   expect(short?.type === "result" && short.output.isError).toBe(true);
 });
+
+test("request_secret with items: one card walks through them, each kept in the Vault for the agent", async () => {
+  const v = await vaultSetup();
+  const ana = await v.runFor(f.owner.id);
+  const input = {
+    purpose: "To move the servers",
+    items: [
+      // The Vault already shares this one with Dev: the card leaves it out.
+      { name: "ACME_LOGIN", kind: "login", site: "https://acme.example/login", purpose: "The panel" },
+      {
+        name: "HOSTCO_LOGIN",
+        kind: "login",
+        label: "Hostco panel",
+        site: "https://hostco.example/login",
+        purpose: "Its servers",
+      },
+      { name: "CLOUDY_APP_KEY", kind: "key", purpose: "the cloud API", help: "https://cloudy.example/createApp" },
+      { name: "CLOUDY_APP_SECRET", kind: "key", purpose: "the cloud API" },
+    ],
+  };
+  const ask = () => f.tools?.invoke(ana, { toolUseId: `tu_${crypto.randomUUID()}`, name: "request_secret", input });
+  const first = await ask();
+  if (first?.type !== "secret") throw new Error(`not waiting: ${JSON.stringify(first)}`);
+  const id = first.requestId;
+  // Asked again while open: the same card, waited on again.
+  const again = await ask();
+  expect(again?.type === "secret" && again.requestId).toBe(id);
+
+  const row = await requestRow(id);
+  expect(row.items?.map((i) => i.state)).toEqual(["shared", null, null, null]);
+  expect(row.items?.[0]?.itemId).toBe(v.items.login.id);
+  expect(row.label).toBe("acme.example, Hostco panel, Cloudy app key, Cloudy app secret");
+  const view = secretRequestView(row);
+  expect(view.items?.[2]).toMatchObject({ kind: "key", help: "https://cloudy.example/createApp", state: null });
+  expect(JSON.stringify(view)).not.toContain(v.items.login.id);
+
+  // Only the person asked answers; one item at a time, and the request stays open until each is answered.
+  await expect(answerSecretItem(v.vault, v.bruno.id, f.org.id, id, 1, { value: "nope" })).rejects.toThrow();
+  const one = await answerSecretItem(v.vault, f.owner.id, f.org.id, id, 1, {
+    value: "hostco-Pa55-word",
+    username: "ana@hostco.example",
+  });
+  expect(one.status).toBe("pending");
+  expect(one.items?.[1]?.state).toBe("saved");
+  expect((await answerSecretItem(v.vault, f.owner.id, f.org.id, id, 2, { skip: true })).status).toBe("pending");
+  const last = await answerSecretItem(v.vault, f.owner.id, f.org.id, id, 3, { value: "cloudy-secret-0123456789" });
+  expect(last.status).toBe("delivered");
+  await expect(answerSecretItem(v.vault, f.owner.id, f.org.id, id, 2, { value: "late" })).rejects.toThrow();
+
+  // Kept as Ana's own, shared with Dev; the skipped key isn't kept at all.
+  const kept = await f.db.select().from(schema.vaultItems).where(eq(schema.vaultItems.ownerUserId, f.owner.id));
+  const hostco = kept.find((i) => i.website === "https://hostco.example");
+  const secret = kept.find((i) => i.keyName === "CLOUDY_APP_SECRET");
+  expect(hostco).toMatchObject({ kind: "login", username: "ana@hostco.example", agentIds: [f.agent.id] });
+  expect(secret).toMatchObject({ kind: "key", agentIds: [f.agent.id] });
+  expect(kept.some((i) => i.keyName === "CLOUDY_APP_KEY")).toBe(false);
+  if (!hostco || !secret) throw new Error("not kept");
+  expect(await savedValue(v, hostco.id)).toBe("hostco-Pa55-word");
+  expect(await savedValue(v, secret.id)).toBe("cloudy-secret-0123456789");
+
+  // The agent hears each one's outcome, never a value, and its run goes on.
+  const told = secretResult(await requestRow(id)).content;
+  expect(told).toContain(`ACME_LOGIN: login ${v.items.login.id} for acme.example`);
+  expect(told).toContain(`HOSTCO_LOGIN: login ${hostco.id} for hostco.example`);
+  expect(told).toContain("CLOUDY_APP_KEY: skipped");
+  expect(told).toContain("CLOUDY_APP_SECRET: a key in the Vault");
+  expect(told).not.toContain("cloudy-secret-0123456789");
+  const [resume] = await f.db
+    .select()
+    .from(schema.outbox)
+    .where(eq(schema.outbox.dedupeKey, `agent_run.execute:${ana.runId}:secret:${id}`));
+  expect(resume).toBeDefined();
+  // And can use what was kept: the Vault lists it for this person's runs.
+  expect((await v.call(await v.runFor(f.owner.id), "vault_list", {})).content).toContain("hostco.example");
+}, 60_000);
+
+test("request_secret with items: what it refuses, and a card stopped half way", async () => {
+  const v = await vaultSetup();
+  const ana = await v.runFor(f.owner.id);
+  const ask = (items: Record<string, unknown>[]) =>
+    f.tools?.invoke(ana, {
+      toolUseId: `tu_${crypto.randomUUID()}`,
+      name: "request_secret",
+      input: { purpose: "Setup", items },
+    });
+  const key = (name: string) => ({ name, kind: "key", purpose: "The API" });
+  const refused = async (items: Record<string, unknown>[]) => {
+    const r = await ask(items);
+    return r?.type === "result" && r.output.isError ? r.output.content : null;
+  };
+  expect(await refused([key("ONE_KEY")])).toBeTruthy();
+  expect(await refused([key("SAME_KEY"), key("SAME_KEY")])).toContain("asked twice");
+  expect(await refused([key("A_KEY"), { name: "PANEL", kind: "login", purpose: "x" }])).toContain("`site`");
+  expect(await refused([key("A_KEY"), { ...key("B_KEY"), help: "not a link" }])).toContain("`help`");
+
+  const asked = await ask([key("FIRST_KEY"), key("SECOND_KEY"), key("THIRD_KEY")]);
+  if (asked?.type !== "secret") throw new Error("not waiting");
+  await answerSecretItem(v.vault, f.owner.id, f.org.id, asked.requestId, 0, { value: "first-key-0123456789" });
+  const declined = await declineSecret({ db: f.db, pubsub: f.pubsub }, f.owner.id, f.org.id, asked.requestId);
+  expect(declined.status).toBe("declined");
+  const told = secretResult(await requestRow(asked.requestId)).content;
+  expect(told).toContain("stopped before the end");
+  expect(told).toContain("FIRST_KEY: a key in the Vault");
+  expect(told).toContain("SECOND_KEY: not given");
+  // Its items were kept as answered: the single card's "Save to the Vault" refuses it.
+  await expect(
+    saveSecretRequestToVault(v.vault, f.owner.id, f.org.id, asked.requestId, {
+      value: "x",
+      scope: "personal",
+      allAgents: false,
+      agentIds: [],
+    }),
+  ).rejects.toThrow();
+}, 60_000);
 
 test("the Vault's tools: reading is a read, editing contacts is an internal change a routine may make", () => {
   expect(toolKind({ name: "vault_list", scope: "vault:read", connectionId: null }).kind).toBe("read");

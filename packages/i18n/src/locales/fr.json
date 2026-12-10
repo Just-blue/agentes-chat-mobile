@@ -5501,7 +5501,21 @@
     "failed": "Impossible de le transmettre. Renvoyez-le. Si ça échoue encore, demandez à {{agent}} de refaire la demande.",
     "changed": "Cette demande a changé pendant que vous répondiez. Rien n'a été envoyé. Renvoyez-la.",
     "empty": "Saisissez la valeur.",
-    "tooLarge": "Trop volumineux (16 Ko maximum)."
+    "tooLarge": "Trop volumineux (16 Ko maximum).",
+    "items": {
+      "step": "{{n}} sur {{total}}",
+      "save": "Enregistrer",
+      "next": "Suivant",
+      "skip": "Passer",
+      "back": "Retour",
+      "stop": "Arrêter ici",
+      "help": "Comment l’obtenir",
+      "keyPlaceholder": "Collez la clé",
+      "where": "Gardé dans votre Vault, seulement pour {{agent}}.",
+      "saved": "Enregistré dans votre Vault.",
+      "skipped": "Passé.",
+      "kept": "{{saved}} sur {{total}} enregistrés dans votre Vault pour {{agent}}"
+    }
   },
   "agentSecrets": {
     "title": "Secrets",

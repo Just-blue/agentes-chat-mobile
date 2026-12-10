@@ -265,7 +265,8 @@ async function secretSubject(
     .select()
     .from(secretRequests)
     .where(and(eq(secretRequests.orgId, grant.orgId), eq(secretRequests.id, grant.targetId)));
-  if (!row || row.requestedForUserId !== grant.userId || secretRequestView(row).status !== "pending")
+  // A card for several items is answered in the app: this page takes one value.
+  if (!row || row.items || row.requestedForUserId !== grant.userId || secretRequestView(row).status !== "pending")
     throw new NotFoundError();
   return { kind: "secret", title: secretLabelOf(row), requestId: row.id };
 }

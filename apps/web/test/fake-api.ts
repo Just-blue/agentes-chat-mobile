@@ -4865,6 +4865,22 @@ export function createFakeHttpApi(state: FakeState): Omit<HttpApi, FakedParts> {
         Object.assign(r, { status: "declined", publicKey: null });
         return structuredClone(r);
       },
+      // A card for several items: each is kept or skipped once; the last answer closes it, as on the server.
+      answerItem: async (orgId, requestId, index, input) => {
+        log("secrets.answerItem", orgId, requestId, index, input);
+        const msg = state.messages.find((m) => (m.meta?.secretRequest as SecretRequest | undefined)?.id === requestId);
+        const r = msg?.meta?.secretRequest as SecretRequest | undefined;
+        const item = r?.items?.[index];
+        if (!r || !item || r.requestedForUserId !== state.me?.user.id)
+          throw new ApiError(404, "not_found", "Secret request not found");
+        if (r.status !== "pending") throw new ApiError(409, "conflict", "This request was already answered or expired");
+        item.state ??= "skip" in input ? "skipped" : "saved";
+        if (r.items?.every((i) => i.state)) {
+          const kept = r.items.some((i) => i.state === "saved" || i.state === "shared");
+          Object.assign(r, { status: kept ? "delivered" : "declined", deliveredAt: new Date().toISOString() });
+        }
+        return structuredClone(r);
+      },
       list: async (orgId, agentId) => {
         log("secrets.list", orgId, agentId);
         return structuredClone(state.agentSecrets?.[agentId] ?? []);

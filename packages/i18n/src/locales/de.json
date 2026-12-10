@@ -5332,7 +5332,21 @@
     "failed": "Konnte es nicht übermitteln. Sende es noch einmal. Klappt es wieder nicht, bitte {{agent}}, es neu anzufragen.",
     "changed": "Diese Anfrage hat sich geändert, während du geantwortet hast. Nichts wurde gesendet. Sende sie noch einmal.",
     "empty": "Gib den Wert ein.",
-    "tooLarge": "Zu groß (höchstens 16 KB)."
+    "tooLarge": "Zu groß (höchstens 16 KB).",
+    "items": {
+      "step": "{{n}} von {{total}}",
+      "save": "Speichern",
+      "next": "Weiter",
+      "skip": "Überspringen",
+      "back": "Zurück",
+      "stop": "Hier aufhören",
+      "help": "So bekommst du es",
+      "keyPlaceholder": "Schlüssel einfügen",
+      "where": "Bleibt in deinem Vault, nur für {{agent}}.",
+      "saved": "In deinem Vault gespeichert.",
+      "skipped": "Übersprungen.",
+      "kept": "{{saved}} von {{total}} in deinem Vault für {{agent}} gespeichert"
+    }
   },
   "agentSecrets": {
     "title": "Secrets",

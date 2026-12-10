@@ -5505,7 +5505,21 @@
     "failed": "Non è stato possibile consegnarlo. Invialo di nuovo. Se non va ancora, chiedi a {{agent}} di richiederlo.",
     "changed": "Questa richiesta è cambiata mentre rispondevi. Non è stato inviato nulla. Inviala di nuovo.",
     "empty": "Scrivi il valore.",
-    "tooLarge": "Troppo grande (massimo 16 KB)."
+    "tooLarge": "Troppo grande (massimo 16 KB).",
+    "items": {
+      "step": "{{n}} di {{total}}",
+      "save": "Salva",
+      "next": "Avanti",
+      "skip": "Salta",
+      "back": "Indietro",
+      "stop": "Fermati qui",
+      "help": "Come ottenerla",
+      "keyPlaceholder": "Incolla la chiave",
+      "where": "Resta nel tuo Vault, solo per {{agent}}.",
+      "saved": "Salvato nel tuo Vault.",
+      "skipped": "Saltato.",
+      "kept": "{{saved}} di {{total}} salvati nel tuo Vault per {{agent}}"
+    }
   },
   "agentSecrets": {
     "title": "Segreti",
