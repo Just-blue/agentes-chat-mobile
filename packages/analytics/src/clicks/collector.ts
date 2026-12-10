@@ -6,7 +6,8 @@
  * What leaves the page: an element's short selector and tag, where in it a click landed, the page as its route's
  * template, and a label only when it is the app's own words (`known`: its catalog of strings), a short name of a link
  * or a button. Never what was typed, a field's text, a name in a list, a message, or a link's address with its ids;
- * nothing of a private area (`PRIVATE_AREAS`: messages, documents, editors) but its selector and where it was clicked.
+ * nothing of a private area (`PRIVATE_AREAS`: messages, documents, editors) but its own selector and where in it it
+ * was clicked (`shownElement`).
  */
 import { CLICK_LIMITS, type FrictionSignal, isClickLabel, type PageClick, type PageScroll } from "../protocol";
 import {
@@ -150,6 +151,18 @@ function clickedElement(target: EventTarget | null): Element | null {
   return el.closest(INTERACTIVE) || el;
 }
 
+/**
+ * The element a click is reported as: inside a private area, the outermost area itself. In one, ids and classes may be
+ * made of someone's words (a heading's anchor in a message, a code block's language), and the page capture has only
+ * the area's box to place the click on. What the click does (a dead click, a rage burst) is still judged on what was
+ * clicked.
+ */
+export function shownElement(el: Element): Element {
+  let shown = el;
+  for (let cur = el.closest(PRIVATE_AREAS); cur; cur = cur.parentElement?.closest(PRIVATE_AREAS) ?? null) shown = cur;
+  return shown;
+}
+
 export class SignalCollector {
   private rage = new RageDetector();
   private rageEl: Element | null = null;
@@ -284,14 +297,14 @@ export class SignalCollector {
     const facts = targetFacts(el);
     const candidate = isDeadClickCandidate(facts);
     // For clicks a field (a checkbox, a select) is something to use, unlike for dead clicks.
-    this.reportClick(el, facts, candidate || facts.isFormField, ts, e);
+    this.reportClick(shownElement(el), facts, candidate || facts.isFormField, ts, e);
     // Text, backgrounds and fields promise nothing: clicking them fast (selecting a paragraph) isn't friction.
     if (!candidate) {
       const ended = this.rage.interrupt();
       if (ended) this.reportRage(ended.count, ended.first.ts);
       return;
     }
-    const selector = selectorOf(el);
+    const selector = selectorOf(shownElement(el));
     this.clickCounts.set(el, (this.clickCounts.get(el) ?? 0) + 1);
     const r = this.rage.onClick({ x: e.clientX, y: e.clientY, ts, target: this.keyOf(el) });
     if (r.finished) this.reportRage(r.finished.count, r.finished.first.ts);
@@ -308,7 +321,7 @@ export class SignalCollector {
     const selector = selectorOf(el);
     if (!url || !selector) return;
     const peers = peersOf(el);
-    const c: PageClick = { ts, url, selector, tag: facts.tag, interactive };
+    const c: PageClick = { ts, url, selector, tag: el.tagName.toLowerCase(), interactive };
     const text = this.label(el, peers);
     if (text) c.text = text;
     const href = this.hrefOf(el);
@@ -324,11 +337,11 @@ export class SignalCollector {
   }
 
   /**
-   * An element's label, or none: in a field or a private area, a list's item, words that aren't a label or aren't the
-   * app's own.
+   * An element's label, or none: in a field or a private area, around a message or a document (a card that opens one
+   * reads its words), a list's item, words that aren't a label or aren't the app's own.
    */
   private label(el: Element, peers: ArrayLike<Element> = peersOf(el)): string | undefined {
-    if (el.closest(FIELD) || el.closest(PRIVATE_AREAS)) return undefined;
+    if (el.closest(FIELD) || el.closest(PRIVATE_AREAS) || el.querySelector("[data-private]")) return undefined;
     const name = nameOf(el);
     if (!isClickLabel(name) || !this.h.known(name) || isListItem(name, peerNames(peers))) return undefined;
     return name;
@@ -373,7 +386,7 @@ export class SignalCollector {
       type: "rage_click",
       ts,
       count,
-      ...(el ? { selector: selectorOf(el) } : {}),
+      ...(el ? { selector: selectorOf(shownElement(el)) } : {}),
       ...(text ? { text } : {}),
     });
   }

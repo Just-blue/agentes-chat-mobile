@@ -3,10 +3,11 @@
 - Status: Accepted
 - Date: 2026-12-10
 - Code: `packages/analytics/src/clicks/*`: the detectors `detect.ts` (`RageDetector`, `isDeadClickCandidate`,
-  `isDeadClick`, `isListItem`), the page side `collector.ts` (`SignalCollector`, `selectorOf`, `clickPosition`), the
-  queue `queue.ts` (`SignalQueue`, `outcomeOf`), the page capture `capture.ts` (`captureOnce`, `captureFile`, rrweb's
-  recorder loaded only then) and its scrub `scrub.ts` (`scrubCapture`, `scrubNode`, `PRIVATE_AREAS`, `stars`), and the
-  whole `index.ts` (`createClickTracker`), run by `src/web.ts` (`clicks`); the calls and limits in `src/protocol.ts`
+  `isDeadClick`, `isListItem`), the page side `collector.ts` (`SignalCollector`, `selectorOf`, `shownElement`,
+  `clickPosition`), the queue `queue.ts` (`SignalQueue`, `outcomeOf`), the page capture `capture.ts` (`captureOnce`,
+  `captureFile`, rrweb's recorder loaded only then) and its scrub `scrub.ts` (`scrubCapture`, `scrubNode`,
+  `PRIVATE_AREAS`, `stars`), and the whole `index.ts` (`createClickTracker`), run by `src/web.ts` (`clicks`); the
+  calls and limits in `src/protocol.ts`
   (`r/init`, `r/signals`, `CLICK_LIMITS`, `PAGE_URL`, `isClickLabel`, `catalogWords`, `TrackerCapture`); the app's
   capture upload `api.account.trackCapture` (`packages/client`); web `apps/web/src/lib/analytics/index.ts`
   (`knownText`: the app's own strings from its i18n catalog; `routeTemplate`: a link's route) and `root.ts`, private
@@ -44,8 +45,11 @@ code.
    record's id in it. A label goes only when it is the app's own words: a short name (5 words, 40 characters, no
    e-mail, fewer than 4 digits) that the app's i18n catalog has as written (`catalogWords`: a string with a placeholder
    or markup never counts), not a list's row (more than 3 elements sharing the selector, with different labels), and
-   not in a private area (below). A field's text, a name in a list or a message never goes. A link on this site goes as
-   its route's template on the app's origin; one elsewhere or in a private area, not at all. A page is always
+   not in a private area (below) nor around one (a card that opens a message reads its words). A field's text, a name
+   in a list or a message never goes. A click inside a private area is the area's own (`shownElement`): its selector
+   and where in its box, never what's inside, whose ids and classes may be someone's words (a heading's anchor, a code
+   block's language); what the click did is still judged on what was clicked. A link on this site goes as its route's
+   template on the app's origin; one elsewhere or in a private area, not at all. A page is always
    `origin + route template` (`PAGE_URL`: no query, no fragment, no id).
 3. **The heatmaps' data, when the collector draws them.** With heatmaps on, a pointer click also says where it landed
    in its element (fractions of its box), which of the elements sharing its selector it was, where on the page, and the

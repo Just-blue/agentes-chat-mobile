@@ -120,10 +120,11 @@ describe("clicks on the web", () => {
     expect(JSON.stringify(w.sent)).not.toMatch(/8f1c2a|1b9d6bcd|elsewhere/);
   });
 
-  test("in a private area (a message, an editor) a click names nothing: no label, no link", async () => {
+  test("in a private area (a message, an editor) a click is the area's: no label, no link, nothing inside", async () => {
     html(`
-      <div class="md" data-private=""><a class="in" href="/org/8f1c2a/c/1b9d6bcd">Copy link</a><button class="act">Edit</button></div>
+      <div class="md" data-private=""><a class="in" href="/org/8f1c2a/c/1b9d6bcd">Copy link</a><button class="act">Edit</button><h2 id="h-quarterly-deal-terms">Quarterly deal terms</h2><pre><code class="language-secretlang">select</code></pre></div>
       <div class="editor" contenteditable="true"><button class="chip">Send</button></div>
+      <button class="card"><div data-private="">Send</div></button>
     `);
     const stay = (e: Event) => e.preventDefault();
     document.addEventListener("click", stay);
@@ -132,15 +133,21 @@ describe("clicks on the web", () => {
     await settle();
     clickAt(".in", 10, 10);
     clickAt(".act", 200, 10);
+    clickAt("h2", 300, 10);
+    clickAt("code", 300, 60);
     clickAt(".chip", 400, 10);
+    clickAt(".card", 500, 10);
     document.removeEventListener("click", stay);
     w.tracker.pageHide();
     const clicks = w.clicks();
-    expect(clicks.map((c) => c.selector)).toEqual(["div.md > a.in", "div.md > button.act", "div.editor > button.chip"]);
+    const areas = ["div.md", "div.md", "div.md", "div.md", "div.editor", "button.card"];
+    expect(clicks.map((c) => c.selector)).toEqual(areas);
+    expect(clicks.map((c) => c.tag)).toEqual(["div", "div", "div", "div", "div", "button"]);
     for (const click of clicks) {
       expect(click).not.toHaveProperty("text");
       expect(click).not.toHaveProperty("href");
     }
+    expect(JSON.stringify(w.sent)).not.toMatch(/quarterly|secretlang|8f1c2a/i);
   });
 
   test("a list scrolling inside the page reads nothing of the layout; the window scrolling does", async () => {
