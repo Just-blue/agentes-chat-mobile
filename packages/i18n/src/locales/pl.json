@@ -10306,6 +10306,7 @@
       "newShort": "Rutyna dostaje własny adres.",
       "hidden": "Adres widzą tylko osoby, które mogą zmieniać rutynę.",
       "nobody": "Uruchomienia rozpoczęte przez wywołanie działają bez poczty, Vault i pamięci twórcy rutyny.",
+      "trusted": "Wywołania pochodzą z własnych systemów twojego obszaru roboczego: uruchomienia, które rozpoczynają, działają z pocztą, Vault i pamięcią twórcy rutyny.",
       "methods": "Akceptowane metody",
       "methodsHelp": "Adres odpowiada tylko na zaznaczone metody. Przy GET parametry zapytania w URL są danymi wywołania.",
       "methodsLine": "Akceptuje {{methods}}.",

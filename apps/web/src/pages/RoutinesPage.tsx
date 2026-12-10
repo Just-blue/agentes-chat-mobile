@@ -83,6 +83,7 @@ import { runCallText } from "@agenteschat/client/lib/routine-webhooks";
 import {
   browserTimezone,
   GROUP_BY_EXAMPLE,
+  hookAccessKey,
   hookCurl,
   isRefusedHookCall,
   onceParts,
@@ -1588,7 +1589,7 @@ function RoutineDetails({
                   <WebhookPanel routine={r} runs={list} />
                 ) : (
                   <p className="small muted">
-                    {t("common.joinSentences", { a: t("routines.webhook.hidden"), b: t("routines.webhook.nobody") })}
+                    {t("common.joinSentences", { a: t("routines.webhook.hidden"), b: t(hookAccessKey(r)) })}
                   </p>
                 )}
               </DetailsSection>
@@ -2237,7 +2238,7 @@ function WebhookPanel({ routine: r, runs }: { routine: Routine; runs: RoutineRun
     });
   return (
     <div className="routine-hook">
-      <p className="small muted">{t("routines.webhook.nobody")}</p>
+      <p className="small muted">{t(hookAccessKey(r))}</p>
       <div className="routine-hook__part">
         <span className="ac-hintline">
           <span className="ac-field__label">{t("routines.webhook.address")}</span>

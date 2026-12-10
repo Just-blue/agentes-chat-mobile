@@ -9596,6 +9596,7 @@
       "newShort": "Rutinin kendine ait bir adresi olur.",
       "hidden": "Adresini yalnızca rutini değiştirebilenler görür.",
       "nobody": "Bir çağrıyla başlayan çalıştırmalar, rutini oluşturan kişinin e-postası, Vault'u ve hafızası olmadan çalışır.",
+      "trusted": "Çağrılar çalışma alanının kendi sistemlerinden gelir: başlattıkları çalıştırmalar, rutini oluşturan kişinin e-postası, Vault'u ve hafızasıyla çalışır.",
       "methods": "Kabul edilen yöntemler",
       "methodsHelp": "Adres yalnızca işaretli yöntemlere yanıt verir. GET ile URL'nin sorgu parametreleri çağrının verisi olur.",
       "methodsLine": "{{methods}} kabul eder.",

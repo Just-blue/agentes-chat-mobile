@@ -14,6 +14,7 @@ import {
   type ToolContext,
   type ToolDefinition,
   type ToolSource,
+  takeOverRoutine,
   updateAgent,
   updateRoutine,
 } from "../src";
@@ -429,18 +430,20 @@ describe("a webhook the workspace's own systems call", () => {
     expect(await trustedOf(routine.id)).toBe(false);
   });
 
-  test("only its creator or an admin turns it on; any editor turns it off", async () => {
+  test("only its creator turns it on; any editor turns it off; taking it over turns it off", async () => {
     await world("risky");
     const { routine } = await hookedRun();
     const agentOwner = await addMember(f.db, f.org.id, "member", "Bia");
     await f.db.update(schema.agents).set({ ownerUserId: agentOwner.id }).where(eq(schema.agents.id, f.agent.id));
-    const on = { trigger: { type: "webhook" as const, trusted: true } };
-    await expect(updateRoutine(hookDeps(), agentOwner.id, f.org.id, routine.id, on)).rejects.toMatchObject({
-      code: "routine.trust_creator_or_admin",
-    });
-    expect(await trustedOf(routine.id)).toBe(false);
     const admin = await addMember(f.db, f.org.id, "admin", "Ana");
-    await updateRoutine(hookDeps(), admin.id, f.org.id, routine.id, on);
+    const on = { trigger: { type: "webhook" as const, trusted: true } };
+    for (const editor of [agentOwner, admin]) {
+      await expect(updateRoutine(hookDeps(), editor.id, f.org.id, routine.id, on)).rejects.toMatchObject({
+        code: "routine.trust_creator_only",
+      });
+    }
+    expect(await trustedOf(routine.id)).toBe(false);
+    await updateRoutine(hookDeps(), f.owner.id, f.org.id, routine.id, on);
     expect(await trustedOf(routine.id)).toBe(true);
     await updateRoutine(hookDeps(), agentOwner.id, f.org.id, routine.id, {
       trigger: { type: "webhook", trusted: false },
@@ -452,5 +455,11 @@ describe("a webhook the workspace's own systems call", () => {
       trigger: { type: "webhook", methods: ["GET"] },
     });
     expect(await trustedOf(routine.id)).toBe(true);
+    // The new creator never chose to hand their authority to the address.
+    await f.db.insert(schema.channelMembers).values({ orgId: f.org.id, channelId: f.general.id, userId: admin.id });
+    await takeOverRoutine(hookDeps(), admin.id, f.org.id, routine.id);
+    expect(await trustedOf(routine.id)).toBe(false);
+    const [audit] = await f.db.select().from(schema.auditLog).where(eq(schema.auditLog.action, "routine.taken_over"));
+    expect(audit?.details).toMatchObject({ trustedTurnedOff: true });
   });
 });

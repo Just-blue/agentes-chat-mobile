@@ -23463,6 +23463,9 @@
   "routines.webhook.nobody": {
     "value": "Runs started by a call work without the creator's mail, Vault and memory."
   },
+  "routines.webhook.trusted": {
+    "value": "Calls come from your workspace's own systems: runs they start work with the creator's mail, Vault and memory."
+  },
   "routines.webhook.methods": {
     "value": "Accepted methods"
   },

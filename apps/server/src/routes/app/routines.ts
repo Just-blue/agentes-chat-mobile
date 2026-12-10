@@ -465,7 +465,7 @@ const TriggerInput = z.union([
       }),
       trusted: z.boolean().optional().openapi({
         description:
-          "The workspace's own systems call it (default false; left out on a change, what it had): its runs act as any routine's, with its creator's authority, instead of for nobody. Only its creator or an admin turns it on.",
+          "The workspace's own systems call it (default false; left out on a change, what it had): its runs act as any routine's, with its creator's authority, instead of for nobody. Only its creator turns it on.",
       }),
     })
     .openapi({ description: "A call to an address of its own (`GET …/hook` gives it to who manages the routine)." }),

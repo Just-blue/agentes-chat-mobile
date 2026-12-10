@@ -444,7 +444,7 @@ export type RoutineTriggerInput =
    * answers (default POST; left out on a change, what it had). `groupBy`: a dot path into a call's data; calls with
    * the same value run in order, different ones side by side (null: one line; left out on a change, what it had).
    * `trusted`: the workspace's own systems call it (left out on a change, what it had); turned on only by its
-   * creator or an admin (`requireTrustSetter`).
+   * creator (`requireTrustSetter`).
    */
   | { type: "webhook"; methods?: string[]; groupBy?: string | null; trusted?: boolean }
   /** A connector's event (ADR 0130), from a connection the routine's agent may read. */
@@ -1773,20 +1773,16 @@ async function requireRoutineEditor(db: Database, actorId: string, orgId: string
 }
 
 /**
- * Marking a webhook as the workspace's own (`trusted`) gives its callers the creator's authority: only the creator or
- * an admin decides that, not every editor (ADR 0106 addendum).
+ * Marking a webhook as the workspace's own (`trusted`) hands the creator's authority (their mail, Vault, memory) to
+ * whoever holds the address: only the creator decides that, as for what the routine does with it
+ * (`routine.act_take_over`). Admins manage the routine and can read its address, so they are not enough (ADR 0106
+ * addendum).
  */
-export async function requireTrustSetter(
-  db: Database,
-  actorId: string,
-  orgId: string,
-  routine: Pick<RoutineRow, "createdByUserId">,
-) {
+export function requireTrustSetter(actorId: string, routine: Pick<RoutineRow, "createdByUserId">) {
   if (routine.createdByUserId === actorId) return;
-  if (can(await getMembership(db, actorId, orgId), "administrator")) return;
   throw new ForbiddenError(
-    "Only who created the routine or an admin can mark its webhook as coming from your own systems",
-    "routine.trust_creator_or_admin",
+    "Only who created the routine can mark its webhook as coming from your own systems",
+    "routine.trust_creator_only",
   );
 }
 
@@ -1914,7 +1910,7 @@ export async function updateRoutine(
   }
   if (patch.trigger?.type === "webhook" && patch.trigger.trusted === true) {
     const hook = (await routineHookKeys(db, [current.id])).get(current.id);
-    if (!hook?.trusted) await requireTrustSetter(db, actorId, orgId, current);
+    if (!hook?.trusted) requireTrustSetter(actorId, current);
   }
   // A GitHub routine's repositories must be its agent's.
   const eventFilter = patch.trigger !== undefined ? set.eventFilter : current.eventFilter;
@@ -2811,12 +2807,18 @@ export async function takeOverRoutine(
     .where(and(eq(routines.id, current.id), eq(routines.orgId, orgId)))
     .returning();
   if (!row) throw new NotFoundError("Routine not found");
+  // Trust hands the creator's authority to whoever holds the address; the new creator never chose that.
+  const untrusted = await db
+    .update(schema.routineHooks)
+    .set({ trusted: false, updatedAt: new Date() })
+    .where(and(eq(schema.routineHooks.routineId, row.id), eq(schema.routineHooks.trusted, true)))
+    .returning({ routineId: schema.routineHooks.routineId });
   await recordAudit(db, {
     orgId,
     actor: { type: "person", id: actorId },
     action: "routine.taken_over",
     target: { type: "routine", id: row.id },
-    details: { from: current.createdByUserId },
+    details: { from: current.createdByUserId, ...(untrusted.length > 0 ? { trustedTurnedOff: true } : {}) },
   });
   await publishListChanged(deps.pubsub, orgId, "routines");
   await resolveRoutinePaused(deps, orgId, row.id).catch(() => {});

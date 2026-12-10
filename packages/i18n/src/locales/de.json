@@ -9652,6 +9652,7 @@
       "newShort": "Die Routine bekommt eine eigene Adresse.",
       "hidden": "Nur wer die Routine ändern darf, sieht ihre Adresse.",
       "nobody": "Durch einen Aufruf gestartete Ausführungen arbeiten ohne die E-Mails, den Vault und das Gedächtnis der Person, die die Routine erstellt hat.",
+      "trusted": "Die Aufrufe kommen von den eigenen Systemen deines Workspace: Die von ihnen gestarteten Ausführungen arbeiten mit den E-Mails, dem Vault und dem Gedächtnis der Person, die die Routine erstellt hat.",
       "methods": "Akzeptierte Methoden",
       "methodsHelp": "Die Adresse antwortet nur auf die markierten Methoden. Bei GET sind die Query-Parameter der URL die Daten des Aufrufs.",
       "methodsLine": "Akzeptiert {{methods}}.",

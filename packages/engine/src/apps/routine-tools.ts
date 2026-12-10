@@ -81,7 +81,7 @@ const triggerFields = {
     .boolean()
     .optional()
     .describe(
-      "Webhook: its calls come from the workspace's own systems, so its runs act with its creator's access. Only its creator or an admin turns it on",
+      "Webhook: its calls come from the workspace's own systems, so its runs act with its creator's access. Only its creator turns it on",
     ),
   connection_id: ID.optional(),
   inbox_id: ID.optional(),

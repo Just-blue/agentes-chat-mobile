@@ -74,6 +74,12 @@ export const routineHookUrl = (r: Pick<Routine, "trigger">) => (r.trigger.type =
 export const isRefusedHookCall = (outcome: RoutineHookOutcome) =>
   outcome === "bad_signature" || outcome === "too_large" || outcome === "rate_limited";
 
+/** The line a webhook routine's page shows about what its calls' runs reach: the creator's, when trusted, else nobody's. */
+export const hookAccessKey = (r: Pick<Routine, "trigger">) =>
+  r.trigger.type === "webhook" && r.trigger.trusted
+    ? ("routines.webhook.trusted" as const)
+    : ("routines.webhook.nobody" as const);
+
 /**
  * A call to try a routine's address from a terminal. With `secret` (the signing secret, or a placeholder for it),
  * the body is signed the way a sending service signs it: its HMAC-SHA256 in `X-Agentes-Signature`.

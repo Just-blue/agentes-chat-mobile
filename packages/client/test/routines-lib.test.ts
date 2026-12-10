@@ -4,6 +4,7 @@ import type { Message, Routine } from "../src/index";
 import { daysBetween, nextLabel, upcomingAt } from "../src/lib/format";
 import {
   connectionReader,
+  hookAccessKey,
   hookCurl,
   isRefusedHookCall,
   isRoutineCall,
@@ -137,6 +138,11 @@ describe("a webhook routine's address", () => {
       }),
     ).toBeNull();
     expect(routineHookUrl({ trigger: { type: "event", event: "issue.created" } })).toBeNull();
+  });
+  test("its page says a trusted address's runs reach the creator's things, any other's nobody's", () => {
+    const hook = { type: "webhook" as const, url, signed: false, methods: ["POST" as const], groupBy: null };
+    expect(hookAccessKey({ trigger: { ...hook, trusted: true } })).toBe("routines.webhook.trusted");
+    expect(hookAccessKey({ trigger: { ...hook, trusted: false } })).toBe("routines.webhook.nobody");
   });
 
   test("the example call: plain, or signed the way a sending service signs its body", () => {

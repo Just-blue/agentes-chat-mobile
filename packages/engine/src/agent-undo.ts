@@ -408,8 +408,8 @@ const handlers: Record<string, Handler> = {
       if (Array.isArray(toMethods) && !same(hook?.methods, fromMethods)) throw changedSince();
       if ("groupBy" in to && !same(hook?.groupBy ?? null, fromGroupBy ?? null)) throw changedSince();
       if ("trusted" in to && !same(hook?.trusted ?? false, fromTrusted ?? false)) throw changedSince();
-      // Turning trust back on is its creator's or an admin's word, as `updateRoutine` takes it.
-      if (toTrusted === true && !hook?.trusted) await requireTrustSetter(deps.db, userId, a.orgId, row);
+      // Turning trust back on is its creator's word, as `updateRoutine` takes it.
+      if (toTrusted === true && !hook?.trusted) requireTrustSetter(userId, row);
       await deps.db
         .update(routineHooks)
         .set({

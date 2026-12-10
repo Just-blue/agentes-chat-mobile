@@ -10,7 +10,7 @@ import {
 import { formatBytes } from "@agenteschat/client/lib/files";
 import { whenAt } from "@agenteschat/client/lib/format";
 import { runMessageLink } from "@agenteschat/client/lib/routine-view";
-import { GROUP_BY_EXAMPLE, hookCurl, isRefusedHookCall } from "@agenteschat/client/lib/routines";
+import { GROUP_BY_EXAMPLE, hookAccessKey, hookCurl, isRefusedHookCall } from "@agenteschat/client/lib/routines";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { StyleSheet, TextInput, View } from "react-native";
@@ -107,7 +107,7 @@ export function WebhookCard({ routine: r, runs }: { routine: Routine; runs: Rout
       <GroupedHeader>{t("routines.webhook.address")}</GroupedHeader>
       <CommandBlock command={data.url} copiedTitle={t("routines.webhook.copied")} />
       <GroupedFooter>
-        {t("common.joinSentences", { a: t("routines.webhook.addressHelp"), b: t("routines.webhook.nobody") })}
+        {t("common.joinSentences", { a: t("routines.webhook.addressHelp"), b: t(hookAccessKey(r)) })}
       </GroupedFooter>
       <View style={styles.gap} />
       <GroupedList>
