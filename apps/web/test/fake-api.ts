@@ -1831,6 +1831,10 @@ export function createFakeHttpApi(state: FakeState): Omit<HttpApi, FakedParts> {
         log("account.track", { call, body });
         return null;
       },
+      trackCapture: async (meta) => {
+        log("account.trackCapture", meta);
+        return null;
+      },
       addPassword: async (password) => {
         log("account.addPassword", { password });
         if (state.me) state.me.user.hasPassword = true;

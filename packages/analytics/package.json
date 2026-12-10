@@ -14,5 +14,8 @@
   "scripts": {
     "typecheck": "tsc -p tsconfig.json"
   },
+  "dependencies": {
+    "@rrweb/record": "^2.1.7"
+  },
   "license": "AGPL-3.0-only"
 }

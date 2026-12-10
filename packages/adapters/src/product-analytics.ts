@@ -67,11 +67,17 @@ export interface ProductAnalyticsSender {
    */
   send(batch: AnalyticsCall[]): Promise<"sent" | "refused">;
   /**
-   * One tracker call (`e`, `ce`, `i`, `b`, `h`), already checked, to `<url>/t/<call>` at once, with the visitor's
-   * address (`x-visitor-ip`) and user agent (`x-visitor-user-agent`): a collector places the visit and the device
-   * by them. Throws when the collector couldn't be reached in time.
+   * One tracker call (`e`, `ce`, `i`, `b`, `h`, `r/init`, `r/signals`), already checked, to `<url>/t/<call>` at once,
+   * with the visitor's address (`x-visitor-ip`) and user agent (`x-visitor-user-agent`): a collector places the visit
+   * and the device by them. Throws when the collector couldn't be reached in time.
    */
   forward(call: string, body: unknown, from: TrackerOrigin): Promise<TrackerAnswer>;
+  /**
+   * A page capture for the heatmaps (ADR 0295), already checked: its gzip file to `<url>/t/r/snapshot` as the body
+   * (`application/gzip`), its fields in the query, with the visitor's address and user agent as `forward` sends them.
+   * Throws when the collector couldn't be reached in time.
+   */
+  capture(fields: Record<string, string>, file: Uint8Array, from: TrackerOrigin): Promise<TrackerAnswer>;
 }
 
 /** The collector as the config resolved it (`productAnalyticsOf`). */
@@ -86,6 +92,8 @@ export const ANALYTICS_LIBRARY = "agentes.chat-server";
 const TIMEOUT_MS = 10_000;
 /** A tracker call is forwarded while the app waits (only `i` reads the answer): never long. */
 const FORWARD_TIMEOUT_MS = 5_000;
+/** A page capture is a few MiB at most: it has longer to get there. */
+const CAPTURE_TIMEOUT_MS = 20_000;
 /** The collector's answer to a tracker call, read at most this far (an id and a flag). */
 const ANSWER_MAX_BYTES = 4096;
 
@@ -106,6 +114,12 @@ export function createProductAnalyticsSender(
   const { url, key } = config;
   const base = withoutTrailingSlashes(url);
   const auth: Record<string, string> = key ? { authorization: `Bearer ${key}` } : {};
+  // Headers of their own, never `x-forwarded-for`, which every proxy on the way rewrites: the collector takes them from
+  // this server alone, which its key names.
+  const visitor = (from: TrackerOrigin): Record<string, string> => ({
+    ...(from.ip ? { "x-visitor-ip": from.ip } : {}),
+    ...(from.userAgent ? { "x-visitor-user-agent": from.userAgent } : {}),
+  });
   return {
     send: async (batch) =>
       fetchFn(url, {
@@ -117,16 +131,18 @@ export function createProductAnalyticsSender(
     forward: async (call, body, from) => {
       const res = await fetchFn(`${base}/t/${call}`, {
         method: "POST",
-        headers: {
-          "content-type": "application/json",
-          ...auth,
-          // Headers of their own, never `x-forwarded-for`, which every proxy on the way rewrites: the collector takes
-          // them from this server alone, which its key names.
-          ...(from.ip ? { "x-visitor-ip": from.ip } : {}),
-          ...(from.userAgent ? { "x-visitor-user-agent": from.userAgent } : {}),
-        },
+        headers: { "content-type": "application/json", ...auth, ...visitor(from) },
         body: JSON.stringify(body),
         signal: AbortSignal.timeout(FORWARD_TIMEOUT_MS),
+      });
+      return { status: res.status, body: await jsonOf(res) };
+    },
+    capture: async (fields, file, from) => {
+      const res = await fetchFn(`${base}/t/r/snapshot?${new URLSearchParams(fields)}`, {
+        method: "POST",
+        headers: { "content-type": "application/gzip", ...auth, ...visitor(from) },
+        body: file,
+        signal: AbortSignal.timeout(CAPTURE_TIMEOUT_MS),
       });
       return { status: res.status, body: await jsonOf(res) };
     },

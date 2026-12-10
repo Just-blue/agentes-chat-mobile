@@ -155,6 +155,8 @@ export const MULTIPART_PATHS = [
   /\/organizations\/[^/]+\/imports\/files$/,
   /\/organizations\/[^/]+\/channels\/[^/]+\/voice$/,
   /\/feedback\/files$/,
+  // A page capture for the heatmaps (ADR 0295).
+  /^\/api\/app\/t\/r\/snapshot$/,
 ];
 /** Multipart overhead allowed on top of an uploaded file itself. */
 export const MULTIPART_SLACK_BYTES = 64 * 1024;

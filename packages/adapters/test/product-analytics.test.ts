@@ -121,3 +121,31 @@ describe("forward", () => {
     ).toEqual({ status: 200, body: null });
   });
 });
+
+describe("capture", () => {
+  test("posts a page capture's gzip file to `<url>/t/r/snapshot`, its fields in the query, as `forward` sends calls", async () => {
+    const calls: { url: string; headers: Record<string, string>; body: unknown }[] = [];
+    const fetchFn = (async (url: string, init: RequestInit) => {
+      calls.push({ url, headers: init.headers as Record<string, string>, body: init.body });
+      return new Response(null, { status: 202 });
+    }) as unknown as typeof fetch;
+    const sender = createProductAnalyticsSender({ url: "https://collector.example/v1/analytics", key: "k" }, fetchFn);
+    const file = new Uint8Array([0x1f, 0x8b, 8, 0]);
+    const fields = { sid: "session-0001", vid: "visitor-0001", url: "https://app.example.com/org/$orgId", vw: "1440" };
+    expect(await sender?.capture(fields, file, { ip: "203.0.113.7", userAgent: "Mozilla/5.0" })).toEqual({
+      status: 202,
+      body: null,
+    });
+    expect(calls).toHaveLength(1);
+    const url = new URL(calls[0]?.url ?? "");
+    expect(`${url.origin}${url.pathname}`).toBe("https://collector.example/v1/analytics/t/r/snapshot");
+    expect(Object.fromEntries(url.searchParams)).toEqual(fields);
+    expect(calls[0]?.headers).toEqual({
+      "content-type": "application/gzip",
+      authorization: "Bearer k",
+      "x-visitor-ip": "203.0.113.7",
+      "x-visitor-user-agent": "Mozilla/5.0",
+    });
+    expect(calls[0]?.body).toBe(file);
+  });
+});

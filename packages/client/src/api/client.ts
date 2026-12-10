@@ -1,4 +1,4 @@
-import type { TrackerSend } from "@agenteschat/analytics";
+import type { TrackerCapture, TrackerSend } from "@agenteschat/analytics";
 import type { AppLocale } from "@agenteschat/i18n/locale";
 import type { PlanModel } from "@agenteschat/providers/plans";
 import type { CodeApi } from "../code/api";
@@ -580,6 +580,8 @@ export interface ApiClient {
      * page closes. The answer's JSON (`i` reads it), or nothing.
      */
     track: TrackerSend;
+    /** A page capture for the heatmaps (`POST /t/r/snapshot`, ADR 0295): its fields and its gzip file, as a form. */
+    trackCapture: TrackerCapture;
     /** A one-time sign-in for the phone app, shown as a QR code. */
     phoneSignIn(): Promise<PhoneSignIn>;
     /**

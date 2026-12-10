@@ -1,5 +1,16 @@
-import { cleanReferrer, newTrackerId, type TrackerSend, type UtmParams, utmParamsOf, utmQuery } from "./protocol";
-import { createTracker, type Tracker, type TrackerHome } from "./tracker";
+import { createClickTracker } from "./clicks";
+import {
+  cleanReferrer,
+  newTrackerId,
+  type TrackerCapture,
+  type TrackerSend,
+  type UtmParams,
+  utmParamsOf,
+  utmQuery,
+} from "./protocol";
+import { createTracker, SESSION_TIMEOUT_MS, type Tracker, type TrackerHome } from "./tracker";
+
+export { type ClickTracker, type ClickTrackerOptions, createClickTracker } from "./clicks";
 
 interface StorageLike {
   getItem(key: string): string | null;
@@ -16,7 +27,8 @@ interface Listens {
 
 /** The browser as the tracker uses it: the page's own `window` unless a test gives one. */
 export interface WebHost extends Listens {
-  location: { hostname: string; search: string; protocol: string };
+  /** `origin`: this site's, for the pages clicks are on (a test's host may leave it out, and gets no clicks). */
+  location: { hostname: string; search: string; protocol: string; origin?: string };
   document: Listens & { cookie: string; referrer: string; visibilityState: string };
   screen: { width: number; height: number };
   navigator?: { doNotTrack?: string | null; globalPrivacyControl?: boolean };
@@ -41,10 +53,22 @@ export interface WebTrackerOptions {
    */
   cookieDomain?: string | null;
   sessionTimeoutMs?: number;
+  /** Clicks and heatmaps (ADR 0295) beside the views: only on a page with a real DOM. */
+  clicks?: WebClickOptions;
   host?: WebHost;
   now?: () => number;
   setTimer?: (fn: () => void, ms: number) => unknown;
   clearTimer?: (timer: unknown) => void;
+}
+
+/** What clicks and heatmaps need from the app (ADR 0295). */
+export interface WebClickOptions {
+  /** Posts a page capture (`api.account.trackCapture`). */
+  capture: TrackerCapture;
+  /** Whether a text is the app's own words (its catalog of strings): only those leave the page. */
+  known(text: string): boolean;
+  /** A path on this site: its route's template, or null. */
+  template(pathname: string): string | null;
 }
 
 const YEAR_S = 365 * 24 * 3600;
@@ -132,8 +156,8 @@ const fromStored = (u: StoredUtm): UtmParams | null => {
  * The web app's tracker (ADR 0274): `createTracker` in a browser tab. The visitor lives a year and the session until
  * half an hour without anything, in cookies on `cookieDomain` (shared with a website there) or in the browser's storage;
  * the referrer and the campaign are the visit's first, kept for its session. A hidden tab sends the view's duration,
- * and a click counts on the view. Null in a frame (the page around it tracks itself) and in a browser that says Do Not
- * Track or Global Privacy Control.
+ * and a click counts on the view; with `clicks`, the page's clicks go too (ADR 0295). Null in a frame (the page
+ * around it tracks itself) and in a browser that says Do Not Track or Global Privacy Control.
  */
 export function createWebTracker(options: WebTrackerOptions): Tracker | null {
   const host = options.host ?? (globalThis as unknown as WebHost);
@@ -320,12 +344,31 @@ export function createWebTracker(options: WebTrackerOptions): Tracker | null {
   };
 
   const tracker = createTracker(home, options.sessionTimeoutMs ? { sessionTimeoutMs: options.sessionTimeoutMs } : {});
+  const timeout = options.sessionTimeoutMs ?? SESSION_TIMEOUT_MS;
+  const origin = host.location.origin;
+  const clicks =
+    options.clicks && origin
+      ? createClickTracker({
+          ...options.clicks,
+          send: options.send,
+          origin,
+          ids: () => ({ sid: home.session(timeout), vid: tracker.visitorId() }),
+          now,
+          ...(options.setTimer ? { setTimer: options.setTimer } : {}),
+          ...(options.clearTimer ? { clearTimer: options.clearTimer } : {}),
+        })
+      : null;
 
   const onVisibility = () => {
-    if (host.document.visibilityState === "hidden") tracker.hidden();
-    else if (host.document.visibilityState === "visible") tracker.shown();
+    if (host.document.visibilityState === "hidden") {
+      tracker.hidden();
+      clicks?.hidden();
+    } else if (host.document.visibilityState === "visible") tracker.shown();
   };
-  const onHide = () => tracker.hidden();
+  const onHide = () => {
+    tracker.hidden();
+    clicks?.pageHide();
+  };
   const onClick = () => tracker.tap();
   host.document.addEventListener("visibilitychange", onVisibility);
   host.addEventListener("pagehide", onHide);
@@ -333,8 +376,13 @@ export function createWebTracker(options: WebTrackerOptions): Tracker | null {
 
   return {
     ...tracker,
+    view(path, title) {
+      tracker.view(path, title);
+      clicks?.view(path);
+    },
     stop() {
       tracker.stop();
+      clicks?.stop();
       host.document.removeEventListener("visibilitychange", onVisibility);
       host.removeEventListener("pagehide", onHide);
       host.document.removeEventListener("click", onClick, { capture: true });

@@ -8,6 +8,7 @@
  * checks. `./tracker` is the tracker itself, one state machine for both apps, with its two homes: `./web` (cookies or
  * the browser's storage, the tab's visibility) and `./native` (the phone's storage, a queue while it is offline).
  * `./analytics` is what the screens call, before and after the app knew whether it sends anything.
+ * `./clicks` is the web app's clicks and heatmaps (ADR 0295), which `./web` runs beside the views.
  */
 
 export * from "./analytics";

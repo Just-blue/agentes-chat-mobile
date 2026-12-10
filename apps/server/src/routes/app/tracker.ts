@@ -2,7 +2,11 @@ import { isIP } from "node:net";
 import type { ProductAnalyticsSender } from "@agenteschat/adapters";
 import {
   ANALYTICS_EVENTS,
+  CLICK_LIMITS,
   cleanReferrer,
+  isClickLabel,
+  PAGE_URL,
+  type SignalsBody,
   TRACKER_ID,
   TRACKER_LIMITS,
   TRACKER_PATH,
@@ -13,11 +17,12 @@ import {
 import { eq, schema } from "@agenteschat/db";
 import { createRoute, z } from "@hono/zod-openapi";
 import type { Context } from "hono";
+import { bodyLimit } from "hono/body-limit";
 import { sessionUser } from "../../auth";
 import { requestIp, requestLimitIp } from "../../http/client-ip";
 import { asksFirst } from "../../http/consent-region";
 import { apiError, errorResponse } from "../../http/errors";
-import { type AppDeps, body, createAppRouter, errors, json } from "./context";
+import { type AppDeps, body, createAppRouter, errors, json, MULTIPART_SLACK_BYTES } from "./context";
 
 const tags = ["Account"];
 
@@ -98,6 +103,112 @@ const IdentifyAnswer = z
   })
   .openapi("TrackerIdentifyAnswer");
 
+/**
+ * Clicks and heatmaps (ADR 0295): a page is its route's template on the app's origin, a click names an element by a
+ * short selector and, at most, the app's own label for it.
+ */
+const PageUrl = z
+  .string()
+  .max(CLICK_LIMITS.url)
+  .regex(PAGE_URL)
+  .openapi({ description: "A page: its route's template on the app's origin, never an address with its ids." });
+const At = z.int().min(0);
+const Selector = z.string().min(1).max(CLICK_LIMITS.selector);
+const Label = z.string().max(80).openapi({ description: "The app's own label for the element; dropped unless short." });
+const Fraction = z.number().min(0).max(1);
+const PagePx = z.int().min(0).max(CLICK_LIMITS.pagePx);
+const ViewportPx = z.int().min(1).max(CLICK_LIMITS.viewport);
+const SignalsStart = z.object({ sid: Id, vid: Id, url: PageUrl }).openapi("TrackerSignalsStart");
+const SignalsStartAnswer = z
+  .object({ signals: z.boolean(), clicks: z.boolean(), heatmaps: z.boolean() })
+  .openapi("TrackerSignalsStartAnswer", {
+    description: "What the collector takes: friction signals, clicks and pages, the heatmaps' positions and captures.",
+  });
+const Signals = z
+  .object({
+    sid: Id,
+    vid: Id,
+    signals: z
+      .array(
+        z.object({
+          type: z.enum(["rage_click", "dead_click", "back_nav", "form_abandon"]),
+          ts: At,
+          url: PageUrl,
+          selector: Selector.optional(),
+          text: Label.optional(),
+          count: z.int().min(0).max(100_000).optional(),
+          detail: z.string().max(CLICK_LIMITS.detail).optional(),
+        }),
+      )
+      .max(CLICK_LIMITS.signalsPerBatch),
+    clicks: z
+      .array(
+        z.object({
+          ts: At,
+          url: PageUrl,
+          selector: Selector,
+          text: Label.optional(),
+          tag: z.string().regex(/^[a-z][a-z0-9-]{0,31}$/),
+          href: PageUrl.optional(),
+          interactive: z.boolean(),
+          rx: Fraction.optional(),
+          ry: Fraction.optional(),
+          nth: z.int().min(0).max(65_535).optional(),
+          px: PagePx.optional(),
+          py: PagePx.optional(),
+          vw: ViewportPx.optional(),
+        }),
+      )
+      .max(CLICK_LIMITS.clicksPerBatch)
+      .optional(),
+    views: z
+      .array(z.object({ ts: At, url: PageUrl, vw: ViewportPx.optional() }))
+      .max(CLICK_LIMITS.clicksPerBatch)
+      .optional(),
+    scrolls: z
+      .array(z.object({ ts: At, url: PageUrl, depth: PagePx, height: PagePx, vw: ViewportPx, vh: ViewportPx }))
+      .max(CLICK_LIMITS.clicksPerBatch)
+      .optional(),
+  })
+  .openapi("TrackerSignals");
+const SignalsAnswer = z
+  .object({ snapshot: z.object({ url: PageUrl }).optional() })
+  .openapi("TrackerSignalsAnswer", { description: "A page the collector asks a capture of (`POST /t/r/snapshot`)." });
+const Digits = z.string().regex(/^\d{1,7}$/);
+const Capture = z
+  .object({
+    sid: Id,
+    vid: Id,
+    url: PageUrl,
+    vw: Digits,
+    vh: Digits,
+    height: Digits,
+    file: z.any().openapi({ type: "string", format: "binary", description: "The capture, gzip." }),
+  })
+  .openapi("TrackerCapture");
+
+/** A batch as it goes on: labels that don't read as one, and a back button's page that isn't one, left out. */
+function cleanSignals(batch: z.infer<typeof Signals>): SignalsBody {
+  const label = <T extends { text?: string | undefined }>(item: T): T => {
+    if (item.text === undefined || isClickLabel(item.text)) return item;
+    const { text: _dropped, ...rest } = item;
+    return rest as T;
+  };
+  return {
+    ...batch,
+    signals: batch.signals.map((signal) => {
+      const kept = label(signal);
+      if (kept.type !== "back_nav" || kept.detail === undefined || PAGE_URL.test(kept.detail)) return kept;
+      const { detail: _dropped, ...rest } = kept;
+      return rest;
+    }),
+    ...(batch.clicks ? { clicks: batch.clicks.map(label) } : {}),
+  };
+}
+
+/** A gzip file starts with these two bytes. */
+const isGzip = (bytes: Uint8Array) => bytes[0] === 0x1f && bytes[1] === 0x8b;
+
 const responses = {
   202: { description: "Taken: forwarded to the collector" },
   204: { description: "Dropped: this server collects nothing, or the person turned it off or wasn't asked yet" },
@@ -159,6 +270,125 @@ export function trackerRoutes(deps: AppDeps) {
     });
     return c.body(null, 202);
   }
+
+  /**
+   * Waits for the collector's answer to a click call: `ok` with it, `refused` (401/403: no more this page load, as the
+   * app reads a 403), `dropped` (another 4xx: this one is no good), `later` (no answer, a 5xx, a 408 or 429).
+   */
+  async function ask(
+    c: Context,
+    run: (collector: ProductAnalyticsSender) => Promise<{ status: number; body: unknown }>,
+  ): Promise<{ drop: Response } | { ok: unknown } | { refused: true } | { dropped: true } | { later: true }> {
+    const admitted = await admit(c);
+    if ("drop" in admitted) return admitted;
+    let answer: { status: number; body: unknown };
+    try {
+      answer = await run(admitted.collector);
+    } catch {
+      return { later: true };
+    }
+    if (answer.status >= 200 && answer.status < 300) return { ok: answer.body };
+    if (answer.status === 401 || answer.status === 403) return { refused: true };
+    if (answer.status >= 400 && answer.status < 500 && answer.status !== 408 && answer.status !== 429) {
+      return { dropped: true };
+    }
+    return { later: true };
+  }
+
+  /** The app's answer when the collector didn't take a click call. */
+  const notTaken = (c: Context, result: { refused: true } | { dropped: true } | { later: true }) =>
+    "refused" in result
+      ? apiError(c, 403, "analytics.refused", "The collector takes none of this")
+      : "dropped" in result
+        ? apiError(c, 422, "analytics.dropped", "The collector refused this")
+        : apiError(c, 503, "analytics.unavailable", "The collector couldn't answer");
+
+  const clickResponses = {
+    ...responses,
+    403: errorResponse("The collector takes none of this (`analytics.refused`)"),
+    422: errorResponse("The collector refused this one (`analytics.dropped`)"),
+    503: errorResponse("The collector couldn't answer (`analytics.unavailable`): try again later"),
+  };
+
+  app.openapi(
+    createRoute({
+      method: "post",
+      path: "/t/r/init",
+      tags,
+      summary: "Clicks: what the collector takes",
+      description: `${ABOUT} Once a page load on the web (ADR 0295): whether the collector takes friction signals, clicks and pages, and the heatmaps' positions and captures. Waits for the collector; anything it doesn't say is false.`,
+      request: { body: body(SignalsStart) },
+      responses: { 200: json(SignalsStartAnswer, "What the collector takes"), ...clickResponses },
+    }),
+    async (c): Promise<Response> => {
+      const result = await ask(c, (collector) => collector.forward("r/init", c.req.valid("json"), from(c)));
+      if ("drop" in result) return result.drop;
+      if ("dropped" in result || "refused" in result) {
+        return c.json({ signals: false, clicks: false, heatmaps: false }, 200);
+      }
+      if (!("ok" in result)) return notTaken(c, result);
+      const said = (result.ok ?? {}) as Partial<Record<"signals" | "clicks" | "heatmaps", unknown>>;
+      const signals = said.signals === true;
+      const clicks = signals && said.clicks === true;
+      return c.json({ signals, clicks, heatmaps: clicks && said.heatmaps === true }, 200);
+    },
+  );
+
+  app.openapi(
+    createRoute({
+      method: "post",
+      path: "/t/r/signals",
+      tags,
+      summary: "Clicks: a batch of a page's clicks and friction",
+      description: `${ABOUT} A web page's clicks, the pages shown, how far they were read and friction (rage and dead clicks, the back button, forms left), ADR 0295; a label that doesn't read as one is left out. Waits for the collector, which may ask for a capture of a page.`,
+      request: { body: body(Signals) },
+      responses: { 200: json(SignalsAnswer, "Taken, and maybe a page to capture"), ...clickResponses },
+    }),
+    async (c): Promise<Response> => {
+      const batch = cleanSignals(c.req.valid("json"));
+      const result = await ask(c, (collector) => collector.forward("r/signals", batch, from(c)));
+      if ("drop" in result) return result.drop;
+      if (!("ok" in result)) return notTaken(c, result);
+      const said = SignalsAnswer.safeParse(result.ok ?? {});
+      return c.json(said.success && said.data.snapshot ? { snapshot: said.data.snapshot } : {}, 200);
+    },
+  );
+
+  // Before a byte of the form is read: a body that says it is too large stops here, and none is read past the most a
+  // capture takes.
+  const captureMax = CLICK_LIMITS.captureBytes + MULTIPART_SLACK_BYTES;
+  const tooLarge = (c: Context) => apiError(c, 413, "too_large", "The capture is too large");
+  app.use("/t/r/snapshot", async (c, next) => {
+    if (c.req.method !== "POST") return next();
+    if (Number(c.req.header("content-length") ?? 0) > captureMax) return tooLarge(c);
+    return next();
+  });
+  app.use("/t/r/snapshot", bodyLimit({ maxSize: captureMax, onError: tooLarge }));
+
+  app.openapi(
+    createRoute({
+      method: "post",
+      path: "/t/r/snapshot",
+      tags,
+      summary: "Clicks: a page capture for the heatmaps",
+      description: `${ABOUT} The capture a collector asked for (\`POST /t/r/signals\`'s \`snapshot\`), ADR 0295: the page's layout as the web app serialized it, every text not the app's own masked, gzip, ${CLICK_LIMITS.captureBytes / 1024 / 1024} MiB at most. Sent on to the collector as it came.`,
+      request: { body: { required: true, content: { "multipart/form-data": { schema: Capture } } } },
+      responses: { ...clickResponses, 202: { description: "Taken: sent on to the collector" } },
+    }),
+    async (c): Promise<Response> => {
+      const form = c.req.valid("form");
+      const file: unknown = form.file;
+      if (!(file instanceof File)) return apiError(c, 400, "bad_request", "Send the capture in the field file");
+      if (file.size > CLICK_LIMITS.captureBytes) return tooLarge(c);
+      const bytes = new Uint8Array(await file.arrayBuffer());
+      if (!isGzip(bytes)) return apiError(c, 400, "bad_request", "The capture is gzip");
+      const fields = { sid: form.sid, vid: form.vid, url: form.url, vw: form.vw, vh: form.vh, height: form.height };
+      const result = await ask(c, (collector) => collector.capture(fields, bytes, from(c)));
+      if ("drop" in result) return result.drop;
+      if (!("ok" in result)) return notTaken(c, result);
+      return c.body(null, 202);
+    },
+  );
 
   app.openapi(
     createRoute({

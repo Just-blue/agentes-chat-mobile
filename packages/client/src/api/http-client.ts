@@ -741,6 +741,12 @@ export function createHttpApi(options: TransportOptions = {}): HttpApi {
       setWorkArea: (area) => request<void>("/api/app/me/work-area", { method: "PUT", json: { area } }),
       setProductAnalytics: (on) => request<void>("/api/app/me/product-analytics", { method: "PUT", json: { on } }),
       track: (call, body) => request<unknown>(`/api/app/t/${call}`, { json: body, keepalive: true }),
+      trackCapture: (meta, file) => {
+        const form = new FormData();
+        for (const [key, value] of Object.entries(meta)) form.append(key, String(value));
+        form.append("file", file, "capture.json.gz");
+        return files.upload<unknown>("/api/app/t/r/snapshot", form);
+      },
       phoneSignIn: () => request<PhoneSignIn>("/api/app/phone-sign-in", { json: {} }),
       addPassword: (password) => request<void>("/api/app/me/password", { json: { password } }),
       signIns: () => request<{ providers: SignInMethod[] }>("/api/app/me/sign-ins"),

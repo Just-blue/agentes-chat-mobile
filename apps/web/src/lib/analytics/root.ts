@@ -1,6 +1,7 @@
 import { useAnalyticsPerson, useApi, useAuthConfig } from "@agenteschat/client";
-import { useRouterState } from "@tanstack/react-router";
+import { useRouter, useRouterState } from "@tanstack/react-router";
 import { useEffect } from "react";
+import { useTranslation } from "react-i18next";
 
 /** The tracker and its glue (`./index`), loaded apart from the first load (`scripts/bundle-budget.ts`). */
 const load = () => import("./index");
@@ -22,6 +23,8 @@ const viewPath = (fullPath: string) => fullPath.replace(/\/+$/, "") || "/";
  */
 export function useAnalytics() {
   const api = useApi();
+  const router = useRouter();
+  const { i18n } = useTranslation();
   const cookies = useAuthConfig().data?.analytics ?? null;
   // Nothing is decided until `me` answered: calls made meanwhile wait (`createAnalytics`).
   const { personId, allows, unasked } = useAnalyticsPerson();
@@ -34,12 +37,17 @@ export function useAnalytics() {
     void load().then(({ settleAnalytics }) => {
       if (gone) return;
       const person = personId ? { id: personId, allows, unasked } : null;
-      settleAnalytics({ collects: true, asks, person }, api, { cookiePrefix: prefix, cookieDomain: domain });
+      settleAnalytics(
+        { collects: true, asks, person },
+        api,
+        { cookiePrefix: prefix, cookieDomain: domain },
+        { i18n, router },
+      );
     });
     return () => {
       gone = true;
     };
-  }, [prefix, domain, asks, personId, allows, unasked, api]);
+  }, [prefix, domain, asks, personId, allows, unasked, api, i18n, router]);
 
   const template = useRouterState({ select: (s) => s.matches.at(-1)?.fullPath });
   useEffect(() => {

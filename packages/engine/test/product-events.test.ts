@@ -61,6 +61,7 @@ function recordingSender(answer: "sent" | "refused" = "sent") {
       return answer;
     },
     forward: async () => ({ status: 202, body: null }),
+    capture: async () => ({ status: 202, body: null }),
   };
   return { sent, sender };
 }

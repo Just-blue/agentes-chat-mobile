@@ -1,10 +1,10 @@
-import { TRACKER_LIMITS } from "@agenteschat/analytics";
+import { CLICK_LIMITS, TRACKER_LIMITS } from "@agenteschat/analytics";
 import { FEEDBACK_INBOX_BYTES } from "@agenteschat/engine";
 import { SKILL_ZIP_BASE64_CHARS } from "@agenteschat/tokens/skills";
 import type { Context } from "hono";
 import { bodyLimit } from "hono/body-limit";
 import { createMiddleware } from "hono/factory";
-import { MULTIPART_PATHS } from "../routes/app/context";
+import { MULTIPART_PATHS, MULTIPART_SLACK_BYTES } from "../routes/app/context";
 import { apiError } from "./errors";
 
 const KIB = 1024;
@@ -47,6 +47,9 @@ const LIMITS: [RegExp, number][] = [
   [/\/organizations\/[^/]+\/wiki\/import$/, 32 * MIB],
   // Another server's feedback with its pictures as base64 (ADR 0160 §13).
   [/^\/api\/feedback\/inbox$/, FEEDBACK_INBOX_BYTES],
+  // A page capture for the heatmaps (ADR 0295), a form with its gzip file; and a batch of a page's clicks.
+  [/^\/api\/app\/t\/r\/snapshot$/, CLICK_LIMITS.captureBytes + MULTIPART_SLACK_BYTES],
+  [/^\/api\/app\/t\/r\/signals$/, CLICK_LIMITS.bodyBytes],
   // Product analytics' tracker calls (ADR 0274): a view or an event, read before anyone is known.
   [/^\/api\/app\/t\//, TRACKER_LIMITS.bodyBytes],
 ];
