@@ -1039,6 +1039,7 @@ beforeAll(async () => {
     ...users.flatMap((id) => [`/users/${id}`, ref(id, false)]),
     ...agents.map((id) => `/agents/${id}`),
     ...machines.map((id) => `/machines/${id}`),
+    "/machine-network?minutes=60",
     ...runs.flatMap((id) => [`/runs/${id}/trace`, `/usage?runId=${id}`, `/jobs?runId=${id}`, ref(id)]),
     `/orgs/${orgId}/tool-calls?runId=${run.id}&tool=get`,
     `/orgs/${orgId}/audit?action=tool.&actorType=agent&actorId=${agentId}&targetType=tool&targetId=lookup`,
