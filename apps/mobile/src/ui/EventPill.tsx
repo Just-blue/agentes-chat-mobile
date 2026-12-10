@@ -39,6 +39,11 @@ const WORDS_LINE = 20;
 /** Under the sentence (it took more than a line, or the phone is too narrow): the actions are words on its column. */
 const UnderContext = createContext(false);
 const MARK = 14;
+/** Between the mark and the words, and the room on each side of the sentence. */
+const MARK_GAP = 8;
+const MAIN_X = 12;
+/** Where the words start, past the mark: a sentence that wraps puts the actions under it on this column. */
+const WORDS_X = MAIN_X + MARK + MARK_GAP;
 /** The corner of the plate an opened text sits on. */
 const RADIUS = 10;
 /** Above and below the sentence. */
@@ -70,7 +75,9 @@ export interface EventPillProps {
 /**
  * The one automatic line of a conversation (an agent stopped, a follow-up set, a routine's report, a decided request),
  * as the web's: centred, no frame and no hairlines, the sentence, its time and what can be done about it as words.
- * Never a voice, never a card. What opens text is an action like the others, with a chevron that turns.
+ * Never a voice, never a card. What opens text is an action like the others, with a chevron that turns. Its words
+ * read from the mark, as the web's do: a sentence over two lines starts each line beside it, never centred away from
+ * it, and the actions under it start where its words do.
  */
 export function EventPill({ mark, markColor, children, time, actions, below, waiting = false, style }: EventPillProps) {
   const { colors: c } = useTheme();
@@ -84,15 +91,19 @@ export function EventPill({ mark, markColor, children, time, actions, below, wai
   // in it reads as a table. Once under, they stay (with the room they leave, the sentence might fit one line again).
   const [under, setUnder] = useState(false);
   const stacked = list.length > 0 && under;
+  // The sentence over more than a line, as it is now (once under, it may fit one again).
+  const [wrapped, setWrapped] = useState(false);
+  const onWords = stacked && wrapped;
   // Measured as the pill is laid out, before it is drawn (the layout is read in step with the commit), so it never
   // shows beside and then jumps under. A width learnt later (the phone turned) renders it again and measures anew.
   const [, setRoom] = useState(0);
   useLayoutEffect(() => {
+    const wraps = (main.current?.offsetHeight ?? 0) - 2 * MAIN_Y > line * 1.5;
+    if (wraps !== wrapped) setWrapped(wraps);
     if (under || list.length === 0) return;
     const room = pill.current?.offsetWidth ?? 0;
     const beside = acts.current?.offsetWidth ?? 0;
     if (room <= 0 || beside <= 0) return;
-    const wraps = (main.current?.offsetHeight ?? 0) - 2 * MAIN_Y > line * 1.5;
     if (wraps || room - beside < ACT_TEXT_MIN) setUnder(true);
   });
   const markNode =
@@ -109,7 +120,7 @@ export function EventPill({ mark, markColor, children, time, actions, below, wai
       style={[styles.pill, style]}
       onLayout={stacked ? undefined : (e: LayoutChangeEvent) => setRoom(Math.round(e.nativeEvent.layout.width))}
     >
-      <View style={[styles.frame, stacked ? styles.frameStacked : null]}>
+      <View style={[styles.frame, stacked ? styles.frameStacked : null, onWords ? styles.frameOnWords : null]}>
         <View ref={main} style={[styles.main, stacked ? null : styles.mainBeside]}>
           {markNode}
           <Text variant="small" tone={waiting ? "ink" : "ink2"} style={styles.words}>
@@ -122,11 +133,11 @@ export function EventPill({ mark, markColor, children, time, actions, below, wai
           ) : null}
         </View>
         {list.length > 0 ? (
-          <View style={stacked ? styles.under : styles.beside}>
+          <View style={stacked ? [styles.under, onWords ? styles.underOnWords : null] : styles.beside}>
             <View
               ref={acts}
               // Under the sentence, more actions than a phone's width (a request's four answers) wrap to a new line.
-              style={[styles.actions, stacked ? styles.actionsWrap : null]}
+              style={[styles.actions, stacked ? styles.actionsWrap : null, onWords ? styles.actionsOnWords : null]}
             >
               {list.map((action, i) => (
                 // biome-ignore lint/suspicious/noArrayIndexKey: the actions in order
@@ -248,23 +259,29 @@ const styles = StyleSheet.create({
   pill: { alignSelf: "stretch", alignItems: "center", gap: 4 },
   frame: { flexDirection: "row", alignItems: "stretch", maxWidth: "100%", minHeight: 32 },
   frameStacked: { flexDirection: "column", alignItems: "center" },
+  // A sentence over two lines: the actions span its width, to start on its words' column.
+  frameOnWords: { alignItems: "stretch" },
   // The mark and the time on the sentence's first line when it wraps.
   main: {
     flexDirection: "row",
     alignItems: "flex-start",
-    gap: 8,
+    gap: MARK_GAP,
     paddingVertical: MAIN_Y,
     // The same room on both sides, as the web's pill.
-    paddingHorizontal: 12,
+    paddingHorizontal: MAIN_X,
   },
   mainBeside: { flexShrink: 1, minWidth: 0 },
-  words: { flexShrink: 1, minWidth: 0, textAlign: "center" },
+  // From the mark, as the web's: a line of its own is centred by the pill, lines that wrap start beside the mark.
+  words: { flexShrink: 1, minWidth: 0 },
   time: { lineHeight: WORDS_LINE, fontVariant: ["tabular-nums"] },
   beside: { flexShrink: 0, flexDirection: "row" },
   // Under the sentence: centred under it, as the sentence is.
   under: { alignItems: "center", paddingBottom: 1, marginTop: -2 },
+  // Under a sentence over two lines: on its words' column (each word's slot keeps its own margin).
+  underOnWords: { alignItems: "flex-start", paddingLeft: WORDS_X - UNDER_SLOP_X },
   actions: { flexDirection: "row", alignItems: "stretch", minHeight: ACTION_H },
   actionsWrap: { flexWrap: "wrap", justifyContent: "center" },
+  actionsOnWords: { justifyContent: "flex-start" },
   slot: { flexDirection: "row", alignItems: "stretch", minHeight: ACTION_H },
   // The primary's tint and a press are a plate of their own: the kit's corner, 30% of the height.
   action: {

@@ -21,9 +21,9 @@ const ICONS: Record<ReturnType<typeof targetKind>, IconName> = {
 
 /**
  * Team actions (ADR 0064) on the phone: under an agent's reply, what it didn't do because the team
- * already had (the same address, number, page or pull request), whose action it found and Ver, which
+ * already had (the same address, number, page or pull request), whose action it found and View, which
  * opens that conversation. The conversation's automatic line (`EventPill`), as the web's: what it found and where
- * open under it.
+ * open under it, behind Details (the web's tip), never a second View beside the first.
  */
 export function TeamChecks({ message: m }: { message: Message }) {
   const list = teamChecksOf(m.meta);
@@ -45,7 +45,8 @@ function Row({ check, selfId }: { check: TeamCheck; selfId: string | null }) {
   const match = check.matches[0];
   const target = check.targets[0] ?? "";
   if (!match) return null;
-  const when = agoText(t, agoOf(match.at, Date.now()));
+  // "23 min ago" as one piece: a sentence that wraps never leaves "min" alone on its last line.
+  const when = agoText(t, agoOf(match.at, Date.now())).replace(/ /g, "\u00a0");
   const key = !match.agentId
     ? "teamChecks.someone"
     : match.agentId === selfId
@@ -66,7 +67,7 @@ function Row({ check, selfId }: { check: TeamCheck; selfId: string | null }) {
         detail ? (
           <EventPillAction
             key="show"
-            label={open ? t("chat.notice.hide") : t("chat.notice.show")}
+            label={open ? t("chat.notice.hide") : t("common.details")}
             expanded={open}
             onPress={() => setOpen(!open)}
           />

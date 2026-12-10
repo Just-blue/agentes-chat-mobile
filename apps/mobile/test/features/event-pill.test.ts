@@ -76,7 +76,9 @@ describe("the event pill", () => {
   test("centred, no frame, no fill and no hairlines, as the web's; what opens text is an action", () => {
     const pill = src("ui/EventPill.tsx");
     expect(pill).toContain('pill: { alignSelf: "stretch", alignItems: "center", gap: 4 },');
-    expect(pill).toContain('words: { flexShrink: 1, minWidth: 0, textAlign: "center" },');
+    // The words read from the mark, as the web's: a sentence over two lines is never centred away from its mark.
+    expect(pill).toContain("words: { flexShrink: 1, minWidth: 0 },");
+    expect(pill).not.toContain('textAlign: "center"');
     expect(pill).not.toMatch(/frame: \{[^}]*(backgroundColor|borderWidth)/);
     expect(pill).not.toContain("styles.rule");
     expect(pill).toContain('<Icon name="right" size={12} color={c.faint} />');
@@ -103,7 +105,7 @@ describe("the event pill", () => {
     expect(pill).not.toContain("fontSize");
   });
 
-  test("a sentence that takes more than a line puts its actions under it, centred", () => {
+  test("a sentence that takes more than a line puts its actions under it, on its words' column", () => {
     const pill = src("ui/EventPill.tsx");
     // More than a line beside the actions (the sentence's row past one line of the small text), or too little room
     // left for it: under.
@@ -111,6 +113,11 @@ describe("the event pill", () => {
     expect(pill).toContain("if (wraps || room - beside < ACT_TEXT_MIN) setUnder(true);");
     expect(pill).toContain("const stacked = list.length > 0 && under;");
     expect(pill).toContain('under: { alignItems: "center",');
+    // Under a sentence of one line they stay centred; under one that wraps they start where its words do.
+    expect(pill).toContain("const onWords = stacked && wrapped;");
+    expect(pill).toContain("const WORDS_X = MAIN_X + MARK + MARK_GAP;");
+    expect(pill).toContain('underOnWords: { alignItems: "flex-start", paddingLeft: WORDS_X - UNDER_SLOP_X },');
+    expect(pill).toMatch(/main: \{[^}]*gap: MARK_GAP,[^}]*paddingHorizontal: MAIN_X,/);
   });
 
   test("beside or under is decided before the pill is drawn, never after it showed one way (no jump)", () => {
