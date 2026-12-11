@@ -91,12 +91,44 @@ describe("time zones", () => {
 
   test("the platform's name is never a city's bare offset, which an engine without zone names gives", () => {
     expect(platformZoneName("Asia/Kathmandu", "en")).toBe("Nepal Time");
-    const real = Intl.DateTimeFormat.prototype.formatToParts;
-    Intl.DateTimeFormat.prototype.formatToParts = () => [{ type: "timeZoneName", value: "GMT-03:00" }];
+    const proto = Intl.DateTimeFormat.prototype;
+    const real = Object.getOwnPropertyDescriptor(proto, "format");
+    Object.defineProperty(proto, "format", {
+      configurable: true,
+      get(this: Intl.DateTimeFormat) {
+        const named = this.resolvedOptions().timeZoneName;
+        return () => (named ? "10/12/2026, GMT-03:00" : "10/12/2026");
+      },
+    });
     try {
       expect(platformZoneName("America/Sao_Paulo", "pt-BR")).toBeUndefined();
       // A zone that is only an offset keeps it: its id's sign reads the other way round.
       expect(platformZoneName("Etc/GMT+3", "pt-BR")).toBe("GMT-03:00");
+    } finally {
+      if (real) Object.defineProperty(proto, "format", real);
+    }
+  });
+
+  test("a zone's name of several words stays whole where the engine cuts its parts at each space", () => {
+    const whole = new Intl.DateTimeFormat("pt-BR", { timeZone: "America/Sao_Paulo", timeZoneName: "longGeneric" })
+      .formatToParts(new Date())
+      .find((p) => p.type === "timeZoneName")?.value;
+    expect(whole).toContain(" ");
+    const real = Intl.DateTimeFormat.prototype.formatToParts;
+    // As Hermes does on iOS: each word a part of its own, the words after the first typed by the pattern's next letters.
+    Intl.DateTimeFormat.prototype.formatToParts = function (this: Intl.DateTimeFormat, at?: Date | number) {
+      return real.call(this, at).flatMap((p) => {
+        if (p.type !== "timeZoneName") return [p];
+        return p.value
+          .split(" ")
+          .flatMap((word, i) => [
+            ...(i ? [{ type: "literal" as const, value: " " }] : []),
+            { type: i ? ("day" as const) : p.type, value: word },
+          ]);
+      });
+    };
+    try {
+      expect(platformZoneName("America/Sao_Paulo", "pt-BR")).toBe(whole);
     } finally {
       Intl.DateTimeFormat.prototype.formatToParts = real;
     }

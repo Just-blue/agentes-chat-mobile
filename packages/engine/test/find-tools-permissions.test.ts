@@ -78,9 +78,11 @@ test("find_tools names a tool the agent isn't allowed yet, with the permission t
   const text = await findTools(ctx, "open a web page");
   const notYet = text.slice(text.indexOf(NOT_YET));
   expect(notYet).toStartWith(`${NOT_YET}ask a person with request_permission`);
+  // The browser tools under it come in the search's order, which ranks by their descriptions' words.
   expect(notYet).toContain(
-    `\n- permission "browser:use" (Use a browser: Browse websites in its own browser on the agent's computer (logins kept per agent). Needs the browser turned on on that computer.), for:\n  ${OPEN}\n`,
+    `\n- permission "browser:use" (Use a browser: Browse websites in its own browser on the agent's computer (logins kept per agent). Needs the browser turned on on that computer.), for:\n  - browser_`,
   );
+  expect(notYet).toContain(`\n  ${OPEN}\n`);
   // Its input never: nothing there is a way to call it.
   expect(notYet).not.toContain("Full address");
 
@@ -301,7 +303,8 @@ test("a run that can't call request_permission is never told to", async () => {
   expect(text).toContain(
     `${NOT_YET}a person can turn these on for you; you can't ask for them from here.\n- permission "browser:use" (Use a browser`,
   );
-  expect(text).toContain(`, for:\n  ${OPEN}\n`);
+  expect(text).toContain(`, for:\n  - browser_`);
+  expect(text).toContain(`\n  ${OPEN}\n`);
   expect(text).not.toContain("request_permission");
 });
 

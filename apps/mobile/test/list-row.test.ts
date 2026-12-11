@@ -171,15 +171,12 @@ describe("a list row's face, dot and chevron stand on its words' first line, nev
   });
 });
 
-describe("the app's other rows keep what leads them on the first line of words that take more than one", () => {
-  test("a grouped row (settings, members): on iOS a label with its small line, or one that wraps, tops its lead", () => {
+describe("the app's other rows keep what leads them on the first line of words that take more than two", () => {
+  test("a grouped row (settings, members): two lines stay centred, past them the label's first line tops its lead", () => {
     const grouped = src("ui/Grouped.tsx");
-    // Two lines keep their room (10 above and below); the lead, the tile and the ends go to the label's first line.
-    expect(grouped).toContain("const firstLine = !ANDROID && !flat && !tall && laid.label + (sub ? laid.sub : 0) > 1;");
-    expect(grouped).toContain(
-      "flat ? styles.media : tall ? (ANDROID ? m3.tall : styles.tall) : firstLine ? styles.firstLine : null,",
-    );
-    expect(grouped).toContain('firstLine: { alignItems: "flex-start" },');
+    // A label and its small line, or a label that wraps once, centred as both systems' two-line rows.
+    expect(grouped).toContain("flat ? styles.media : tall ? (ANDROID ? m3.tall : styles.tall) : null,");
+    expect(grouped).toContain('const line = (tall || headFirst) && !ANDROID ? textLineOf("body", fontScale) : null;');
     // A media row's head with a label that wraps (an invitation's address): on its first line too.
     expect(grouped).toContain("const headFirst = flat && laid.label > (ANDROID ? 2 : 1);");
     // The tile's middle on the label's line, what ends the row there too, whichever made `line`.
@@ -187,16 +184,16 @@ describe("the app's other rows keep what leads them on the first line of words t
     expect(grouped).toMatch(/\{chevron && !ANDROID \? \(\s*<View style=\{onLine\(ROW_MARK\.disclosure\)\}>/);
   });
 
-  test("a card's row on iOS: a subtitle tops the lead and keeps the meta and the chevron on the title's line", () => {
+  test("a card's row: a subtitle that wraps tops the lead and keeps the meta and the chevron on the title's line", () => {
     const row = src("ui/Row.tsx");
-    expect(row).toContain("const tall = subtitleLines > 1 || Boolean(below) || (!ANDROID && Boolean(subtitle));");
+    expect(row).toContain("const tall = subtitleLines > 1 || Boolean(below);");
     expect(row).toContain('alignItems: tall ? "flex-start" : "center",');
     expect(row).toContain("<View style={line ? leadBox(line, ROW_MARK.disclosure) : null}>");
   });
 
-  test("a sheet's action and a search's result: a hint or a label that wraps puts the lead on the label's line", () => {
+  test("a sheet's action and a search's result: past two lines the lead stands on the label's first line", () => {
     const parts = src("features/shared/parts.tsx");
-    expect(parts).toContain("const firstLine = !ANDROID && !tall && (Boolean(it.hint) || labelLines > 1);");
+    expect(parts).toContain("const firstLine = !ANDROID && !tall && labelLines + (it.hint ? 1 : 0) > 2;");
     expect(parts).toContain("const countsLines = !ANDROID && !it.oneLine;");
     expect(parts).toContain(
       "{(tall || firstLine) && !it.leading ? <View style={onLine(ACTION_GLYPH)}>{leading}</View> : leading}",

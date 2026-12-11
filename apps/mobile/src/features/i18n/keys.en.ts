@@ -2682,6 +2682,28 @@ export const featureKeysEn = {
     enter: "Go to the workspace",
     shareMessage: "Join {{org}} on agentes.chat: {{url}}",
     failed: "Couldn't save. Try again.",
+    /** The phone's first question (ADR 0159): the person by name, and that it can change. */
+    purposeLead: "Hi, {{first}}. You can change it later without losing anything.",
+    /** On the name's step: where the suggested name came from, and who sees it. */
+    nameFrom: "The name came from your e-mail, {{domain}}.",
+    nameSeen: "The whole team sees the name and the logo.",
+    logoFailed: "The logo didn't go through. You can change it in Settings.",
+    /** On the work step, over the list of jobs (after "Ask your AI"). */
+    orPick: "Or pick a job",
+    /** "Ask your AI"'s sheet, with an AI picked. */
+    askTitle: "Ask {{app}}",
+    askOpen: "Open {{app}}",
+    /** A step of the connect guide that opens the app's page. */
+    guideOpen: "Open",
+    /** The plan step: the first agent and the apps connected for it. */
+    appsOn_one: "{{apps}} connected",
+    appsOn_other: "{{apps}} connected",
+    appsLater: "Apps can come later",
+    sleeping: "Asleep until the plan",
+    sleepingLine: "An agentes.chat plan is all it needs to start.",
+    sleepingLine_female: "An agentes.chat plan is all it needs to start.",
+    wakes: "When the plan turns on, {{name}} wakes up and I'll tell you here.",
+    wakes_female: "When the plan turns on, {{name}} wakes up and I'll tell you here.",
   },
   ai: {
     /** The system alert before "Don't run" drops a request waiting for a limit. */
@@ -3789,6 +3811,75 @@ export const featureKeysEn = {
     codeText: "Send the message that opens there, then come back here.",
     openFailed: "Couldn't open {{surface}} on this phone. Send it the code below instead.",
     orType: "Or send this code there",
+  },
+  /**
+   * The welcome on the phone right after arriving in a workspace (ADR 0264's addendum): the AI, the photo with the
+   * team, the system's questions asked ahead, the tour. The tour's other words are the web's (`arrival.welcome.*`).
+   */
+  arrival: {
+    ai: {
+      /** The row after the three plans: Connect an AI's first page, with every other way. */
+      more: "More options",
+      moreLine: "Cursor, coding plans or an API key",
+    },
+    /** A page before one of the system's questions: its Continue opens the system's own alert. */
+    perm: {
+      why: "So the app works well on your phone",
+      /** While more than one question is asked: `n` is this page, `total` the pages. */
+      whyCount: "{{n}} of {{total}} · So the app works well on your phone",
+      footIos: "You can change this anytime in iPhone Settings.",
+      footAndroid: "You can change this anytime in Android settings.",
+      mic: {
+        title: "Talk to the team",
+        text: "Send voice messages to agents and people. The microphone only records while you hold the button.",
+        row: "Voice messages",
+        rowLine: "In conversations and replies to agents",
+      },
+      photos: {
+        title: "Show instead of explaining",
+        text: "Send screenshots and photos in conversations, right from your library.",
+        row: "Send photos and screenshots",
+        rowLine: "You pick which, one by one",
+      },
+      location: {
+        title: "When an agent needs to know where you are",
+        text: "It asks in the conversation, and your location only goes when you tap Share.",
+        row: "Only when you share",
+        rowLine: "Never in the background",
+      },
+    },
+    /** The tour's pictures and the lines the web's don't have on the phone. */
+    tour: {
+      /** Where the phone shows an agent at work: the iPhone's Live Activity, Android's ongoing notification. */
+      computerText:
+        "They open sites, use apps and run code on their own. On the iPhone you follow along in the Dynamic Island and on the Lock Screen, watch live or take control.",
+      computerTextAndroid:
+        "They open sites, use apps and run code on their own. On your phone you follow along in the notification, watch live or take control.",
+      /** What the agent in the picture is doing, on its live line. */
+      doing: "Answering the customer",
+      /** Over the picture of its computer's screen. */
+      live: "Live",
+      /** The last message of the sample channels without the agent's answer (`arrival.welcome.channels.list`). */
+      lines: {
+        a: "Did anyone see the new proposal?",
+        c: "The month's summary is ready.",
+        d: "The new site goes live on Friday.",
+      },
+      linesPersonal: {
+        a: "The cleaning moved to Thursday.",
+        c: "The flights got cheaper.",
+        d: "Appointment booked for Tuesday.",
+      },
+      /** A note on the front page of the sample wiki. */
+      wrote: "{{name}} wrote today: “Late? Offer free shipping.”",
+      wrotePersonal: "{{name}} wrote today: “The power bill is due on the 10th.”",
+      /** Who kept a memory, and when. */
+      savedToday: "{{name}} saved it today",
+      savedYesterday: "{{name}} saved it yesterday",
+      savedMonday: "{{name}} saved it on Monday",
+      /** A notification's time on the sample Lock Screen. */
+      now: "now",
+    },
   },
 };
 

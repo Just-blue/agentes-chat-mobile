@@ -2522,7 +2522,24 @@
     "create": "Crea",
     "enter": "Entra nello spazio di lavoro",
     "shareMessage": "Entra in {{org}} su agentes.chat: {{url}}",
-    "failed": "Non è stato possibile salvare. Riprova."
+    "failed": "Non è stato possibile salvare. Riprova.",
+    "purposeLead": "Ciao {{first}}. Puoi cambiarlo dopo senza perdere nulla.",
+    "nameFrom": "Il nome viene dalla tua email, {{domain}}.",
+    "nameSeen": "Tutto il team vede il nome e il logo.",
+    "logoFailed": "Il logo non è stato caricato. Puoi cambiarlo nelle Impostazioni.",
+    "orPick": "Oppure scegli un lavoro",
+    "askTitle": "Chiedi a {{app}}",
+    "askOpen": "Apri {{app}}",
+    "guideOpen": "Apri",
+    "appsOn_one": "{{apps}} collegato",
+    "appsOn_many": "{{apps}} collegati",
+    "appsOn_other": "{{apps}} collegati",
+    "appsLater": "Le app possono aspettare",
+    "sleeping": "Dorme finché non c'è un piano",
+    "sleepingLine": "Gli basta un piano agentes.chat per iniziare.",
+    "sleepingLine_female": "Le basta un piano agentes.chat per iniziare.",
+    "wakes": "Quando il piano si attiva, {{name}} si sveglia e te lo dico qui.",
+    "wakes_female": "Quando il piano si attiva, {{name}} si sveglia e te lo dico qui."
   },
   "ai": {
     "dontRunTitle": "Non eseguire questa richiesta?",
@@ -3565,5 +3582,57 @@
     "codeText": "Invia il messaggio che si apre lì, poi torna qui.",
     "openFailed": "Impossibile aprire {{surface}} su questo telefono. Invia lì il codice qui sotto.",
     "orType": "Oppure invia questo codice lì"
+  },
+  "arrival": {
+    "ai": {
+      "more": "Altre opzioni",
+      "moreLine": "Cursor, piani di coding o una chiave API"
+    },
+    "perm": {
+      "why": "Perché l'app funzioni bene sul tuo telefono",
+      "whyCount": "{{n}} di {{total}} · Perché l'app funzioni bene sul tuo telefono",
+      "footIos": "Puoi cambiarlo quando vuoi nelle Impostazioni dell'iPhone.",
+      "footAndroid": "Puoi cambiarlo quando vuoi nelle Impostazioni di Android.",
+      "mic": {
+        "title": "Parla con il team",
+        "text": "Invia messaggi vocali agli agenti e alle persone. Il microfono registra solo mentre tieni premuto il pulsante.",
+        "row": "Messaggi vocali",
+        "rowLine": "Nelle conversazioni e nelle risposte agli agenti"
+      },
+      "photos": {
+        "title": "Mostra invece di spiegare",
+        "text": "Invia screenshot e foto nelle conversazioni, direttamente dalla tua libreria foto.",
+        "row": "Invia foto e screenshot",
+        "rowLine": "Scegli tu quali, una alla volta"
+      },
+      "location": {
+        "title": "Quando un agente ha bisogno di sapere dove sei",
+        "text": "Te lo chiede nella conversazione, e la tua posizione viene inviata solo quando tocchi Condividi.",
+        "row": "Solo quando condividi",
+        "rowLine": "Mai in background"
+      }
+    },
+    "tour": {
+      "computerText": "Aprono siti, usano app ed eseguono codice da soli. Sull'iPhone segui tutto nella Dynamic Island e nella schermata di blocco, guardi in diretta o prendi il controllo.",
+      "computerTextAndroid": "Aprono siti, usano app ed eseguono codice da soli. Sul telefono segui tutto nella notifica, guardi in diretta o prendi il controllo.",
+      "doing": "Risponde al cliente",
+      "live": "In diretta",
+      "lines": {
+        "a": "Qualcuno ha visto la nuova proposta?",
+        "c": "Il riepilogo del mese è pronto.",
+        "d": "Il nuovo sito va online venerdì."
+      },
+      "linesPersonal": {
+        "a": "Le pulizie sono state spostate a giovedì.",
+        "c": "I voli sono scesi di prezzo.",
+        "d": "Appuntamento fissato per martedì."
+      },
+      "wrote": "{{name}} ha scritto oggi: “In ritardo? Offri la spedizione gratuita.”",
+      "wrotePersonal": "{{name}} ha scritto oggi: “La bolletta della luce scade il 10.”",
+      "savedToday": "{{name}} l'ha salvato oggi",
+      "savedYesterday": "{{name}} l'ha salvato ieri",
+      "savedMonday": "{{name}} l'ha salvato lunedì",
+      "now": "ora"
+    }
   }
 }

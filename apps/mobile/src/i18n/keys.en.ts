@@ -33,6 +33,12 @@ export const mobileEn = {
       /** New here: the name and the password on one screen. */
       signUp: "Nice to meet you. What does the team call you?",
     },
+    /** The first screen before signing in: the team on the sky, the ways in under it. */
+    cover: {
+      title: "Sign in to your workspace",
+      lead: "People and AI agents, working together.",
+      email: "Continue with e-mail",
+    },
     server: {
       line: "Server: {{host}} ·",
       change: "Change",
@@ -54,6 +60,14 @@ export const mobileEn = {
       footCloud: "Signing in to agentes.chat Cloud",
       footOn: "Signing in on {{host}}",
       footSwitch: "Change",
+      /** The first screen's bar button: where the sign-in goes (the Cloud, or a server's address), its menu the other places. */
+      menuCloud: "Cloud",
+      menuTitle: "Where is your workspace?",
+      menuCloudRow: "agentes.chat Cloud",
+      menuOwn: "My server",
+      menuOwnSub: "Type its address",
+      menuGet: "Get your own server",
+      menuGetSub: "On your computer or on a server",
       now: "Now on {{host}}",
       invalid: "Check the address, something like agentes.example.com.",
       unreachable: "We can't reach {{host}}. Check the address and your connection, and try again.",

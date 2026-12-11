@@ -14,6 +14,7 @@ import {
   useSkills,
 } from "@agenteschat/client";
 import { type Level, saveLevels } from "@agenteschat/client/lib/access-levels";
+import { proposedAudience } from "@agenteschat/client/lib/action-cards";
 import type { AiChoice } from "@agenteschat/client/lib/ai-choice";
 import { personalServesAgents } from "@agenteschat/client/lib/connected";
 import { setDraftFor } from "@agenteschat/client/lib/drafts";
@@ -621,8 +622,16 @@ export function NewAgentDialog({
           apps: setupApps,
         },
         ownerUserId: me.user.id,
-        // A personal workspace's agent answers only its owner (ADR 0159); a team's, everyone.
-        audience: { mode: personal ? "owner" : "everyone", userIds: [], roleIds: [], consultable: true },
+        // Who the proposal said may talk to it, from its first moment; else a personal workspace's agent answers only
+        // its owner (ADR 0159), a team's everyone.
+        audience: {
+          ...((reviewing && proposedAudience(proposed)) || {
+            mode: personal ? "owner" : "everyone",
+            userIds: [],
+            roleIds: [],
+          }),
+          consultable: true,
+        },
         appearance: draft.look,
         // Made from a proposal: its card is marked created (ADR 0081).
         ...(reviewing && review ? { proposal: review.messageId } : {}),

@@ -114,15 +114,16 @@ function Option({ hosting, on, onPress }: { hosting: Hosting; on: boolean; onPre
 /**
  * "Onde fica o seu workspace?" (the web's sheet, from the sign-in's Trocar): the Cloud chosen and recommended, one's
  * own server free beside it, each said by what it takes on. One's own server goes to its address screen (which scans
- * a QR code too); "Ainda não tem um?" lists the two ways to have one, and a way back to the Cloud. The Cloud goes
- * back to it.
+ * a QR code too); "Don't have one yet?" lists the two ways to have one, and a way back to the Cloud (`get`: opened
+ * there, from the sign-in's menu). The Cloud goes back to it.
  */
-export function WhereSheet() {
+export function WhereSheet({ get = false }: { get?: boolean }) {
   const { t, i18n } = useTranslation();
   const { colors } = useTheme();
   const onCloud = useOnCloud();
-  const [pick, setPick] = useState<Hosting>(onCloud ? "cloud" : "own");
-  const [getting, setGetting] = useState(false);
+  // From the sign-in's menu, "Ter o seu servidor": open on the ways to have one, one's own server picked.
+  const [pick, setPick] = useState<Hosting>(get ? "own" : onCloud ? "cloud" : "own");
+  const [getting, setGetting] = useState(get);
   const go = () => {
     const action = whereAction(pick, onCloud);
     if (action === "address") return router.replace("/server");

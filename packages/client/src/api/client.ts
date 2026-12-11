@@ -2540,7 +2540,10 @@ export interface ApiClient {
      * `desktop`: started in the desktop app's window, which opens the page in the browser and gets the return back.
      * `accountId` reconnects that mailbox (one that needs it) instead of adding one.
      */
-    /** `back`: started on the onboarding or a member's welcome page, which the sign-in returns to (ADR 0264 addendum). */
+    /**
+     * `back`: started on the onboarding or a member's welcome page, which the sign-in returns to (ADR 0264 addendum);
+     * `app`, the phone app's first run, through its deep link.
+     */
     connectComposio(
       orgId: string,
       input: {
@@ -2548,7 +2551,7 @@ export interface ApiClient {
         label?: string;
         accountId?: string;
         desktop?: boolean;
-        back?: "onboarding" | "welcome";
+        back?: "onboarding" | "welcome" | "app";
       },
     ): Promise<{ accountId: string; redirectUrl: string }>;
     /** A new name, actions, other addresses and the default From, or a new app password (reconnects an IMAP mailbox). */

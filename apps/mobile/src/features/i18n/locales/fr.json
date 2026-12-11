@@ -2522,7 +2522,24 @@
     "create": "Créer",
     "enter": "Entrer dans l'espace de travail",
     "shareMessage": "Rejoignez {{org}} sur agentes.chat : {{url}}",
-    "failed": "Impossible d'enregistrer. Réessayez."
+    "failed": "Impossible d'enregistrer. Réessayez.",
+    "purposeLead": "Bonjour {{first}}. Vous pourrez le changer plus tard sans rien perdre.",
+    "nameFrom": "Le nom vient de votre e-mail, {{domain}}.",
+    "nameSeen": "Toute l'équipe voit le nom et le logo.",
+    "logoFailed": "Le logo n'a pas pu être envoyé. Vous pourrez le changer dans Paramètres.",
+    "orPick": "Ou choisissez un rôle",
+    "askTitle": "Demandez à {{app}}",
+    "askOpen": "Ouvrir {{app}}",
+    "guideOpen": "Ouvrir",
+    "appsOn_one": "{{apps}} connecté",
+    "appsOn_many": "{{apps}} connectés",
+    "appsOn_other": "{{apps}} connectés",
+    "appsLater": "Les applis viendront plus tard",
+    "sleeping": "En sommeil jusqu'à l'abonnement",
+    "sleepingLine": "Il ne lui manque qu'un abonnement agentes.chat pour commencer.",
+    "sleepingLine_female": "Il ne lui manque qu'un abonnement agentes.chat pour commencer.",
+    "wakes": "Dès que l'abonnement sera actif, {{name}} se réveillera et je vous préviendrai ici.",
+    "wakes_female": "Dès que l'abonnement sera actif, {{name}} se réveillera et je vous préviendrai ici."
   },
   "ai": {
     "dontRunTitle": "Ne pas exécuter cette demande ?",
@@ -3565,5 +3582,57 @@
     "codeText": "Envoyez le message qui s'ouvre là-bas, puis revenez ici.",
     "openFailed": "Impossible d'ouvrir {{surface}} sur ce téléphone. Envoyez-lui plutôt le code ci-dessous.",
     "orType": "Ou envoyez ce code là-bas"
+  },
+  "arrival": {
+    "ai": {
+      "more": "Plus d'options",
+      "moreLine": "Cursor, abonnements de code ou une clé API"
+    },
+    "perm": {
+      "why": "Pour que l'app fonctionne bien sur votre téléphone",
+      "whyCount": "{{n}} sur {{total}} · Pour que l'app fonctionne bien sur votre téléphone",
+      "footIos": "Vous pouvez modifier ce choix à tout moment dans les Réglages de l'iPhone.",
+      "footAndroid": "Vous pouvez modifier ce choix à tout moment dans les Paramètres Android.",
+      "mic": {
+        "title": "Parlez à l'équipe",
+        "text": "Envoyez des messages vocaux aux agents et aux personnes. Le micro n'enregistre que pendant que vous maintenez le bouton.",
+        "row": "Messages vocaux",
+        "rowLine": "Dans les conversations et les réponses aux agents"
+      },
+      "photos": {
+        "title": "Montrez au lieu d'expliquer",
+        "text": "Envoyez des captures d'écran et des photos dans les conversations, directement depuis votre photothèque.",
+        "row": "Envoyer des photos et des captures",
+        "rowLine": "Vous choisissez lesquelles, une par une"
+      },
+      "location": {
+        "title": "Quand un agent a besoin de savoir où vous êtes",
+        "text": "Il le demande dans la conversation, et votre position n'est envoyée que lorsque vous touchez Partager.",
+        "row": "Seulement quand vous partagez",
+        "rowLine": "Jamais en arrière-plan"
+      }
+    },
+    "tour": {
+      "computerText": "Ils ouvrent des sites, utilisent des applis et exécutent du code tout seuls. Sur l'iPhone, vous suivez tout dans la Dynamic Island et sur l'écran verrouillé, vous regardez en direct ou prenez la main.",
+      "computerTextAndroid": "Ils ouvrent des sites, utilisent des applis et exécutent du code tout seuls. Sur votre téléphone, vous suivez tout dans la notification, vous regardez en direct ou prenez la main.",
+      "doing": "Répond au client",
+      "live": "En direct",
+      "lines": {
+        "a": "Quelqu'un a vu la nouvelle proposition ?",
+        "c": "Le bilan du mois est prêt.",
+        "d": "Le nouveau site sera en ligne vendredi."
+      },
+      "linesPersonal": {
+        "a": "Le ménage est décalé à jeudi.",
+        "c": "Les billets d'avion ont baissé.",
+        "d": "Rendez-vous pris pour mardi."
+      },
+      "wrote": "{{name}} a écrit aujourd'hui : « Un retard ? Offrez la livraison. »",
+      "wrotePersonal": "{{name}} a écrit aujourd'hui : « La facture d'électricité est à payer le 10. »",
+      "savedToday": "{{name}} l'a noté aujourd'hui",
+      "savedYesterday": "{{name}} l'a noté hier",
+      "savedMonday": "{{name}} l'a noté lundi",
+      "now": "maintenant"
+    }
   }
 }

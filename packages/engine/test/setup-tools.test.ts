@@ -469,6 +469,22 @@ describe("create_channel", () => {
     expect(await archived()).toBeNull();
   });
 
+  test("private and with its responsible agent from the start, never made public and closed after", async () => {
+    f = await setup();
+    const lia = await addLia(f, f.owner.id);
+    await addMember(f.db, f.org.id, "member", "bia");
+    const ctx = await runFor(f, f.owner.id, "cria um canal privado #diretoria com a bia, a lia cuida dele");
+    const out = await call(f, ctx, "create_channel", {
+      name: "diretoria",
+      private: true,
+      people: ["bia"],
+      responsible: "@lia",
+    });
+    expect(out.content).toBe(`Created the private channel #diretoria with bia, @lia, ${lia.name} responsible for it.`);
+    const channel = await channelNamed(f, "diretoria");
+    expect(channel).toMatchObject({ visibility: "private", leadAgentId: lia.id });
+  });
+
   test("with the rights of the person who asked: a member can't bring an agent they don't own, and nothing is created", async () => {
     f = await setup();
     const bia = await addMember(f.db, f.org.id, "member", "bia");

@@ -2635,7 +2635,25 @@
     "create": "Utwórz",
     "enter": "Wejdź do przestrzeni roboczej",
     "shareMessage": "Dołącz do {{org}} w agentes.chat: {{url}}",
-    "failed": "Nie udało się zapisać. Spróbuj ponownie."
+    "failed": "Nie udało się zapisać. Spróbuj ponownie.",
+    "purposeLead": "Cześć, {{first}}. Możesz to później zmienić i nic nie stracisz.",
+    "nameFrom": "Nazwa pochodzi z twojego adresu e-mail, {{domain}}.",
+    "nameSeen": "Nazwę i logo widzi cały zespół.",
+    "logoFailed": "Nie udało się wgrać logo. Możesz je zmienić w Ustawieniach.",
+    "orPick": "Albo wybierz zadanie",
+    "askTitle": "Zapytaj {{app}}",
+    "askOpen": "Otwórz {{app}}",
+    "guideOpen": "Otwórz",
+    "appsOn_one": "Połączono: {{apps}}",
+    "appsOn_few": "Połączono: {{apps}}",
+    "appsOn_many": "Połączono: {{apps}}",
+    "appsOn_other": "Połączono: {{apps}}",
+    "appsLater": "Aplikacje mogą poczekać",
+    "sleeping": "Śpi do czasu wykupienia planu",
+    "sleepingLine": "Do startu brakuje mu tylko planu agentes.chat.",
+    "sleepingLine_female": "Do startu brakuje jej tylko planu agentes.chat.",
+    "wakes": "Gdy plan się włączy, {{name}} się obudzi, a ja dam ci znać tutaj.",
+    "wakes_female": "Gdy plan się włączy, {{name}} się obudzi, a ja dam ci znać tutaj."
   },
   "ai": {
     "dontRunTitle": "Nie uruchamiać tej prośby?",
@@ -3715,5 +3733,57 @@
     "codeText": "Wyślij wiadomość, która się tam otworzy, a potem wróć tutaj.",
     "openFailed": "Nie udało się otworzyć {{surface}} na tym telefonie. Zamiast tego wyślij tam kod poniżej.",
     "orType": "Albo wyślij tam ten kod"
+  },
+  "arrival": {
+    "ai": {
+      "more": "Więcej opcji",
+      "moreLine": "Cursor, plany do kodowania lub klucz API"
+    },
+    "perm": {
+      "why": "Żeby aplikacja dobrze działała na telefonie",
+      "whyCount": "{{n}} z {{total}} · Żeby aplikacja dobrze działała na telefonie",
+      "footIos": "Możesz to zmienić w każdej chwili w Ustawieniach iPhone'a.",
+      "footAndroid": "Możesz to zmienić w każdej chwili w Ustawieniach Androida.",
+      "mic": {
+        "title": "Rozmawiaj z zespołem",
+        "text": "Wysyłaj wiadomości głosowe do agentów i osób. Mikrofon nagrywa tylko wtedy, gdy przytrzymujesz przycisk.",
+        "row": "Wiadomości głosowe",
+        "rowLine": "W rozmowach i odpowiedziach dla agentów"
+      },
+      "photos": {
+        "title": "Pokaż, zamiast tłumaczyć",
+        "text": "Wysyłaj zrzuty ekranu i zdjęcia w rozmowach, prosto z biblioteki zdjęć.",
+        "row": "Wysyłaj zdjęcia i zrzuty ekranu",
+        "rowLine": "Wybierasz je pojedynczo"
+      },
+      "location": {
+        "title": "Gdy agent musi wiedzieć, gdzie jesteś",
+        "text": "Pyta w rozmowie, a twoja lokalizacja zostaje wysłana tylko wtedy, gdy stukniesz Udostępnij.",
+        "row": "Tylko gdy udostępniasz",
+        "rowLine": "Nigdy w tle"
+      }
+    },
+    "tour": {
+      "computerText": "Otwierają strony, korzystają z aplikacji i uruchamiają kod samodzielnie. Na iPhonie śledzisz wszystko w Dynamic Island i na ekranie blokady, oglądasz na żywo albo przejmujesz sterowanie.",
+      "computerTextAndroid": "Otwierają strony, korzystają z aplikacji i uruchamiają kod samodzielnie. Na telefonie śledzisz wszystko w powiadomieniu, oglądasz na żywo albo przejmujesz sterowanie.",
+      "doing": "Odpowiada klientowi",
+      "live": "Na żywo",
+      "lines": {
+        "a": "Ktoś widział nową ofertę?",
+        "c": "Podsumowanie miesiąca jest gotowe.",
+        "d": "Nowa strona rusza w piątek."
+      },
+      "linesPersonal": {
+        "a": "Sprzątanie przeniesione na czwartek.",
+        "c": "Bilety lotnicze potaniały.",
+        "d": "Wizyta umówiona na wtorek."
+      },
+      "wrote": "{{name}}, dziś: „Opóźnienie? Zaproponuj darmową dostawę.”",
+      "wrotePersonal": "{{name}}, dziś: „Rachunek za prąd trzeba zapłacić do 10.”",
+      "savedToday": "{{name}} · zapisano dziś",
+      "savedYesterday": "{{name}} · zapisano wczoraj",
+      "savedMonday": "{{name}} · zapisano w poniedziałek",
+      "now": "teraz"
+    }
   }
 }

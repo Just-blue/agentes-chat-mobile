@@ -2417,7 +2417,23 @@
     "create": "Erstellen",
     "enter": "Zum Workspace",
     "shareMessage": "Tritt {{org}} auf agentes.chat bei: {{url}}",
-    "failed": "Speichern hat nicht geklappt. Versuch es noch einmal."
+    "failed": "Speichern hat nicht geklappt. Versuch es noch einmal.",
+    "purposeLead": "Hallo {{first}}. Du kannst das später ändern, ohne etwas zu verlieren.",
+    "nameFrom": "Der Name kommt von deiner E-Mail-Domain, {{domain}}.",
+    "nameSeen": "Das ganze Team sieht den Namen und das Logo.",
+    "logoFailed": "Das Logo ließ sich nicht hochladen. Du kannst es in den Einstellungen ändern.",
+    "orPick": "Oder wähle eine Aufgabe",
+    "askTitle": "{{app}} fragen",
+    "askOpen": "{{app}} öffnen",
+    "guideOpen": "Öffnen",
+    "appsOn_one": "{{apps}} verbunden",
+    "appsOn_other": "{{apps}} verbunden",
+    "appsLater": "Apps kommen später dazu",
+    "sleeping": "Schläft, bis ein Tarif aktiv ist",
+    "sleepingLine": "Er braucht nur noch einen agentes.chat-Tarif, um loszulegen.",
+    "sleepingLine_female": "Sie braucht nur noch einen agentes.chat-Tarif, um loszulegen.",
+    "wakes": "Sobald der Tarif aktiv ist, wacht {{name}} auf, und ich sage dir hier Bescheid.",
+    "wakes_female": "Sobald der Tarif aktiv ist, wacht {{name}} auf, und ich sage dir hier Bescheid."
   },
   "ai": {
     "dontRunTitle": "Diese Anfrage nicht ausführen?",
@@ -3435,5 +3451,57 @@
     "codeText": "Sende die Nachricht, die sich dort öffnet, und komm dann hierher zurück.",
     "openFailed": "{{surface}} ließ sich auf diesem Telefon nicht öffnen. Sende stattdessen den Code unten dorthin.",
     "orType": "Oder sende diesen Code dort"
+  },
+  "arrival": {
+    "ai": {
+      "more": "Weitere Optionen",
+      "moreLine": "Cursor, Coding-Abos oder ein API-Schlüssel"
+    },
+    "perm": {
+      "why": "Damit die App auf deinem Handy gut funktioniert",
+      "whyCount": "{{n}} von {{total}} · Damit die App auf deinem Handy gut funktioniert",
+      "footIos": "Du kannst das jederzeit in den Einstellungen deines iPhone ändern.",
+      "footAndroid": "Du kannst das jederzeit in den Android-Einstellungen ändern.",
+      "mic": {
+        "title": "Sprich mit dem Team",
+        "text": "Schick Sprachnachrichten an Agenten und Personen. Das Mikrofon nimmt nur auf, solange du die Taste gedrückt hältst.",
+        "row": "Sprachnachrichten",
+        "rowLine": "In Unterhaltungen und Antworten an Agenten"
+      },
+      "photos": {
+        "title": "Zeigen statt erklären",
+        "text": "Schick Screenshots und Fotos in Unterhaltungen, direkt aus deiner Mediathek.",
+        "row": "Fotos und Screenshots senden",
+        "rowLine": "Du wählst jedes einzeln aus"
+      },
+      "location": {
+        "title": "Wenn ein Agent wissen muss, wo du bist",
+        "text": "Er fragt in der Unterhaltung, und dein Standort wird nur gesendet, wenn du auf Teilen tippst.",
+        "row": "Nur wenn du teilst",
+        "rowLine": "Nie im Hintergrund"
+      }
+    },
+    "tour": {
+      "computerText": "Sie öffnen Websites, nutzen Apps und führen Code aus, ganz allein. Auf dem iPhone verfolgst du alles in der Dynamic Island und auf dem Sperrbildschirm, schaust live zu oder übernimmst die Steuerung.",
+      "computerTextAndroid": "Sie öffnen Websites, nutzen Apps und führen Code aus, ganz allein. Auf deinem Handy verfolgst du alles in der Benachrichtigung, schaust live zu oder übernimmst die Steuerung.",
+      "doing": "Antwortet dem Kunden",
+      "live": "Live",
+      "lines": {
+        "a": "Hat jemand das neue Angebot gesehen?",
+        "c": "Die Monatsübersicht ist fertig.",
+        "d": "Die neue Website geht am Freitag online."
+      },
+      "linesPersonal": {
+        "a": "Der Putztermin ist auf Donnerstag verschoben.",
+        "c": "Die Flüge sind günstiger geworden.",
+        "d": "Termin für Dienstag gebucht."
+      },
+      "wrote": "{{name}} hat heute geschrieben: „Verspätung? Biete kostenlosen Versand an.“",
+      "wrotePersonal": "{{name}} hat heute geschrieben: „Die Stromrechnung ist am 10. fällig.“",
+      "savedToday": "{{name}} hat es heute gespeichert",
+      "savedYesterday": "{{name}} hat es gestern gespeichert",
+      "savedMonday": "{{name}} hat es am Montag gespeichert",
+      "now": "Jetzt"
+    }
   }
 }

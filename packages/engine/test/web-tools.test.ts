@@ -458,5 +458,6 @@ describe("asking a person (ADR 0109 addendum)", () => {
     expect(HOW_YOU_WORK).toContain("Before asking a person, find what you can");
     expect(HOW_YOU_WORK).toContain("A secret or a key always through `request_secret`");
     expect(HOW_YOU_WORK).toContain("with no `request_secret`, say which key is needed and where it is set up");
+    expect(HOW_YOU_WORK).toContain("read its current docs first, then give short numbered steps with direct links");
   });
 });

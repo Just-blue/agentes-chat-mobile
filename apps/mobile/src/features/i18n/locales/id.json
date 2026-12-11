@@ -2308,7 +2308,22 @@
     "create": "Buat",
     "enter": "Masuk ke ruang kerja",
     "shareMessage": "Gabung ke {{org}} di agentes.chat: {{url}}",
-    "failed": "Tidak bisa menyimpan. Coba lagi."
+    "failed": "Tidak bisa menyimpan. Coba lagi.",
+    "purposeLead": "Hai, {{first}}. Kamu bisa menggantinya nanti tanpa kehilangan apa pun.",
+    "nameFrom": "Namanya diambil dari emailmu, {{domain}}.",
+    "nameSeen": "Seluruh tim melihat nama dan logonya.",
+    "logoFailed": "Logonya gagal diunggah. Kamu bisa menggantinya di Pengaturan.",
+    "orPick": "Atau pilih pekerjaan",
+    "askTitle": "Tanya {{app}}",
+    "askOpen": "Buka {{app}}",
+    "guideOpen": "Buka",
+    "appsOn_other": "{{apps}} terhubung",
+    "appsLater": "Aplikasi bisa menyusul",
+    "sleeping": "Tidur sampai ada paket",
+    "sleepingLine": "Ia hanya butuh paket agentes.chat untuk mulai.",
+    "sleepingLine_female": "Ia hanya butuh paket agentes.chat untuk mulai.",
+    "wakes": "Saat paket aktif, {{name}} bangun dan aku akan mengabarimu di sini.",
+    "wakes_female": "Saat paket aktif, {{name}} bangun dan aku akan mengabarimu di sini."
   },
   "ai": {
     "dontRunTitle": "Jangan jalankan permintaan ini?",
@@ -3295,5 +3310,57 @@
     "codeText": "Kirim pesan yang terbuka di sana, lalu kembali ke sini.",
     "openFailed": "Tidak bisa membuka {{surface}} di ponsel ini. Kirim kode di bawah ke sana.",
     "orType": "Atau kirim kode ini di sana"
+  },
+  "arrival": {
+    "ai": {
+      "more": "Opsi lainnya",
+      "moreLine": "Cursor, paket coding, atau kunci API"
+    },
+    "perm": {
+      "why": "Agar aplikasi berjalan lancar di ponselmu",
+      "whyCount": "{{n}} dari {{total}} · Agar aplikasi berjalan lancar di ponselmu",
+      "footIos": "Kamu bisa mengubahnya kapan saja di Pengaturan iPhone.",
+      "footAndroid": "Kamu bisa mengubahnya kapan saja di Setelan Android.",
+      "mic": {
+        "title": "Bicara dengan tim",
+        "text": "Kirim pesan suara ke agen dan orang lain. Mikrofon hanya merekam selama kamu menahan tombolnya.",
+        "row": "Pesan suara",
+        "rowLine": "Di percakapan dan balasan ke agen"
+      },
+      "photos": {
+        "title": "Tunjukkan, bukan jelaskan",
+        "text": "Kirim tangkapan layar dan foto di percakapan, langsung dari perpustakaan fotomu.",
+        "row": "Kirim foto dan tangkapan layar",
+        "rowLine": "Kamu pilih satu per satu"
+      },
+      "location": {
+        "title": "Saat agen perlu tahu di mana kamu berada",
+        "text": "Agen bertanya di percakapan, dan lokasimu hanya dikirim saat kamu mengetuk Bagikan.",
+        "row": "Hanya saat kamu bagikan",
+        "rowLine": "Tidak pernah di latar belakang"
+      }
+    },
+    "tour": {
+      "computerText": "Mereka membuka situs, memakai aplikasi, dan menjalankan kode sendiri. Di iPhone, kamu bisa mengikutinya di Dynamic Island dan Layar Terkunci, menonton langsung, atau mengambil alih.",
+      "computerTextAndroid": "Mereka membuka situs, memakai aplikasi, dan menjalankan kode sendiri. Di ponselmu, kamu bisa mengikutinya lewat notifikasi, menonton langsung, atau mengambil alih.",
+      "doing": "Membalas pelanggan",
+      "live": "Langsung",
+      "lines": {
+        "a": "Ada yang sudah lihat proposal baru?",
+        "c": "Ringkasan bulan ini sudah siap.",
+        "d": "Situs baru tayang hari Jumat."
+      },
+      "linesPersonal": {
+        "a": "Bersih-bersih pindah ke hari Kamis.",
+        "c": "Tiket pesawat turun harga.",
+        "d": "Janji temu dibuat untuk hari Selasa."
+      },
+      "wrote": "{{name}} menulis hari ini: “Terlambat? Tawarkan gratis ongkir.”",
+      "wrotePersonal": "{{name}} menulis hari ini: “Tagihan listrik jatuh tempo tanggal 10.”",
+      "savedToday": "{{name}} menyimpannya hari ini",
+      "savedYesterday": "{{name}} menyimpannya kemarin",
+      "savedMonday": "{{name}} menyimpannya hari Senin",
+      "now": "sekarang"
+    }
   }
 }

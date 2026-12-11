@@ -13,6 +13,17 @@ export const APP_OAUTH_RETURN = "app:connectors";
 export const APP_OAUTH_REDIRECT = "agenteschat://connectors/oauth";
 
 /**
+ * The phone app's deep link for a mailbox connected on its first run (ADR 0264's addendum): the app's own sign-in
+ * session hands it back to the step it started on, with `mail` (`connected` or `failed`) and `account`. Nothing else
+ * opens it: the app follows it to no screen.
+ */
+export const APP_MAIL_REDIRECT = "agenteschat://first-run/return";
+
+/** The first run's mailbox return, as the phone app reads it (`APP_MAIL_REDIRECT`). */
+export const appMailRedirect = (ok: boolean, accountId: string) =>
+  `${APP_MAIL_REDIRECT}?mail=${ok ? "connected" : "failed"}&account=${encodeURIComponent(accountId)}`;
+
+/**
  * The start of the state's `returnTo` when the desktop app's window started the authorization (ADR 0036): the
  * path on our site to land on follows (`desktop:/org/…/settings/connectors`).
  */

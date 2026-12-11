@@ -2417,7 +2417,23 @@
     "create": "Oluştur",
     "enter": "Çalışma alanına gir",
     "shareMessage": "agentes.chat üzerinde {{org}} çalışma alanına katılın: {{url}}",
-    "failed": "Kaydedilemedi. Tekrar deneyin."
+    "failed": "Kaydedilemedi. Tekrar deneyin.",
+    "purposeLead": "Merhaba {{first}}. Bunu daha sonra hiçbir şey kaybetmeden değiştirebilirsiniz.",
+    "nameFrom": "Ad, e-posta adresinizden alındı: {{domain}}.",
+    "nameSeen": "Adı ve logoyu tüm ekip görür.",
+    "logoFailed": "Logo yüklenemedi. Ayarlar'dan değiştirebilirsiniz.",
+    "orPick": "Ya da bir iş seçin",
+    "askTitle": "{{app}} uygulamasına sor",
+    "askOpen": "{{app}} aç",
+    "guideOpen": "Aç",
+    "appsOn_one": "{{apps}} bağlandı",
+    "appsOn_other": "{{apps}} bağlandı",
+    "appsLater": "Uygulamalar sonra da bağlanabilir",
+    "sleeping": "Plan gelene kadar uykuda",
+    "sleepingLine": "Başlaması için yalnızca bir agentes.chat planı gerekiyor.",
+    "sleepingLine_female": "Başlaması için yalnızca bir agentes.chat planı gerekiyor.",
+    "wakes": "Plan etkinleşince {{name}} uyanacak ve size burada haber vereceğim.",
+    "wakes_female": "Plan etkinleşince {{name}} uyanacak ve size burada haber vereceğim."
   },
   "ai": {
     "dontRunTitle": "Bu istek çalıştırılmasın mı?",
@@ -3435,5 +3451,57 @@
     "codeText": "Orada açılan mesajı gönderin, sonra buraya dönün.",
     "openFailed": "{{surface}} bu telefonda açılamadı. Bunun yerine aşağıdaki kodu oraya gönderin.",
     "orType": "Ya da bu kodu oraya gönderin"
+  },
+  "arrival": {
+    "ai": {
+      "more": "Diğer seçenekler",
+      "moreLine": "Cursor, kodlama planları ya da bir API anahtarı"
+    },
+    "perm": {
+      "why": "Uygulama telefonunuzda iyi çalışsın diye",
+      "whyCount": "{{n}} / {{total}} · Uygulama telefonunuzda iyi çalışsın diye",
+      "footIos": "Bunu istediğiniz zaman iPhone'daki Ayarlar'dan değiştirebilirsiniz.",
+      "footAndroid": "Bunu istediğiniz zaman Android Ayarlar'ından değiştirebilirsiniz.",
+      "mic": {
+        "title": "Ekiple konuşun",
+        "text": "Ajanlara ve kişilere sesli mesaj gönderin. Mikrofon yalnızca düğmeyi basılı tuttuğunuz sürece kayıt yapar.",
+        "row": "Sesli mesajlar",
+        "rowLine": "Sohbetlerde ve ajanlara verdiğiniz yanıtlarda"
+      },
+      "photos": {
+        "title": "Anlatmak yerine gösterin",
+        "text": "Ekran görüntülerini ve fotoğrafları doğrudan fotoğraf arşivinizden sohbetlere gönderin.",
+        "row": "Fotoğraf ve ekran görüntüsü gönder",
+        "rowLine": "Hangilerini göndereceğinizi tek tek siz seçersiniz"
+      },
+      "location": {
+        "title": "Bir ajanın nerede olduğunuzu bilmesi gerektiğinde",
+        "text": "Ajan sohbette sorar ve konumunuz yalnızca Paylaş'a dokunduğunuzda gönderilir.",
+        "row": "Yalnızca paylaştığınızda",
+        "rowLine": "Asla arka planda değil"
+      }
+    },
+    "tour": {
+      "computerText": "Siteleri açar, uygulamaları kullanır ve kodu kendi başlarına çalıştırırlar. iPhone'da Dynamic Island'dan ve Kilitli Ekran'dan takip eder, canlı izler ya da kontrolü alırsınız.",
+      "computerTextAndroid": "Siteleri açar, uygulamaları kullanır ve kodu kendi başlarına çalıştırırlar. Telefonunuzda bildirimden takip eder, canlı izler ya da kontrolü alırsınız.",
+      "doing": "Müşteriye yanıt veriyor",
+      "live": "Canlı",
+      "lines": {
+        "a": "Yeni teklifi gören oldu mu?",
+        "c": "Aylık özet hazır.",
+        "d": "Yeni site cuma günü yayında."
+      },
+      "linesPersonal": {
+        "a": "Temizlik perşembeye kaldı.",
+        "c": "Uçak biletleri ucuzladı.",
+        "d": "Salı gününe randevu alındı."
+      },
+      "wrote": "{{name}} bugün yazdı: “Gecikme mi var? Ücretsiz kargo önerin.”",
+      "wrotePersonal": "{{name}} bugün yazdı: “Elektrik faturasının son ödeme günü ayın 10'u.”",
+      "savedToday": "{{name}} bugün kaydetti",
+      "savedYesterday": "{{name}} dün kaydetti",
+      "savedMonday": "{{name}} pazartesi kaydetti",
+      "now": "şimdi"
+    }
   }
 }

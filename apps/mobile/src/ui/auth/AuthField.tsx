@@ -6,9 +6,9 @@ import { useTheme } from "../theme";
 /**
  * The one input of an auth screen: raised, large, 16-point text (no zoom on iOS). `paddingRight` leaves room for a
  * button inside; `minHeight` for a few lines of a `multiline` one. `code`: a code typed back, centred, its digits
- * spaced out in tabular figures (the placeholder keeps its own look). On Android its edge is a 1 dp outline, as
- * Material marks one: its elevation has no ring there, and the raised white on the white page showed only the
- * placeholder.
+ * spaced out in tabular figures (the placeholder keeps its own look). On Android its edge is a 1 dp outline in the
+ * field's own tone (`outline`, 3:1 on the page), as Material 3 marks a field's: its elevation has no ring there
+ * (`appShadows`), and the raised white on the white page showed only the placeholder.
  */
 export const AuthField = forwardRef<
   ComponentRef<typeof TextInput>,
@@ -30,7 +30,7 @@ export const AuthField = forwardRef<
         paddingRight,
         backgroundColor: colors.raised,
         ...(Platform.OS === "android"
-          ? { borderWidth: 1, borderColor: colors.separator }
+          ? { borderWidth: 1, borderColor: colors.outline }
           : { boxShadow: `${shadows.e1}, ${shadows.top}` }),
         paddingVertical: 12,
         fontSize,

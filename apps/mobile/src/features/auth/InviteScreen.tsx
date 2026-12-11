@@ -36,7 +36,7 @@ import { AuthLink } from "@/ui/auth/AuthLink";
 import { AuthScaffold, CENTER } from "@/ui/auth/AuthScaffold";
 import { router } from "@/ui/navigation";
 import { AskWaiting } from "./AskWaiting";
-import { arriveIn } from "./arrive";
+import { arriveIn, welcomeNewcomer } from "./arrive";
 import { EmailSteps } from "./EmailSteps";
 import { useHumanCheck } from "./HumanCheck";
 import { CheckCancelled, failureText } from "./human-check";
@@ -123,6 +123,7 @@ function Invitation({ token, mail, onAsked }: { token: string; mail?: string; on
       const { orgId } = await api.orgs.acceptInvitation(token, mail);
       forgetInvite();
       await qc.invalidateQueries({ queryKey: keys.me });
+      welcomeNewcomer(qc, orgId);
       gate.choose(orgId);
       void arriveIn(api, orgId);
     } catch (e) {
@@ -328,6 +329,7 @@ function AskToJoin({ token, preview }: { token: string; preview: InvitationPrevi
           label={t(modeKey(preview, "invite.ask.open"), { org })}
           onPress={() =>
             void qc.invalidateQueries({ queryKey: keys.me }).then(() => {
+              if (!view.already) welcomeNewcomer(qc, orgId);
               gate.choose(orgId);
               void arriveIn(api, orgId);
             })

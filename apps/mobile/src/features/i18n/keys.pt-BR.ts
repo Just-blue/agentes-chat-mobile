@@ -2526,6 +2526,28 @@ export const featureKeysPtBR = {
     enter: "Entrar no workspace",
     shareMessage: "Entre na {{org}} no agentes.chat: {{url}}",
     failed: "Não deu para salvar. Tente de novo.",
+    /** A primeira pergunta no celular (ADR 0159): a pessoa pelo nome, e que dá para trocar. */
+    purposeLead: "Oi, {{first}}. Dá para trocar depois, sem perder nada.",
+    /** No passo do nome: de onde veio o nome sugerido, e quem o vê. */
+    nameFrom: "O nome veio do seu e-mail, {{domain}}.",
+    nameSeen: "O time todo vê o nome e o logo.",
+    logoFailed: "O logo não foi. Dá para trocar nas Configurações.",
+    /** No passo do trabalho, sobre a lista dos trabalhos (depois de "Pedir à sua IA"). */
+    orPick: "Ou escolha um trabalho",
+    /** A folha de "Pedir à sua IA", com uma IA escolhida. */
+    askTitle: "Peça ao {{app}}",
+    askOpen: "Abrir o {{app}}",
+    /** Um passo do guia de conectar que abre a página do app. */
+    guideOpen: "Abrir",
+    /** O passo do plano: o primeiro agente e os apps conectados nele. */
+    appsOn_one: "{{apps}} conectado",
+    appsOn_other: "{{apps}} conectados",
+    appsLater: "Os apps ficam para depois",
+    sleeping: "Dormindo até o plano",
+    sleepingLine: "Falta um plano do agentes.chat para ele começar.",
+    sleepingLine_female: "Falta um plano do agentes.chat para ela começar.",
+    wakes: "Quando o plano ligar, o {{name}} acorda e eu aviso aqui.",
+    wakes_female: "Quando o plano ligar, a {{name}} acorda e eu aviso aqui.",
   },
   ai: {
     /** The system alert before "Não rodar" drops a request waiting for a limit. */
@@ -3569,5 +3591,59 @@ export const featureKeysPtBR = {
     codeText: "Envie a mensagem que abre lá e depois volte aqui.",
     openFailed: "Não deu para abrir o {{surface}} neste celular. Envie o código abaixo para ele.",
     orType: "Ou envie este código lá",
+  },
+  arrival: {
+    ai: {
+      more: "Mais opções",
+      moreLine: "Cursor, planos de código ou chave de API",
+    },
+    perm: {
+      why: "Para o app funcionar bem no celular",
+      whyCount: "{{n}} de {{total}} · Para o app funcionar bem no celular",
+      footIos: "Dá para mudar quando quiser nos Ajustes do iPhone.",
+      footAndroid: "Dá para mudar quando quiser nas Configurações do Android.",
+      mic: {
+        title: "Fale com o time",
+        text: "Mande mensagens de voz para os agentes e as pessoas. O microfone só grava enquanto você segura o botão.",
+        row: "Mensagens de voz",
+        rowLine: "Nas conversas e nas respostas aos agentes",
+      },
+      photos: {
+        title: "Mostre em vez de explicar",
+        text: "Mande prints e fotos nas conversas, direto da sua biblioteca.",
+        row: "Enviar fotos e prints",
+        rowLine: "Você escolhe quais, uma a uma",
+      },
+      location: {
+        title: "Quando um agente precisar saber onde você está",
+        text: "Ele pede na conversa, e a sua localização só vai quando você toca em Compartilhar.",
+        row: "Só quando você compartilha",
+        rowLine: "Nunca em segundo plano",
+      },
+    },
+    tour: {
+      computerText:
+        "Eles abrem sites, usam apps e rodam código, sozinhos. No iPhone, você acompanha na Ilha Dinâmica e na tela bloqueada, assiste ao vivo ou assume o controle.",
+      computerTextAndroid:
+        "Eles abrem sites, usam apps e rodam código, sozinhos. No celular, você acompanha pela notificação, assiste ao vivo ou assume o controle.",
+      doing: "Respondendo o cliente",
+      live: "Ao vivo",
+      lines: {
+        a: "Alguém viu a proposta nova?",
+        c: "O resumo do mês está pronto.",
+        d: "O site novo sobe na sexta.",
+      },
+      linesPersonal: {
+        a: "A faxina ficou para quinta.",
+        c: "As passagens baixaram.",
+        d: "Consulta marcada para terça.",
+      },
+      wrote: "{{name}} escreveu hoje: “Atraso? Ofereça o frete grátis.”",
+      wrotePersonal: "{{name}} escreveu hoje: “A conta de luz vence dia 10.”",
+      savedToday: "{{name}} guardou hoje",
+      savedYesterday: "{{name}} guardou ontem",
+      savedMonday: "{{name}} guardou na segunda",
+      now: "agora",
+    },
   },
 } satisfies LocaleStrings;

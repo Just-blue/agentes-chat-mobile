@@ -4964,6 +4964,7 @@
       "settings.machine.version"
     ],
     "de": [
+      "arrival.tour.live",
       "dashboards.example.status1",
       "dashboards.example.share1",
       "live.doc.styles.code",
@@ -5113,6 +5114,7 @@
       "taskManager.routine"
     ],
     "nl": [
+      "arrival.tour.live",
       "dashboards.example.rank1",
       "dashboards.example.rank3",
       "dashboards.example.status1",

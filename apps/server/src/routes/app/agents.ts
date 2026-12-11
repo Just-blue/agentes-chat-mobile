@@ -1,6 +1,7 @@
 import {
   type AgentBrainSummary,
   type Agent as AgentRow,
+  type AudienceInput,
   adjustTeamAgent,
   agentBrainLines,
   agentBudgetsThisMonth,
@@ -1100,7 +1101,8 @@ export function agentRoutes(deps: AppDeps) {
     async (c) => {
       const { monthlyBudgetUsd, audience, editors, appearance, proposal, brakes, ...input } = c.req.valid("json");
       const orgId = c.req.valid("param").orgId;
-      const make = () =>
+      // `proposed`: who its proposal's card says may talk to it, over what the app sent.
+      const make = (proposed?: AudienceInput) =>
         createAgent(
           db,
           c.get("user").id,
@@ -1111,7 +1113,7 @@ export function agentRoutes(deps: AppDeps) {
             ...(brakes ? { autonomyBrakes: brakes } : {}),
             // Who talks to it, who edits it besides its owner (ADR 0085 addendum of 2026-11-17) and its look, made
             // with it: an audience that leaves its creator out never refuses the rest, and a value refused makes none.
-            ...(audience ? { audience } : {}),
+            ...(proposed ? { audience: { ...audience, ...proposed } } : audience ? { audience } : {}),
             ...(editors ? { editors } : {}),
             ...(appearance ? { appearance } : {}),
           },

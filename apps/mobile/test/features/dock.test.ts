@@ -596,9 +596,10 @@ describe("the app's screens twice: under the sheets, and inside a section sheet"
     expect(actions).toContain("const close = IOS ? sheetClose : null;");
     expect(actions).toContain("const leading = close ? [close, ...(leftActions ?? [])] : leftActions;");
     expect(actions).toContain("const hasLeft = left != null && !close;");
-    // Native left items (`unstable_headerLeftItems`): an SF Symbol bar button, said by its label.
+    // Native left items (`unstable_headerLeftItems`): an SF Symbol bar button, said by its label (its words alone for a
+    // text action: the first run's "Sign out").
     expect(actions).toContain("options.unstable_headerLeftItems = lefts.length");
-    expect(actions).toContain("icon: barIcon(a),");
+    expect(actions).toContain("...(a.text ? {} : { icon: barIcon(a) }),");
     // A pushed large title (Connectors) sets its bar's items when only the close is there.
     expect(read("src/features/shared/parts.tsx")).toContain(
       "const hasActions = (actions?.length ?? 0) > 0 || lead != null || closes;",

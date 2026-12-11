@@ -5963,6 +5963,50 @@
   "onb.failed": {
     "value": "Couldn't save. Try again."
   },
+  "onb.purposeLead": {
+    "value": "Hi, {{first}}. You can change it later without losing anything."
+  },
+  "onb.nameFrom": {
+    "value": "The name came from your e-mail, {{domain}}."
+  },
+  "onb.nameSeen": {
+    "value": "The whole team sees the name and the logo."
+  },
+  "onb.logoFailed": {
+    "value": "The logo didn't go through. You can change it in Settings."
+  },
+  "onb.orPick": {
+    "value": "Or pick a job"
+  },
+  "onb.askTitle": {
+    "value": "Ask {{app}}"
+  },
+  "onb.askOpen": {
+    "value": "Open {{app}}"
+  },
+  "onb.guideOpen": {
+    "value": "Open"
+  },
+  "onb.appsOn": {
+    "value": {
+      "one": "{{apps}} connected",
+      "other": "{{apps}} connected"
+    }
+  },
+  "onb.appsLater": {
+    "value": "Apps can come later"
+  },
+  "onb.sleeping": {
+    "value": "Asleep until the plan"
+  },
+  "onb.sleepingLine": {
+    "value": "An agentes.chat plan is all it needs to start.",
+    "female": "An agentes.chat plan is all it needs to start."
+  },
+  "onb.wakes": {
+    "value": "When the plan turns on, {{name}} wakes up and I'll tell you here.",
+    "female": "When the plan turns on, {{name}} wakes up and I'll tell you here."
+  },
   "ai.dontRunTitle": {
     "value": "Don't run this request?"
   },
@@ -8380,5 +8424,107 @@
   },
   "surface.orType": {
     "value": "Or send this code there"
+  },
+  "arrival.ai.more": {
+    "value": "More options"
+  },
+  "arrival.ai.moreLine": {
+    "value": "Cursor, coding plans or an API key"
+  },
+  "arrival.perm.why": {
+    "value": "So the app works well on your phone"
+  },
+  "arrival.perm.whyCount": {
+    "value": "{{n}} of {{total}} · So the app works well on your phone"
+  },
+  "arrival.perm.footIos": {
+    "value": "You can change this anytime in iPhone Settings."
+  },
+  "arrival.perm.footAndroid": {
+    "value": "You can change this anytime in Android settings."
+  },
+  "arrival.perm.mic.title": {
+    "value": "Talk to the team"
+  },
+  "arrival.perm.mic.text": {
+    "value": "Send voice messages to agents and people. The microphone only records while you hold the button."
+  },
+  "arrival.perm.mic.row": {
+    "value": "Voice messages"
+  },
+  "arrival.perm.mic.rowLine": {
+    "value": "In conversations and replies to agents"
+  },
+  "arrival.perm.photos.title": {
+    "value": "Show instead of explaining"
+  },
+  "arrival.perm.photos.text": {
+    "value": "Send screenshots and photos in conversations, right from your library."
+  },
+  "arrival.perm.photos.row": {
+    "value": "Send photos and screenshots"
+  },
+  "arrival.perm.photos.rowLine": {
+    "value": "You pick which, one by one"
+  },
+  "arrival.perm.location.title": {
+    "value": "When an agent needs to know where you are"
+  },
+  "arrival.perm.location.text": {
+    "value": "It asks in the conversation, and your location only goes when you tap Share."
+  },
+  "arrival.perm.location.row": {
+    "value": "Only when you share"
+  },
+  "arrival.perm.location.rowLine": {
+    "value": "Never in the background"
+  },
+  "arrival.tour.computerText": {
+    "value": "They open sites, use apps and run code on their own. On the iPhone you follow along in the Dynamic Island and on the Lock Screen, watch live or take control."
+  },
+  "arrival.tour.computerTextAndroid": {
+    "value": "They open sites, use apps and run code on their own. On your phone you follow along in the notification, watch live or take control."
+  },
+  "arrival.tour.doing": {
+    "value": "Answering the customer"
+  },
+  "arrival.tour.live": {
+    "value": "Live"
+  },
+  "arrival.tour.lines.a": {
+    "value": "Did anyone see the new proposal?"
+  },
+  "arrival.tour.lines.c": {
+    "value": "The month's summary is ready."
+  },
+  "arrival.tour.lines.d": {
+    "value": "The new site goes live on Friday."
+  },
+  "arrival.tour.linesPersonal.a": {
+    "value": "The cleaning moved to Thursday."
+  },
+  "arrival.tour.linesPersonal.c": {
+    "value": "The flights got cheaper."
+  },
+  "arrival.tour.linesPersonal.d": {
+    "value": "Appointment booked for Tuesday."
+  },
+  "arrival.tour.wrote": {
+    "value": "{{name}} wrote today: “Late? Offer free shipping.”"
+  },
+  "arrival.tour.wrotePersonal": {
+    "value": "{{name}} wrote today: “The power bill is due on the 10th.”"
+  },
+  "arrival.tour.savedToday": {
+    "value": "{{name}} saved it today"
+  },
+  "arrival.tour.savedYesterday": {
+    "value": "{{name}} saved it yesterday"
+  },
+  "arrival.tour.savedMonday": {
+    "value": "{{name}} saved it on Monday"
+  },
+  "arrival.tour.now": {
+    "value": "now"
   }
 }

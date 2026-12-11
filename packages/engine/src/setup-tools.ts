@@ -37,6 +37,7 @@ import { showRows } from "./context/tools";
 import { publishMessageCreated } from "./events";
 import { explainTools } from "./explain-tools";
 import { agentNamed, editDistance, firstOf } from "./format";
+import { updateChannel } from "./management";
 import { insertMessage, messageView, parseMentionHandles } from "./messages";
 import { adminsOf } from "./notification-producers";
 import { can, getMembership } from "./organizations";
@@ -59,6 +60,7 @@ import { OFFER_ANSWERS_TOOL, PROPOSE_TEAM_SCHEMA_PERSONAL, PROPOSE_TEAM_TOOL, te
 import { SET_TEAM_WEEK_TOOL } from "./team-week";
 import { OFFER_CONNECT_APP_TOOL } from "./tools/connector-first";
 import { APPROVAL_TTL_MS } from "./tools/gateway";
+import { APPROVALS_LEVELS, type ApprovalsLevel } from "./tools/run-policy";
 import type { ToolContext, ToolDefinition, ToolOutput, ToolSource } from "./tools/types";
 import { whyNoAnswerTool } from "./why-no-answer";
 import {
@@ -672,6 +674,8 @@ export function createSetupToolSource(deps: {
             maxItems: 10,
             description: "Include yourself if you should be there.",
           },
+          private: { type: "boolean", description: "Only its members see it." },
+          responsible: { type: "string", maxLength: 64, description: "The @handle of the agent responsible for it." },
         },
         required: ["name"],
         additionalProperties: false,
@@ -693,7 +697,15 @@ export function createSetupToolSource(deps: {
           if ((made?.n ?? 0) >= MAX_CHANNELS_PER_RUN) {
             return { content: `You already created ${MAX_CHANNELS_PER_RUN} channels in this turn.`, isError: true };
           }
-          const agents = await agentsByHandle(ctx.db, ctx.orgId, input.agents);
+          const lead = str(input.responsible).trim().replace(/^@/, "").toLowerCase();
+          const handles = Array.isArray(input.agents)
+            ? input.agents.map((h) => str(h).replace(/^@/, "").toLowerCase())
+            : [];
+          const agents = await agentsByHandle(
+            ctx.db,
+            ctx.orgId,
+            lead && !handles.includes(lead) ? [...handles, lead] : handles,
+          );
           if (agents.missing.length > 0) return noAgents(ctx, agents.missing);
           const people = new Map<string, string>();
           for (const who of Array.isArray(input.people) ? input.people.map(str) : []) {
@@ -713,13 +725,15 @@ export function createSetupToolSource(deps: {
               // Agents first: only they can be refused (their owner or an admin adds them), and a refusal
               // undoes the whole channel before anyone was told they're in it. The people it starts with decide
               // whether its agents answer in threads (ADR 0214).
-              return await createChannel(
+              // Private from its first moment: one made public and then closed would have been open to everyone.
+              const made = await createChannel(
                 db,
                 requester,
                 ctx.orgId,
                 {
                   name: str(input.name).trim().replace(/^#/, ""),
                   topic: str(input.topic).trim(),
+                  visibility: input.private === true ? "private" : "public",
                   members: [
                     ...agents.rows.map((a) => ({ agentId: a.id })),
                     ...[...people.keys()].map((userId) => ({ userId })),
@@ -727,6 +741,10 @@ export function createSetupToolSource(deps: {
                 },
                 events,
               );
+              const leadId = lead ? agents.rowOf(lead)?.id : undefined;
+              return leadId
+                ? await updateChannel(db, requester, ctx.orgId, made.id, { leadAgentId: leadId }, events)
+                : made;
             },
             (created) => ({
               kind: "channel.created",
@@ -739,7 +757,7 @@ export function createSetupToolSource(deps: {
           await events.flush();
           const members = [...people.values(), ...agents.rows.map((a) => `@${a.handle}`)];
           return {
-            content: `Created #${channel.name}${members.length ? ` with ${members.join(", ")}` : ""}.`,
+            content: `Created ${channel.visibility === "private" ? "the private channel " : ""}#${channel.name}${members.length ? ` with ${members.join(", ")}` : ""}${channel.leadAgentId ? `, ${agents.rows.find((a) => a.id === channel.leadAgentId)?.name} responsible for it` : ""}.`,
             data: { channel: { id: channel.id, name: channel.name } },
           };
         } catch (error) {
@@ -750,7 +768,7 @@ export function createSetupToolSource(deps: {
     {
       name: PROPOSE_AGENT_TOOL,
       description:
-        "Propose a new agent for the team with one card in this conversation: a person creates it in one click (or reviews and edits it first), or says no. Use it when someone asks for a new agent or bot, or when work needs a role nobody on the team has. Put in this one call everything the request implies, so the agent works as soon as it is created: the channels it joins, its access to the connected apps and to the asker's own mailbox (by its address) when the job reads or sends their email, and `routine` when the job runs on a schedule ('todo dia ao meio-dia'). It creates nothing: never say the agent exists until you are told it was created. The card suggests an AI for it by itself.",
+        "Propose a new agent for the team with one card in this conversation: a person creates it in one click (or reviews and edits it first), or says no. Use it when someone asks for a new agent or bot, or when work needs a role nobody on the team has. Put in this one call everything the request implies, so the agent works as soon as it is created: the channels it joins, who may talk to it (`settings`), its access to the connected apps and to the asker's own mailbox (by its address) when the job reads or sends their email, and `routine` when the job runs on a schedule ('todo dia ao meio-dia'). It creates nothing: never say the agent exists until you are told it was created. The card suggests an AI for it by itself.",
       scope: SETUP_SCOPE,
       inputSchema: {
         type: "object",
@@ -860,6 +878,7 @@ export function createSetupToolSource(deps: {
             description:
               "Only once the person said to make it although an agent like it already exists (this tool names it).",
           },
+          settings: NEW_AGENT_SETTINGS,
         },
         required: ["name", "handle", "instructions", "why"],
         additionalProperties: false,
@@ -909,8 +928,26 @@ export function createSetupToolSource(deps: {
             };
           }
           const place = { orgId: ctx.orgId, channelId: at.channelId, personId: forUserId };
+          const { approvals, ...wanted } = (input.settings ?? {}) as SettingsChangeInput;
+          const settings = Object.keys(wanted).length > 0 ? await wantedLines(ctx, wanted) : [];
+          if (typeof settings === "string") return { content: settings, isError: true };
+          const plan = (settings.find((l) => l.field === "ai_account")?.to as { accountId?: string } | undefined)
+            ?.accountId;
+          if (plan) {
+            const [account] = await ctx.db
+              .select({ createdBy: machineAccounts.createdBy })
+              .from(machineAccounts)
+              .where(and(eq(machineAccounts.orgId, ctx.orgId), eq(machineAccounts.id, plan)));
+            if (account?.createdBy !== forUserId)
+              return {
+                content: "Only its owner gives an agent their AI account: propose it without ai_account.",
+                isError: true,
+              };
+          }
           const draft = {
             ...(await checkAgentDraft({ db: ctx.db, context: deps.context }, place, input)),
+            ...(settings.length > 0 ? { settings } : {}),
+            ...(APPROVALS_LEVELS.some((l) => l === approvals) ? { approvals: approvals as ApprovalsLevel } : {}),
             ai: await suggestAgentAi({ db: ctx.db, gateway: deps.ai?.gateway }, ctx.orgId, forUserId),
           };
           const card: AgentProposalCard = {
@@ -2263,6 +2300,40 @@ const CHANGE_PROPERTIES = {
     maxLength: 200,
     description: 'One tool whose "Aprovar sempre" is taken back, by its name: its next calls ask a person again.',
   },
+};
+
+/**
+ * What `propose_agent` takes of a settings change, for an agent made with them: the agent's description of each is
+ * `propose_settings_change`'s, so only who talks to it and when it asks keep theirs here.
+ */
+const NEW_AGENT_SETTINGS = {
+  type: "object",
+  properties: Object.fromEntries(
+    (
+      [
+        "who_talks",
+        "approvals",
+        "model",
+        "effort",
+        "ai_account",
+        "budget_usd",
+        "owner",
+        "owner_role",
+        "editors",
+        "add_skills",
+        "group",
+        "reports_to",
+        "media_replies",
+        "learns_skills",
+      ] as const
+    ).map((k) => {
+      const { description, ...bare } = CHANGE_PROPERTIES[k] as { description?: string };
+      return [k, k === "who_talks" || k === "approvals" ? { ...bare, description } : bare];
+    }),
+  ),
+  additionalProperties: false,
+  description:
+    "Its other settings, as propose_settings_change takes them: it is created with them, so never change them after. Who may talk to it is set as it is made.",
 };
 
 const REASON = {

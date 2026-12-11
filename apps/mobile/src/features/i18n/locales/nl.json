@@ -2417,7 +2417,23 @@
     "create": "Aanmaken",
     "enter": "Naar de werkruimte",
     "shareMessage": "Kom bij {{org}} op agentes.chat: {{url}}",
-    "failed": "Opslaan lukte niet. Probeer het opnieuw."
+    "failed": "Opslaan lukte niet. Probeer het opnieuw.",
+    "purposeLead": "Hoi {{first}}. Je kunt het later wijzigen zonder iets kwijt te raken.",
+    "nameFrom": "De naam komt van je e-mail, {{domain}}.",
+    "nameSeen": "Het hele team ziet de naam en het logo.",
+    "logoFailed": "Het logo kon niet worden geüpload. Je kunt het wijzigen in Instellingen.",
+    "orPick": "Of kies een taak",
+    "askTitle": "{{app}} vragen",
+    "askOpen": "{{app}} openen",
+    "guideOpen": "Openen",
+    "appsOn_one": "{{apps}} gekoppeld",
+    "appsOn_other": "{{apps}} gekoppeld",
+    "appsLater": "Apps kunnen later",
+    "sleeping": "Slaapt tot er een abonnement is",
+    "sleepingLine": "Hij heeft alleen nog een agentes.chat-abonnement nodig om te beginnen.",
+    "sleepingLine_female": "Zij heeft alleen nog een agentes.chat-abonnement nodig om te beginnen.",
+    "wakes": "Zodra het abonnement actief is, wordt {{name}} wakker en laat ik het je hier weten.",
+    "wakes_female": "Zodra het abonnement actief is, wordt {{name}} wakker en laat ik het je hier weten."
   },
   "ai": {
     "dontRunTitle": "Dit verzoek niet uitvoeren?",
@@ -3435,5 +3451,57 @@
     "codeText": "Stuur het bericht dat daar opent en kom dan hier terug.",
     "openFailed": "{{surface}} kon niet openen op deze telefoon. Stuur de code hieronder er zelf heen.",
     "orType": "Of stuur deze code daar"
+  },
+  "arrival": {
+    "ai": {
+      "more": "Meer opties",
+      "moreLine": "Cursor, codeerabonnementen of een API-sleutel"
+    },
+    "perm": {
+      "why": "Zodat de app goed werkt op je telefoon",
+      "whyCount": "{{n}} van {{total}} · Zodat de app goed werkt op je telefoon",
+      "footIos": "Je kunt dit altijd wijzigen in Instellingen op je iPhone.",
+      "footAndroid": "Je kunt dit altijd wijzigen in de Android-instellingen.",
+      "mic": {
+        "title": "Praat met het team",
+        "text": "Stuur spraakberichten naar agents en mensen. De microfoon neemt alleen op zolang je de knop ingedrukt houdt.",
+        "row": "Spraakberichten",
+        "rowLine": "In gesprekken en antwoorden aan agents"
+      },
+      "photos": {
+        "title": "Laat zien in plaats van uitleggen",
+        "text": "Stuur screenshots en foto's in gesprekken, rechtstreeks uit je fotobibliotheek.",
+        "row": "Foto's en screenshots versturen",
+        "rowLine": "Jij kiest welke, één voor één"
+      },
+      "location": {
+        "title": "Als een agent moet weten waar je bent",
+        "text": "Hij vraagt het in het gesprek, en je locatie wordt alleen gedeeld als je op Delen tikt.",
+        "row": "Alleen als je deelt",
+        "rowLine": "Nooit op de achtergrond"
+      }
+    },
+    "tour": {
+      "computerText": "Ze openen sites, gebruiken apps en voeren code uit, helemaal zelf. Op de iPhone volg je alles in het Dynamic Island en op het toegangsscherm, kijk je live mee of neem je het over.",
+      "computerTextAndroid": "Ze openen sites, gebruiken apps en voeren code uit, helemaal zelf. Op je telefoon volg je alles in de melding, kijk je live mee of neem je het over.",
+      "doing": "Beantwoordt de klant",
+      "live": "Live",
+      "lines": {
+        "a": "Heeft iemand het nieuwe voorstel gezien?",
+        "c": "Het maandoverzicht is klaar.",
+        "d": "De nieuwe site gaat vrijdag live."
+      },
+      "linesPersonal": {
+        "a": "De schoonmaak is verzet naar donderdag.",
+        "c": "De vluchten zijn goedkoper geworden.",
+        "d": "Afspraak gemaakt voor dinsdag."
+      },
+      "wrote": "{{name}} schreef vandaag: “Vertraging? Bied gratis verzending aan.”",
+      "wrotePersonal": "{{name}} schreef vandaag: “De energierekening moet op de 10e betaald zijn.”",
+      "savedToday": "{{name}} bewaarde dit vandaag",
+      "savedYesterday": "{{name}} bewaarde dit gisteren",
+      "savedMonday": "{{name}} bewaarde dit op maandag",
+      "now": "nu"
+    }
   }
 }
