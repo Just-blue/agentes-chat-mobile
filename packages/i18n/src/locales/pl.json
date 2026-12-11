@@ -5684,7 +5684,7 @@
       "skip": "Pomiń",
       "back": "Wstecz",
       "stop": "Zakończ tutaj",
-      "help": "Jak to zdobyć",
+      "help": "Jak to zdobyć na {{host}}",
       "keyPlaceholder": "Wklej klucz",
       "where": "Zostaje w Twoim Vault, tylko dla {{agent}}.",
       "saved": "Zapisano w Twoim Vault.",

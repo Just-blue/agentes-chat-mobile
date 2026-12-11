@@ -1,4 +1,4 @@
-import { type SecretRequest, useApi } from "@agenteschat/client";
+import { type SecretRequest, useApi, useSavedForSecret } from "@agenteschat/client";
 import { errorText } from "@agenteschat/client/lib/errors";
 import {
   openItemStep,
@@ -16,13 +16,14 @@ import { Button, fieldText, Locked, Text } from "@/ui";
 import { useColors, useOrgId, useWhen } from "../shared/hooks";
 import { successHaptic } from "../shared/parts";
 import { type AskAnswer, AskButtons, AskCard, AskFoot, useAskStore, useAskTint, useExpired } from "./asks";
+import { AskChoices } from "./cards";
 import { useRowDirectory, useRowMeId } from "./row-data";
 
 /**
  * An agent asks for several logins and keys at once (`request_secret` with `items`), as the request card: one item a
  * step ("2 of 3"), with Back and Skip. Each value is kept in the person's Vault as they save it, shared with the agent
- * that asked, which never sees it. What the Vault already shared with the agent isn't asked. The web's card is the
- * same (`SecretItemsCard.tsx`).
+ * that asked, which never sees it. What the Vault already shared with the agent isn't asked; what the person keeps there
+ * but hasn't shared with it is offered first, as on the card for one. The web's card is the same (`SecretItemsCard.tsx`).
  */
 export function SecretItemsCard({ request }: { request: SecretRequest }) {
   const { t, i18n } = useTranslation();
@@ -48,13 +49,19 @@ export function SecretItemsCard({ request }: { request: SecretRequest }) {
   const [value, setValue] = useState("");
   const [username, setUsername] = useState(item?.username ?? "");
   const [error, setError] = useState<string | null>(null);
-  const [busy, setBusy] = useState<"save" | "skip" | "decline" | null>(null);
+  const [busy, setBusy] = useState<"save" | "skip" | "share" | "decline" | null>(null);
+  const { saved, loading: looking } = useSavedForSecret(orgId, r.id, mine && pending);
+  const offers = item && !item.state ? saved.filter((s) => s.index === index) : [];
+  const [another, setAnother] = useState(false);
+  const [picked, setPicked] = useState<number | null>(null);
+  const typing = offers.length === 0 || another;
   useEffect(() => {
     if (!pending) setValue("");
   }, [pending]);
   // Each step starts clean: its own username, no value or error of another.
   const goTo = (to: SecretRequest, next: number) => {
     setStep(next);
+    setAnother(false);
     setValue("");
     setUsername(to.items?.[secretItemSteps(to)[next] ?? -1]?.username ?? "");
     setError(null);
@@ -86,8 +93,27 @@ export function SecretItemsCard({ request }: { request: SecretRequest }) {
       setBusy(null);
     }
   };
+  const share = async (i: number) => {
+    const offer = offers[i];
+    if (!offer || !api.secrets.share) return;
+    setError(null);
+    setBusy("share");
+    setPicked(i);
+    try {
+      const res = await api.secrets.share(orgId, r.id, offer.id);
+      successHaptic();
+      done(res);
+      goTo(res, openItemStep(res, step + 1));
+    } catch (err) {
+      await failed(err);
+    } finally {
+      setPicked(null);
+      setBusy(null);
+    }
+  };
   const save = () => {
     if (!item || item.state) return goTo(r, openItemStep(r, step + 1));
+    if (!typing || looking) return;
     const problem = secretValueProblem(value);
     if (problem) return setError(t(problem));
     void answer(item.kind === "login" ? { value, username: username.trim() } : { value });
@@ -144,15 +170,31 @@ export function SecretItemsCard({ request }: { request: SecretRequest }) {
               <Button
                 variant="text"
                 size="card"
-                label={t("secret.items.help")}
+                label={t("secret.items.help", { host: siteHost(item.help) })}
                 onPress={() => void WebBrowser.openBrowserAsync(item.help ?? "")}
               />
+            ) : null}
+            {offers.length > 0 ? (
+              <>
+                <Text variant="footnote" tone="muted">
+                  {t("vault.card.already", { agent: agentName })}
+                </Text>
+                <AskChoices
+                  options={offers.map((s) => ({
+                    label: s.username || s.title,
+                    detail: s.username && s.title !== host ? s.title : null,
+                  }))}
+                  picked={picked}
+                  busy={busy !== null}
+                  onPick={(i) => void share(i)}
+                />
+              </>
             ) : null}
             {item.state ? (
               <Text variant="footnote" tone="muted">
                 {t(item.state === "saved" ? "secret.items.saved" : "secret.items.skipped")}
               </Text>
-            ) : (
+            ) : !typing ? null : (
               <>
                 {item.kind === "login" ? (
                   <View style={[styles.field, { backgroundColor: c.raised, borderColor: c.line2 }]}>
@@ -216,15 +258,26 @@ export function SecretItemsCard({ request }: { request: SecretRequest }) {
               <AskButtons
                 request
                 primary={
-                  <Button
-                    variant="primary"
-                    size="ask"
-                    tint={tint}
-                    label={t(item.state ? "secret.items.next" : "secret.items.save")}
-                    loading={busy === "save"}
-                    disabled={busy !== null}
-                    onPress={save}
-                  />
+                  item.state || typing ? (
+                    <Button
+                      variant="primary"
+                      size="ask"
+                      tint={tint}
+                      label={t(item.state ? "secret.items.next" : "secret.items.save")}
+                      loading={busy === "save"}
+                      disabled={busy !== null || looking}
+                      onPress={save}
+                    />
+                  ) : (
+                    <Button
+                      variant="text"
+                      size="ask"
+                      muted
+                      label={t("vault.card.another")}
+                      disabled={busy !== null}
+                      onPress={() => setAnother(true)}
+                    />
+                  )
                 }
                 secondary={
                   item.state ? undefined : (

@@ -6019,7 +6019,8 @@ export const en = {
       skip: "Skip",
       back: "Back",
       stop: "Stop here",
-      help: "How to get it",
+      /** A link the agent gave, with the site it opens. */
+      help: "How to get it on {{host}}",
       keyPlaceholder: "Paste the key",
       where: "Kept in your Vault, only for {{agent}}.",
       saved: "Saved in your Vault.",

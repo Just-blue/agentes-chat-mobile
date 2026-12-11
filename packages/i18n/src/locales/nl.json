@@ -5337,7 +5337,7 @@
       "skip": "Overslaan",
       "back": "Terug",
       "stop": "Hier stoppen",
-      "help": "Zo krijg je het",
+      "help": "Zo krijg je het op {{host}}",
       "keyPlaceholder": "Plak de sleutel",
       "where": "Blijft in je Vault, alleen voor {{agent}}.",
       "saved": "Opgeslagen in je Vault.",

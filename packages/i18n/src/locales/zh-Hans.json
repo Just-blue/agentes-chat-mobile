@@ -5133,7 +5133,7 @@
       "skip": "跳过",
       "back": "返回",
       "stop": "到此为止",
-      "help": "如何获取",
+      "help": "在 {{host}} 获取的方法",
       "keyPlaceholder": "粘贴密钥",
       "where": "保存在你的 Vault 中，仅供 {{agent}} 使用。",
       "saved": "已保存到你的 Vault。",

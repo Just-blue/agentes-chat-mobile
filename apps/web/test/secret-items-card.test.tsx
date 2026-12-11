@@ -3,7 +3,7 @@ import { setupDom } from "@agenteschat/ui/testing/dom";
 
 setupDom();
 
-import type { SecretRequest, SecretRequestItem } from "@agenteschat/client";
+import type { SecretRequest, SecretRequestItem, SecretRequestSaved } from "@agenteschat/client";
 import { act, cleanup, fireEvent, within } from "@testing-library/react";
 import { ADA_ID, createFakeApi, ENG_ID, ORG_ID, seedState } from "./fake-api";
 import { renderApp, screen, settle } from "./render";
@@ -24,7 +24,7 @@ const item = (over: Partial<SecretRequestItem> & Pick<SecretRequestItem, "name" 
 });
 
 /** An agent's request for several logins and keys, in #eng, asked of `requestedForUserId`. */
-async function withItems(requestedForUserId: string) {
+async function withItems(requestedForUserId: string, saved: SecretRequestSaved[] = []) {
   const state = seedState();
   const secretRequest: SecretRequest = {
     id: "00000000-0000-4000-8000-0000000000e2",
@@ -63,6 +63,15 @@ async function withItems(requestedForUserId: string) {
     createdAt: new Date().toISOString(),
   });
   const api = createFakeApi(state);
+  api.secrets.saved = async () => saved;
+  // Sharing a saved one answers its item, as the server does.
+  api.secrets.share = async (orgId, requestId, itemId) => {
+    state.calls.push({ method: "secrets.share", args: [orgId, requestId, itemId] });
+    const index = saved.find((s) => s.id === itemId)?.index ?? -1;
+    const answered = secretRequest.items?.[index];
+    if (answered) answered.state = "saved";
+    return structuredClone(secretRequest);
+  };
   const r = await renderApp(`/org/${ORG_ID}/c/${ENG_ID}`, { api });
   await settle(5);
   await act(async () => r.sockets.last().open());
@@ -99,7 +108,7 @@ describe("a request for several logins and keys", () => {
     // The next one, with where to get it.
     expect(heading()).toContain("Cloudy app key");
     expect(heading()).toContain("2 de 3");
-    const help = within(card()).getByRole("link", { name: "Como conseguir" }) as HTMLAnchorElement;
+    const help = within(card()).getByRole("link", { name: "Como conseguir em cloudy.example" }) as HTMLAnchorElement;
     expect(help.href).toBe("https://cloudy.example/createApp");
     expect(help.target).toBe("_blank");
     // Back shows the saved one as saved, with no field; Next returns.
@@ -130,6 +139,24 @@ describe("a request for several logins and keys", () => {
     expect(within(done).queryByRole("button")).toBeNull();
     expect(done.textContent).not.toContain("cloudy-secret-0123456789");
     expect(done.textContent).not.toContain("hostco-Pa55-word");
+  });
+
+  test("what the person keeps in the Vault for a step is offered first: one press shares it and moves on", async () => {
+    const { state, secretRequest } = await withItems("u-walter", [
+      { id: "v-hostco", title: "hostco.example", username: "walter@hostco.example", index: 1 },
+    ]);
+    expect(card().textContent).toContain("Já está no Cofre. Compartilhar com Ada:");
+    expect(within(card()).queryByLabelText("Painel da Hostco")).toBeNull();
+    expect(within(card()).queryByRole("button", { name: "Salvar" })).toBeNull();
+    await click(within(card()).getByRole("button", { name: "Digitar outro acesso" }));
+    expect(within(card()).getByLabelText("Painel da Hostco")).not.toBeNull();
+    await click(within(card()).getByRole("button", { name: /walter@hostco\.example/ }));
+    await settle(3);
+    expect(state.calls.find((c) => c.method === "secrets.share")?.args).toEqual([ORG_ID, secretRequest.id, "v-hostco"]);
+    expect(state.calls.some((c) => c.method === "secrets.answerItem")).toBe(false);
+    // The next step has nothing saved: its field, and no offer.
+    expect(heading()).toContain("2 de 3");
+    expect(card().textContent).not.toContain("Já está no Cofre");
   });
 
   test("someone else sees who was asked, and no field", async () => {

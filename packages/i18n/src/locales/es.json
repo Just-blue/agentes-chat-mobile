@@ -5500,7 +5500,7 @@
       "skip": "Omitir",
       "back": "Atrás",
       "stop": "Parar aquí",
-      "help": "Cómo conseguirlo",
+      "help": "Cómo conseguirlo en {{host}}",
       "keyPlaceholder": "Pega la clave",
       "where": "Queda en tu Vault, solo para {{agent}}.",
       "saved": "Guardado en tu Vault.",

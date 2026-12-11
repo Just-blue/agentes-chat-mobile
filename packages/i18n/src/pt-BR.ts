@@ -5774,7 +5774,7 @@ export const ptBR = {
       skip: "Pular",
       back: "Voltar",
       stop: "Parar aqui",
-      help: "Como conseguir",
+      help: "Como conseguir em {{host}}",
       keyPlaceholder: "Cole a chave",
       where: "Fica no seu Cofre, só para {{agent}}.",
       saved: "Salvo no seu Cofre.",

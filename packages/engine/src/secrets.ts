@@ -774,12 +774,13 @@ export async function settleWithVaultItem(tx: Executor, row: SecretRequestRow, v
 }
 
 /**
- * A request for several items whose last one was answered (`answerSecretItem`): delivered when the Vault got any of
- * them, declined when every one was skipped. Nothing is on a computer. Null: it closed meanwhile.
+ * A request for several items whose last one was answered (`answerSecretItem`): delivered when the person gave any of
+ * them, declined when they skipped every one (what the Vault already shared was never theirs to give on the card).
+ * Nothing is on a computer. Null: it closed meanwhile.
  */
 export async function settleSeveral(tx: Executor, row: SecretRequestRow) {
   const now = new Date();
-  const kept = row.items?.some((item) => item.state === "saved" || item.state === "shared");
+  const kept = row.items?.some((item) => item.state === "saved");
   const [settled] = await tx
     .update(secretRequests)
     .set({ status: kept ? "delivered" : "declined", deliveredAt: now, removedAt: now })

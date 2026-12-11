@@ -112,9 +112,19 @@ export interface SecretRequestSaved {
   id: string;
   title: string;
   username: string | null;
+  /** On a card for several items: the one it answers. */
+  index?: number;
 }
 
-const offerable = (row: SecretRequestRow) => !row.codeDigits && row.targetKind !== "file" && !row.items;
+const offerable = (row: SecretRequestRow) => !row.codeDigits && row.targetKind !== "file";
+
+/** A request's unanswered item, as the Vault could have it. */
+const askedItem = (row: SecretRequestRow, item: schema.SecretRequestItem): Asked => ({
+  ...row,
+  name: item.name,
+  site: item.site,
+  username: item.username,
+});
 
 /** What the person asked already keeps in the Vault that answers the request, for them to share in one press. */
 export async function savedForSecretRequest(
@@ -125,8 +135,35 @@ export async function savedForSecretRequest(
 ): Promise<SecretRequestSaved[]> {
   const row = await loadForRequester(db, userId, orgId, requestId);
   if (secretRequestView(row).status !== "pending" || !offerable(row)) return [];
-  const { offered } = await savedFor(db, row);
-  return offered.slice(0, MAX_OFFERED).map(({ item }) => ({ id: item.id, title: item.title, username: item.username }));
+  const shown = (item: ItemRow, index?: number) => ({
+    id: item.id,
+    title: item.title,
+    username: item.username,
+    ...(index === undefined ? {} : { index }),
+  });
+  if (!row.items) return (await savedFor(db, row)).offered.slice(0, MAX_OFFERED).map(({ item }) => shown(item));
+  const offers: SecretRequestSaved[] = [];
+  for (const [index, asked] of row.items.entries()) {
+    if (asked.state) continue;
+    const { offered } = await savedFor(db, askedItem(row, asked));
+    offers.push(...offered.slice(0, MAX_OFFERED).map(({ item }) => shown(item, index)));
+  }
+  return offers;
+}
+
+/** Which of a request's unanswered items `itemId` answers, and the access that shares it with the agent. */
+async function offeredItem(db: Database, row: SecretRequestRow, itemId: string) {
+  if (!offerable(row)) return undefined;
+  if (!row.items) {
+    const found = (await savedFor(db, row)).offered.find((o) => o.item.id === itemId);
+    return found && { ...found, index: null };
+  }
+  for (const [index, asked] of row.items.entries()) {
+    if (asked.state) continue;
+    const found = (await savedFor(db, askedItem(row, asked))).offered.find((o) => o.item.id === itemId);
+    if (found) return { ...found, index };
+  }
+  return undefined;
 }
 
 /**
@@ -143,11 +180,11 @@ export async function shareSavedWithRequest(
   const { db } = deps;
   const row = await loadForRequester(db, userId, orgId, requestId);
   if (secretRequestView(row).status !== "pending") throw await closedNow(db, row);
-  const found = offerable(row) ? (await savedFor(db, row)).offered.find((o) => o.item.id === itemId) : undefined;
+  const found = await offeredItem(db, row, itemId);
   if (!found) throw new NotFoundError("Not found", "vault.not_found");
-  const { item, access } = found;
+  const { item, access, index } = found;
   const settled = await db.transaction(async (tx) => {
-    const done = await settleWithVaultItem(tx, row, item.id);
+    const done = index === null ? await settleWithVaultItem(tx, row, item.id) : await markItem(tx, row, index, item.id);
     if (!done) return null;
     await tx
       .update(vaultItems)
@@ -357,6 +394,32 @@ async function keepInVault(
   return row;
 }
 
+/**
+ * One of a request's items answered, with the Vault item that answers it (`null`: skipped), while the request is still
+ * open and the item unanswered; the last answer closes the request. Null: it closed or was answered meanwhile.
+ */
+async function markItem(tx: Executor, row: SecretRequestRow, index: number, itemId: string | null) {
+  const patch = JSON.stringify({ state: itemId ? "saved" : "skipped", itemId });
+  const [marked] = await tx
+    .update(secretRequests)
+    .set({
+      items: sql`jsonb_set(${secretRequests.items}, ${`{${index}}`}::text[], (${secretRequests.items} -> ${index}::int) || ${patch}::jsonb)`,
+    })
+    .where(
+      and(
+        eq(secretRequests.id, row.id),
+        eq(secretRequests.status, "pending"),
+        gt(secretRequests.expiresAt, sql`now()`),
+        sql`${secretRequests.items} -> ${index}::int ->> 'state' is null`,
+      ),
+    )
+    .returning();
+  if (!marked) return null;
+  const settled = marked.items?.every((item) => item.state) ? await settleSeveral(tx, marked) : null;
+  if (!settled) await syncSecretMessage(tx, marked);
+  return settled ?? marked;
+}
+
 /** Thrown inside a transaction when the request closed meanwhile: its refusal is read once the transaction is over. */
 const CLOSED = new Error("secret request closed");
 
@@ -388,27 +451,11 @@ export async function answerSecretItem(
   if (asked.state) return secretRequestView(row);
 
   // In the transaction that keeps the value: the item is marked answered while the request is still open, else nothing
-  // is kept. The last answer closes the request.
+  // is kept.
   const mark = async (tx: Executor, itemId: string | null) => {
-    const patch = JSON.stringify({ state: itemId ? "saved" : "skipped", itemId });
-    const [marked] = await tx
-      .update(secretRequests)
-      .set({
-        items: sql`jsonb_set(${secretRequests.items}, ${`{${index}}`}::text[], (${secretRequests.items} -> ${index}::int) || ${patch}::jsonb)`,
-      })
-      .where(
-        and(
-          eq(secretRequests.id, row.id),
-          eq(secretRequests.status, "pending"),
-          gt(secretRequests.expiresAt, sql`now()`),
-          sql`${secretRequests.items} -> ${index}::int ->> 'state' is null`,
-        ),
-      )
-      .returning();
+    const marked = await markItem(tx, row, index, itemId);
     if (!marked) throw CLOSED;
-    const settled = marked.items?.every((item) => item.state) ? await settleSeveral(tx, marked) : null;
-    if (!settled) await syncSecretMessage(tx, marked);
-    return settled ?? marked;
+    return marked;
   };
 
   let done: SecretRequestRow | undefined;

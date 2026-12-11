@@ -5509,7 +5509,7 @@
       "skip": "Passer",
       "back": "Retour",
       "stop": "Arrêter ici",
-      "help": "Comment l’obtenir",
+      "help": "Comment l’obtenir sur {{host}}",
       "keyPlaceholder": "Collez la clé",
       "where": "Gardé dans votre Vault, seulement pour {{agent}}.",
       "saved": "Enregistré dans votre Vault.",

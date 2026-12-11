@@ -5309,7 +5309,7 @@
       "skip": "Atla",
       "back": "Geri",
       "stop": "Burada dur",
-      "help": "Nasıl alınır",
+      "help": "{{host}} üzerinden nasıl alınır",
       "keyPlaceholder": "Anahtarı yapıştır",
       "where": "Vault'unda kalır, yalnızca {{agent}} için.",
       "saved": "Vault'una kaydedildi.",

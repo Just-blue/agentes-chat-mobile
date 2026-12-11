@@ -5513,7 +5513,7 @@
       "skip": "Salta",
       "back": "Indietro",
       "stop": "Fermati qui",
-      "help": "Come ottenerla",
+      "help": "Come ottenerlo su {{host}}",
       "keyPlaceholder": "Incolla la chiave",
       "where": "Resta nel tuo Vault, solo per {{agent}}.",
       "saved": "Salvato nel tuo Vault.",

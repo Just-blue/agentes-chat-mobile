@@ -5133,7 +5133,7 @@
       "skip": "スキップ",
       "back": "戻る",
       "stop": "ここでやめる",
-      "help": "取得方法",
+      "help": "{{host}} での取得方法",
       "keyPlaceholder": "キーを貼り付け",
       "where": "あなたのVaultに保存され、{{agent}}だけが使います。",
       "saved": "あなたのVaultに保存しました。",

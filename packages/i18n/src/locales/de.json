@@ -5340,7 +5340,7 @@
       "skip": "Überspringen",
       "back": "Zurück",
       "stop": "Hier aufhören",
-      "help": "So bekommst du es",
+      "help": "So bekommst du es auf {{host}}",
       "keyPlaceholder": "Schlüssel einfügen",
       "where": "Bleibt in deinem Vault, nur für {{agent}}.",
       "saved": "In deinem Vault gespeichert.",

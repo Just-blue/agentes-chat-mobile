@@ -4876,7 +4876,7 @@ export function createFakeHttpApi(state: FakeState): Omit<HttpApi, FakedParts> {
         if (r.status !== "pending") throw new ApiError(409, "conflict", "This request was already answered or expired");
         item.state ??= "skip" in input ? "skipped" : "saved";
         if (r.items?.every((i) => i.state)) {
-          const kept = r.items.some((i) => i.state === "saved" || i.state === "shared");
+          const kept = r.items.some((i) => i.state === "saved");
           Object.assign(r, { status: kept ? "delivered" : "declined", deliveredAt: new Date().toISOString() });
         }
         return structuredClone(r);

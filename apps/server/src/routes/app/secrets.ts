@@ -130,7 +130,12 @@ const AgentSecret = z
   .openapi("AgentSecret");
 
 const SavedItem = z
-  .object({ id: z.uuid(), title: z.string(), username: z.string().nullable() })
+  .object({
+    id: z.uuid(),
+    title: z.string(),
+    username: z.string().nullable(),
+    index: z.number().int().optional().openapi({ description: "On a card for several items: the one it answers." }),
+  })
   .openapi("SecretRequestSaved");
 
 const RequestParams = OrgParams.extend({ requestId: z.uuid() });

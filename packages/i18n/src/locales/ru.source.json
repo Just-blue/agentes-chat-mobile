@@ -13117,7 +13117,7 @@
     "value": "Stop here"
   },
   "secret.items.help": {
-    "value": "How to get it"
+    "value": "How to get it on {{host}}"
   },
   "secret.items.keyPlaceholder": {
     "value": "Paste the key"

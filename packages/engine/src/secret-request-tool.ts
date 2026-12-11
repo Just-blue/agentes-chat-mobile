@@ -159,11 +159,20 @@ export function requestSecretTool(opts: {
       additionalProperties: false,
     },
   } as const;
+  // The browser types only logins: each needs its site.
+  const logins = {
+    ...items,
+    items: {
+      ...items.items,
+      properties: { ...items.items.properties, kind: { enum: ["login"] } },
+      required: ["name", "kind", "site", "purpose"],
+    },
+  } as const;
   return {
     name: REQUEST_SECRET_TOOL,
     description: [
       opts.browserOnly
-        ? "Ask the person who asked you for a password or code to sign in on a site in your browser, and whenever they ask to send one privately. They type it in a private card; it goes encrypted straight to your computer, never through the chat or you, and it will only ever be typed on that one site (`site`, the login page's address). Never ask for passwords or codes in a normal message. `name` is UPPER_SNAKE_CASE. Give `label`, `username` when you know the account, and `code` for a one-time code. Your run pauses until they answer (15 minutes at most); you then get only whether it arrived. Type it with `browser_type_secret`. Not for an account you make yourself: `browser_make_password`."
+        ? "Ask the person who asked you for a password or code to sign in on a site in your browser, and whenever they ask to send one privately. They type it in a private card; it goes encrypted straight to your computer, never through the chat or you, and it will only ever be typed on that one site (`site`, the login page's address). Never ask for passwords or codes in a normal message. `name` is UPPER_SNAKE_CASE. Give `label`, `username` when you know the account, and `code` for a one-time code. Your run pauses until they answer (15 minutes at most); you then get only whether it arrived. Type it with `browser_type_secret`. Several sign-ins: one call with `items`. Not for an account you make yourself: `browser_make_password`."
         : "Ask the person who asked you for a secret your computer needs: a key no connector covers, the code that finishes a sign-in, .env values. They type it in a private card; it goes encrypted straight to your computer, never through the chat or you. Never ask for passwords, tokens or codes in a normal message. `name` is UPPER_SNAKE_CASE; `target` is `env` (an environment variable in your commands) or `file` (a path in your workspace, e.g. `.npmrc` or `.env`, written with mode 600). Give `label`. For a site your browser signs in to, give `site` (and `username` when you know it, or `code` for a one-time code). Your run pauses until they answer (15 minutes at most); you then get only whether it arrived. Use it by name, never print it. Several logins or keys: one call with `items`. Not for a password you can make yourself: `browser_make_password`, `vault_make_password`.",
       ASK_NOW,
       AGAIN,
@@ -179,8 +188,9 @@ export function requestSecretTool(opts: {
             site,
             username,
             code,
+            items: logins,
           },
-          required: ["name", "purpose", "site"],
+          required: ["purpose"],
           additionalProperties: false,
         }
       : {
@@ -209,7 +219,7 @@ export function requestSecretTool(opts: {
             isError: true,
           };
         }
-        if (!opts.browserOnly && input.items !== undefined) return await askSeveral(ctx, requester, input);
+        if (input.items !== undefined) return await askSeveral(ctx, requester, input);
         const name = str(input.name);
         if (!SECRET_NAME.test(name)) return { content: "Give `name` (UPPER_SNAKE_CASE), or `items`.", isError: true };
         if (isReservedSecretName(name)) {
@@ -427,11 +437,11 @@ export function requestSecretTool(opts: {
 
 const refuse = (content: string): ToolOutput => ({ content, isError: true });
 
-/** A `help` link as the card opens it, or null when it isn't a web address. */
+/** A `help` link as the card opens it (beside its host), or null when it isn't an https address. */
 function helpLink(raw: string): string | null {
   try {
     const u = new URL(raw);
-    return u.protocol === "https:" || u.protocol === "http:" ? u.href : null;
+    return u.protocol === "https:" ? u.href : null;
   } catch {
     return null;
   }
@@ -463,7 +473,7 @@ async function askSeveral(ctx: ToolContext, requester: string, input: Record<str
     if (login && !site) return refuse(`${name}: a login needs \`site\`, its sign-in page (https://…).`);
     const rawHelp = str(it.help).trim();
     const help = rawHelp ? helpLink(rawHelp) : null;
-    if (rawHelp && !help) return refuse(`${name}: \`help\` must be a web address (https://…).`);
+    if (rawHelp && !help) return refuse(`${name}: \`help\` must be an https:// address.`);
     items.push({
       name,
       kind: login ? "login" : "key",

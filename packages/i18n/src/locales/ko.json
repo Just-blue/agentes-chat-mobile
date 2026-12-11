@@ -5131,7 +5131,7 @@
       "skip": "건너뛰기",
       "back": "뒤로",
       "stop": "여기서 멈추기",
-      "help": "받는 방법",
+      "help": "{{host}}에서 받는 방법",
       "keyPlaceholder": "키 붙여넣기",
       "where": "내 Vault에 보관되고 {{agent}}만 써요.",
       "saved": "내 Vault에 저장했어요.",

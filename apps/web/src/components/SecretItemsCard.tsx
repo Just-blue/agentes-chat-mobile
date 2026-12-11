@@ -1,4 +1,4 @@
-import type { SecretRequest } from "@agenteschat/client";
+import { type SecretRequest, useSavedForSecret } from "@agenteschat/client";
 import { errorText } from "@agenteschat/client/lib/errors";
 import { whenAt } from "@agenteschat/client/lib/format";
 import {
@@ -24,13 +24,14 @@ import { useDirectory } from "@/hooks/useDirectory";
 import { useLive, useLiveStore } from "@/realtime/context";
 import { SiteIcon } from "./browser/SiteIcon";
 import { useOrg } from "./org-context";
-import { type RequestAnswer, RequestCard, useExpired } from "./RequestCard";
+import { type RequestAnswer, RequestCard, RequestChoices, useExpired } from "./RequestCard";
 
 /**
  * An agent asks for several logins and keys at once (`request_secret` with `items`): one card that walks the person
  * through them, one a step ("2 of 3"), with Back and Skip. Each value is kept in their Vault as they save it, shared
- * with the agent that asked, which never sees it. What the Vault already shared with the agent isn't asked. Everyone
- * else sees who was asked.
+ * with the agent that asked, which never sees it. What the Vault already shared with the agent isn't asked; what the
+ * person keeps there but hasn't shared with it is offered first, as on the card for one. Everyone else sees who was
+ * asked.
  */
 export function SecretItemsCard({ request, runId = null }: { request: SecretRequest; runId?: string | null }) {
   const { t, i18n } = useTranslation();
@@ -55,9 +56,14 @@ export function SecretItemsCard({ request, runId = null }: { request: SecretRequ
   const [value, setValue] = useState("");
   const [username, setUsername] = useState(item?.username ?? "");
   const [error, setError] = useState<string | null>(null);
+  const { saved, loading: looking } = useSavedForSecret(org.id, current.id, mine && pending);
+  const offers = item && !item.state ? saved.filter((s) => s.index === index) : [];
+  const [another, setAnother] = useState(false);
+  const typing = offers.length === 0 || another;
   // Each step starts clean: its own username, no value or error of another.
   const goTo = (r: SecretRequest, next: number) => {
     setStep(next);
+    setAnother(false);
     setValue("");
     setUsername(r.items?.[secretItemSteps(r)[next] ?? -1]?.username ?? "");
     setError(null);
@@ -88,6 +94,19 @@ export function SecretItemsCard({ request, runId = null }: { request: SecretRequ
     },
     onError: failed,
   });
+  const share = useMutation({
+    meta: { silent: true },
+    mutationFn: (itemId: string) => {
+      if (!api.secrets.share) throw new Error("This server has no Vault");
+      return api.secrets.share(org.id, current.id, itemId);
+    },
+    onMutate: () => setError(null),
+    onSuccess: (res) => {
+      live.secretAnswered(res);
+      goTo(res, openItemStep(res, step + 1));
+    },
+    onError: failed,
+  });
   const decline = useMutation({
     meta: { silent: true },
     mutationFn: () => api.secrets.decline(org.id, current.id),
@@ -95,9 +114,10 @@ export function SecretItemsCard({ request, runId = null }: { request: SecretRequ
     onSuccess: (res) => live.secretAnswered(res),
     onError: failed,
   });
-  const busy = answer.isPending || decline.isPending;
+  const busy = answer.isPending || share.isPending || decline.isPending;
   const save = () => {
     if (!item || item.state) return goTo(current, openItemStep(current, step + 1));
+    if (!typing || looking) return;
     const problem = secretValueProblem(value);
     if (problem) return setError(t(problem));
     const input = item.kind === "login" ? { value, username: username.trim() } : { value };
@@ -148,40 +168,58 @@ export function SecretItemsCard({ request, runId = null }: { request: SecretRequ
                 <>
                   {" "}
                   <a className="ac-link" href={item.help} target="_blank" rel="noopener noreferrer">
-                    {t("secret.items.help")}
+                    {t("secret.items.help", { host: siteHost(item.help) })}
                   </a>
                 </>
               )}
             </p>
+            {offers.length > 0 && (
+              <>
+                <p className="rq__note">{t("vault.card.already", { agent: agentName })}</p>
+                <RequestChoices
+                  choices={offers.map((s) => ({
+                    id: s.id,
+                    label: s.username || s.title,
+                    description: s.username && s.title !== host ? s.title : undefined,
+                    busy: share.isPending && share.variables === s.id,
+                  }))}
+                  onPick={(i) => offers[i] && share.mutate(offers[i].id)}
+                  disabled={busy}
+                  other={another ? undefined : { label: t("vault.card.another"), onClick: () => setAnother(true) }}
+                />
+              </>
+            )}
             {item.state ? (
               <p className="rq__note">{t(item.state === "saved" ? "secret.items.saved" : "secret.items.skipped")}</p>
             ) : (
-              <div className="rq__field">
-                {item.kind === "login" && (
+              typing && (
+                <div className="rq__field">
+                  {item.kind === "login" && (
+                    <Input
+                      autoComplete="off"
+                      autoCapitalize="none"
+                      spellCheck={false}
+                      value={username}
+                      maxLength={200}
+                      placeholder={t("vault.field.usernamePlaceholder")}
+                      aria-label={t("vault.field.usernamePlaceholder")}
+                      onChange={(e) => setUsername(e.target.value)}
+                      data-1p-ignore
+                    />
+                  )}
                   <Input
+                    type="password"
                     autoComplete="off"
-                    autoCapitalize="none"
                     spellCheck={false}
-                    value={username}
-                    maxLength={200}
-                    placeholder={t("vault.field.usernamePlaceholder")}
-                    aria-label={t("vault.field.usernamePlaceholder")}
-                    onChange={(e) => setUsername(e.target.value)}
+                    value={value}
+                    placeholder={t(item.kind === "login" ? "vault.field.password" : "secret.items.keyPlaceholder")}
+                    aria-label={itemLabel}
+                    invalid={Boolean(error)}
+                    onChange={(e) => setValue(e.target.value)}
                     data-1p-ignore
                   />
-                )}
-                <Input
-                  type="password"
-                  autoComplete="off"
-                  spellCheck={false}
-                  value={value}
-                  placeholder={t(item.kind === "login" ? "vault.field.password" : "secret.items.keyPlaceholder")}
-                  aria-label={itemLabel}
-                  invalid={Boolean(error)}
-                  onChange={(e) => setValue(e.target.value)}
-                  data-1p-ignore
-                />
-              </div>
+                </div>
+              )
             )}
             {error && (
               <p className="rq__error" role="alert">
@@ -195,9 +233,17 @@ export function SecretItemsCard({ request, runId = null }: { request: SecretRequ
       actions={
         mine && pending && item ? (
           <>
-            <Button type="submit" variant="primary" size="sm" loading={answer.isPending} disabled={decline.isPending}>
-              {t(item.state ? "secret.items.next" : "secret.items.save")}
-            </Button>
+            {(item.state || typing) && (
+              <Button
+                type="submit"
+                variant="primary"
+                size="sm"
+                loading={answer.isPending}
+                disabled={decline.isPending || share.isPending || looking}
+              >
+                {t(item.state ? "secret.items.next" : "secret.items.save")}
+              </Button>
+            )}
             {!item.state && (
               <Button
                 type="button"
