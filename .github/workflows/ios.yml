@@ -391,15 +391,19 @@ jobs:
             xcrun simctl boot "$udid" || true
             xcrun simctl bootstatus "$udid" -b > /dev/null
             xcrun simctl install "$udid" "$APP"
-            # Just booted, a picture took four minutes and the first tour lost its steps: wait (up to ten minutes)
-            # until one comes in a few seconds.
-            warm=$((SECONDS + 600))
-            while [ "$SECONDS" -lt "$warm" ]; do
+            # Just booted, and through the app's first minutes on it, a picture took four to six minutes and the first
+            # tour's pictures caught the step after theirs (the home screen's came fast by then). The app runs first,
+            # until three pictures in a row come in a few seconds (up to fifteen minutes).
+            xcrun simctl launch "$udid" "$bundle" > /dev/null
+            warm=$((SECONDS + 900))
+            fast=0
+            while [ "$SECONDS" -lt "$warm" ] && [ "$fast" -lt 3 ]; do
               took=$SECONDS
               xcrun simctl io "$udid" screenshot "$RUNNER_TEMP/warm.png" > /dev/null 2>&1 || true
-              [ $((SECONDS - took)) -le 5 ] && break
-              sleep 10
+              if [ $((SECONDS - took)) -le 5 ]; then fast=$((fast + 1)); else fast=0; fi
+              sleep 5
             done
+            echo "Warm after $((SECONDS - warm + 900)) s"
             rm -f "$RUNNER_TEMP/warm.png"
             for look in light dark; do
               xcrun simctl ui "$udid" appearance "$look"
