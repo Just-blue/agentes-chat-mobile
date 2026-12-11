@@ -86,9 +86,6 @@ jobs:
         run: |
           node -e 'const fs=require("fs"); const p="apps/mobile/versions.json"; const v=JSON.parse(fs.readFileSync(p,"utf8")); v.android=process.env.ANDROID_VERSION; fs.writeFileSync(p, JSON.stringify(v, null, 2)+"\n");'
       - run: bun install --frozen-lockfile
-      - name: Native project
-        working-directory: apps/mobile
-        run: bunx expo prebuild --platform android --clean --no-install
       - name: Signing key and Firebase config
         env:
           KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
@@ -109,6 +106,9 @@ jobs:
           else
             echo "::warning::google-services.json has no app $package in Firebase: this build gets no push on Android."
           fi
+      - name: Native project
+        working-directory: apps/mobile
+        run: bunx expo prebuild --platform android --clean --no-install
       - name: Build
         working-directory: apps/mobile/android
         env:
