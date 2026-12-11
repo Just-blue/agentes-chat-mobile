@@ -1,0 +1,16 @@
+// Installs a downloaded APK through the system installer (mobile/src/features/me/app-update.ts).
+plugins {
+  id 'com.android.library'
+  id 'expo-module-gradle-plugin'
+}
+
+group = 'chat.agentes'
+version = '1.0.0'
+
+android {
+  namespace "chat.agentes.apkinstaller"
+  defaultConfig {
+    versionCode 1
+    versionName '1.0.0'
+  }
+}

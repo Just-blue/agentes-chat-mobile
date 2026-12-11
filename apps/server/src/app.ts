@@ -115,6 +115,7 @@ import { registerHelpGuide } from "./routes/help-guide";
 import { registerInstance } from "./routes/instance";
 import { registerIntegrationApi } from "./routes/integration-api";
 import { machineAppRoutes, registerMachinePublicRoutes } from "./routes/machines";
+import { createMobileReleases, registerMobileRoutes } from "./routes/mobile";
 import { type AppsRouteOptions, registerAppsRoot, registerOauthRoutes } from "./routes/oauth";
 import { registerPluginTokens } from "./routes/plugin-tokens";
 import { pushRelayRoutes } from "./routes/push-relay";
@@ -340,6 +341,15 @@ export function createApp(options: AppOptions) {
       api,
       deps,
       createNativeReleases({
+        token: deps.config.DESKTOP_RELEASES_TOKEN,
+        repo: deps.config.DESKTOP_RELEASES_REPO,
+        fetch: deps.extras?.desktopFetch,
+      }),
+    );
+    registerMobileRoutes(
+      api,
+      deps,
+      createMobileReleases({
         token: deps.config.DESKTOP_RELEASES_TOKEN,
         repo: deps.config.DESKTOP_RELEASES_REPO,
         fetch: deps.extras?.desktopFetch,

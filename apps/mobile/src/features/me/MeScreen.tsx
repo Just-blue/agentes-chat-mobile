@@ -30,7 +30,6 @@ import {
   WithPresence,
 } from "@/ui";
 import { CoverBarBackdrop, CoverParallax, useCoverScroll } from "@/ui/cover";
-import { ROW_TILE } from "@/ui/IconTile";
 import { router } from "@/ui/navigation";
 import { useReadableSide } from "@/ui/pane";
 import { openPage } from "../ai/parts";
@@ -50,6 +49,8 @@ import { AboutPage } from "./AboutPage";
 import { AccountPage } from "./AccountPage";
 import { AppearancePage } from "./AppearanceScreen";
 import { ApprovalsPage } from "./ApprovalsPage";
+import { AppUpdatePage } from "./AppUpdatePage";
+import { useAppUpdate } from "./app-update";
 import { offersReferrals, openIssuesWithMe, workspacesBeyond } from "./logic";
 import {
   ActivityPage,
@@ -141,6 +142,7 @@ const ME_PAGE_VIEWS = {
   "/me/activity": () => <ActivityPage />,
   "/me/language": () => <LanguagePage />,
   "/me/about": () => <AboutPage />,
+  "/me/app-update": () => <AppUpdatePage />,
   "/me/account": () => <AccountPage />,
 } satisfies SplitPages & Record<MePageHref, () => ReactNode>;
 
@@ -260,6 +262,7 @@ function MePage() {
   const tasksUnread = useTasksUnreadMarks();
   // Threads and missions waiting on me: red on their row, as on the web's Threads entry; only unread replies, a dot.
   const threadMarks = useThreadMarks();
+  const appUpdate = useAppUpdate();
   // The app's version and its build ("0.1.0 (104)"): what someone reporting a problem reads out.
   const build =
     Platform.OS === "ios" ? Constants.expoConfig?.ios?.buildNumber : Constants.expoConfig?.android?.versionCode;
@@ -501,8 +504,7 @@ function MePage() {
             {org.org ? (
               <GroupedRow
                 key="workspace"
-                // The size of the other rows' tiles, so the workspace's mark lines up with them.
-                leading={<WorkspaceMark org={org.org} size={ROW_TILE} />}
+                leading={<WorkspaceMark org={org.org} size={36} />}
                 label={org.org.name}
                 sub={workspaceSub}
                 // What's unread in the other workspaces (ADR 0154).
@@ -610,6 +612,17 @@ function MePage() {
               chevron
               onPress={() => open("/me/language")}
             />
+            {appUpdate.available ? (
+              <GroupedRow
+                key="appUpdate"
+                label={t("settings.about.update.title", { version: appUpdate.release?.version ?? "" })}
+                sub={t("settings.about.notes")}
+                value={appUpdate.release?.version ?? ""}
+                {...lit("/me/app-update")}
+                chevron
+                onPress={() => open("/me/app-update")}
+              />
+            ) : null}
             {offersReferrals(server) ? (
               <GroupedRow
                 key="referrals"

@@ -9,6 +9,7 @@ dist/
 *.dump
 files-*.tar.gz
 .DS_Store
+apps/mobile/modules/*/android/build/
 coverage/
 __pycache__/
 # Coding agents' local state stays out; the project's skills (.claude/skills/) are tracked.

@@ -18,6 +18,7 @@ export const ME_PAGES = [
   "/me/appearance",
   "/me/activity",
   "/me/language",
+  "/me/app-update",
   "/me/about",
   "/me/account",
 ] as const;

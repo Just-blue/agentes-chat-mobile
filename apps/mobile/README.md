@@ -47,6 +47,20 @@ One time, in GitHub → Settings → Secrets and variables → Actions:
 
 A preview APK installs over an earlier one only when both were signed with the same key.
 
+### GitHub Release updates
+
+The **Android release** workflow (`.github/workflows/android-release.yml`) is the publishing path for the in-app
+updater. Push a semver tag such as `android-v0.1.26`; the workflow builds a signed arm64 APK and creates a GitHub
+Release containing the APK, its `.sha256`, `mobile-release.json`, and (when R8 produces it) `mapping.txt`. A manual
+run is useful for preview builds and keeps the same files as an Actions artifact without creating a Release.
+
+The server reads those Releases with `DESKTOP_RELEASES_REPO` and the optional `DESKTOP_RELEASES_TOKEN`, and exposes
+them at `/api/mobile/latest` and `/api/mobile/download/...`. Set those two variables on the deployed server to the
+same GitHub repository. The phone only contacts the server's public URL; it never receives a GitHub token or GitHub
+link. In the app, an available update appears under Você → Sobre/Settings, the APK is downloaded and SHA-256 checked,
+then Android opens its own installer. The person must confirm the installation and may need to allow “Install unknown
+apps” for agentes.
+
 ## iOS on GitHub Actions
 
 Run **iOS build** (Actions → Run workflow): production only, sent to TestFlight (or, with "Send to TestFlight" off,
